@@ -218,6 +218,8 @@ $(document).on("click", ".camera-feed-link", function () {
         data: { ticketId: ticketId },
         success: function (res) {
 
+            resetImageViewer();
+
             imageList = res || [];
             currentImageIndex = 0;
 
@@ -263,6 +265,20 @@ $('#cameraFeedModal').on('hidden.bs.modal', function () {
 // Camera Feed Button Click
 
 // Image Pagination Code
+
+function resetImageViewer() {
+    imageList = [];
+    currentImageIndex = 0;
+    pageGroupStart = 0;
+
+    isAutoPlay = false;
+    clearInterval(autoPlayInterval);
+    autoPlayInterval = null;
+
+    $("#modalImage").attr("src", "");
+    $("#imagePagination").html("");
+    renderAutoPlayButton();
+}
 function renderImage(index) {
     currentImageIndex = index;
     $("#modalImage").attr("src", imageList[index]);

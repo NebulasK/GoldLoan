@@ -6,6 +6,7 @@ $(document).ready(function () {
 
     if (savedClient) {
         $("#clientDropdown").val(savedClient);
+        loadSiteOnOfflineTable();
     }
 
     var currentMonth = new Date().getMonth() + 1;
@@ -15,7 +16,7 @@ $(document).ready(function () {
     loadDVRHealthDashboard();
     loadSiteNetwork();
     loadSiteNetworkPieChart();
-    loadSiteOnOfflineTable()
+    loadSiteOnOfflineTable();
 
 });
 
@@ -25,13 +26,13 @@ $("#clientDropdown").change(function () {
     loadDVRHealthDashboard();
     loadSiteNetwork();
     loadSiteNetworkPieChart();
-    loadSiteOnOfflineTable()
+    loadSiteOnOfflineTable();
 
 });
 
 $("#monthDropdown, #yearDropdown, #clientDropdown").change(function () {
     loadSiteNetwork();
-    loadSiteOnOfflineTable()
+    loadSiteOnOfflineTable();
 });
 function loadDVRHealthDashboard() {
 
@@ -268,6 +269,7 @@ function loadSiteOnOfflineTable() {
     });
 
 }
+
 
 $("#dvrOnlineMoreInfo").click(function (e) {
 
