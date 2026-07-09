@@ -239,10 +239,6 @@ namespace ICMS.Controllers
             return Json(data);
         }
 
-
-
-
-
         [HttpGet]
         public JsonResult DVRTimeNotSYNCMoreInfoData(string Status, string ClientName)
         {
