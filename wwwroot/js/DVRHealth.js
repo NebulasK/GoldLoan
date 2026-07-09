@@ -328,14 +328,13 @@ $("#cameraOfflineMoreInfo").click(function (e) {
 
 });
 
-$("#hddFailMoreInfo").click(function (e) {
+$("#HDDFailMoreInfo").click(function (e) {
     e.preventDefault();
 
     sessionStorage.removeItem("MoreInfoClientName");
     sessionStorage.removeItem("MoreInfoStatus");
 
     sessionStorage.setItem("MoreInfoClientName", $("#clientDropdown").val());
-    sessionStorage.setItem("MoreInfoStatus", "2");
 
     window.location.href = "/DVRHealth/HDDFailMoreInfo?t=" + new Date().getTime();
 
@@ -350,7 +349,6 @@ $("#DVRTimeNotSYNCMoreInfo").click(function (e) {
     sessionStorage.removeItem("MoreInfoStatus");
 
     sessionStorage.setItem("MoreInfoClientName", $("#clientDropdown").val());
-    sessionStorage.setItem("MoreInfoStatus", "4");
 
     window.location.href = "/DVRHealth/DVRTimeNotSYNCMoreInfo?t=" + new Date().getTime();
 

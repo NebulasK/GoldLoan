@@ -1,7 +1,4 @@
 ﻿var clientName = sessionStorage.getItem("MoreInfoClientName");
-var status = sessionStorage.getItem("MoreInfoStatus");
-
-
 
 $(document).ready(function () {
 
@@ -20,20 +17,10 @@ $(document).ready(function () {
     });
 
 
-    let statusText = status == "4" ? "DVR Time Not SYNC" : "";
-
-
-
-            $("#headerCD").html
-        (
-            '<i class="bi bi-hourglass-split "  style="font-size:25px;color:#eab308;"></i>' + 'DVR Time Not SYNC   -  ' + clientName
-        );
-
-
-
-    $("#headerStatus").html(statusText);
-
-
+     $("#headerCD").html
+     (
+       '<i class="bi bi-hourglass-split "  style="font-size:25px;color:#eab308;"></i>' + 'DVR Time Not SYNC  - ' + clientName
+     );
 
     loadDVRNotSyncData();
 
@@ -47,7 +34,7 @@ function loadDVRNotSyncData() {
         cache: false,
 
         data: {
-            Status: status,
+            Status: 4,
             ClientName: clientName
         },
 

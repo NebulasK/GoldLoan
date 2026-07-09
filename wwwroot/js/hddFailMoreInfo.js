@@ -1,7 +1,4 @@
 ﻿var clientName = sessionStorage.getItem("MoreInfoClientName");
-var status = sessionStorage.getItem("MoreInfoStatus");
-
-
 
 $(document).ready(function () {
 
@@ -19,27 +16,10 @@ $(document).ready(function () {
         }
     });
   
-
-    let statusText = status == "2" ? "HDD Fail" : "";
-
-
-
-            $("#headerCH").html
-        (
-            '<i class="bi bi-hdd-fill me-2" style="font-size:25px;color:#ef4444;"></i>' + 'HDD Fail - ' + clientName
-        );
-
-
-
-
-    //$("#headerStatus").html(
-    //    '<i class="bi bi-building me-2" style="font-size:25px;"></i> ' + statusText
-    //);
-
-
-    $("#headerStatus").html(statusText);
-
-
+    $("#headerCH").html
+    (
+        '<i class="bi bi-hdd-fill me-2" style="font-size:25px;color:#ef4444;"></i>' + 'HDD Fail - ' + clientName
+    );
 
     loadHDDData();
 
@@ -53,7 +33,7 @@ function loadHDDData() {
         cache: false,
 
         data: {
-            Status: status,
+            Status: 2,
             ClientName: clientName
         },
 

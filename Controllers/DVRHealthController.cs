@@ -25,7 +25,7 @@ namespace ICMS.Controllers
 			return View("~/Views/Dashboard/CameraMoreInfo.cshtml");
 		}
 
-		public IActionResult hddFailMoreInfo()
+		public IActionResult HDDFailMoreInfo()
 		{
 			return View("~/Views/Dashboard/HDDFailMoreInfo.cshtml");
 		}
@@ -35,8 +35,6 @@ namespace ICMS.Controllers
 		{
 			return View("~/Views/Dashboard/DVRTimeNotSYNCMoreInfo.cshtml");
 		}
-
-
 
 		[HttpGet]
         public JsonResult GetDVRHealthCountData(string clientCode)
@@ -167,7 +165,6 @@ namespace ICMS.Controllers
             return Json(result);
         }
 
-
 		[HttpGet]
 		public JsonResult GetCameraMoreInfoData(string Status, string ClientName)
 		{
@@ -203,7 +200,6 @@ namespace ICMS.Controllers
 			return Json(data);
 		}
 
-
         [HttpGet]
         public JsonResult GetHDDMoreInfoData(string Status, string ClientName)
         {
@@ -238,10 +234,6 @@ namespace ICMS.Controllers
 
             return Json(data);
         }
-
-
-
-
 
         [HttpGet]
         public JsonResult DVRTimeNotSYNCMoreInfoData(string Status, string ClientName)
