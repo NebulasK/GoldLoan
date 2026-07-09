@@ -20,8 +20,25 @@ namespace ICMS.Controllers
             ViewBag.ClientList = _clientService.GetClients();
             return View("~/Views/Dashboard/DVRHealthDashboard.cshtml");
         }
+		public IActionResult CameraMoreInfo()
+		{
+			return View("~/Views/Dashboard/CameraMoreInfo.cshtml");
+		}
 
-        [HttpGet]
+		public IActionResult hddFailMoreInfo()
+		{
+			return View("~/Views/Dashboard/hddFailMoreInfo.cshtml");
+		}
+
+
+		public IActionResult DvrTimeNoSYNCMoreInfo()
+		{
+			return View("~/Views/Dashboard/DvrTimeNoSYNCMoreInfo.cshtml");
+		}
+
+
+
+		[HttpGet]
         public JsonResult GetDVRHealthCountData(string clientCode)
         {
             string conStr = _configuration.GetConnectionString("CAMSConnection");
@@ -149,6 +166,119 @@ namespace ICMS.Controllers
 
             return Json(result);
         }
+
+
+		[HttpGet]
+		public JsonResult GetCameraMoreInfoData(string Status, string ClientName)
+		{
+			var data = new List<object>();
+
+            using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("HealthConnection"))) 
+			{
+				using (SqlCommand cmd = new SqlCommand("GetCameraOnlineOfflineDetail", con))
+				{
+					cmd.CommandType = CommandType.StoredProcedure;
+
+					cmd.Parameters.AddWithValue("@Status", Status);
+					cmd.Parameters.AddWithValue("@Client_site", ClientName);
+
+					con.Open();
+
+					SqlDataReader rdr = cmd.ExecuteReader();
+
+					while (rdr.Read())
+					{
+						data.Add(new
+						{
+							SiteName = rdr["SiteName"].ToString(),
+							ATM1ID = rdr["ATM1ID"].ToString(),
+							ChannelNo = rdr["ChannelNo"].ToString(),
+							Last_Recording_Date = rdr["Last_Recording_Date"].ToString(),
+							Oldest_Recording_Date = rdr["Oldest_Recording_Date"].ToString()
+						});
+					}
+				}
+			}
+
+			return Json(data);
+		}
+
+
+        [HttpGet]
+        public JsonResult GetHDDMoreInfoData(string Status, string ClientName)
+        {
+            var data = new List<object>();
+
+            using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("HealthConnection")))
+            {
+                using (SqlCommand cmd = new SqlCommand("GetDetails_PanelStatusN_MultiDVR", con))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    cmd.Parameters.AddWithValue("@Status", Status);
+                    cmd.Parameters.AddWithValue("@Client_site", ClientName);
+
+                    con.Open();
+
+                    SqlDataReader rdr = cmd.ExecuteReader();
+
+                    while (rdr.Read())
+                    {
+                        data.Add(new
+                        {
+                            SiteName = rdr["siteName"].ToString(),
+                            ATM1ID = rdr["atM1ID"].ToString(),
+							HDDStatus1 = rdr["hddStatus1"].ToString(),
+							Last_Login_Sucess = rdr["last_Login_Sucess"].ToString(),
+							LastUpdate = rdr["lastUpdate"].ToString()
+                        });
+                    }
+                }
+            }
+
+            return Json(data);
+        }
+
+
+
+
+
+        [HttpGet]
+        public JsonResult DvrTimeNoSYNCMoreInfoData(string Status, string ClientName)
+        {
+            var data = new List<object>();
+
+            using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("HealthConnection")))
+            {
+                using (SqlCommand cmd = new SqlCommand("GetDetails_PanelStatusN_MultiDVR", con))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    cmd.Parameters.AddWithValue("@Status", Status);
+                    cmd.Parameters.AddWithValue("@Client_site", ClientName);
+
+                    con.Open();
+
+                    SqlDataReader rdr = cmd.ExecuteReader();
+
+                    while (rdr.Read())
+                    {
+                        data.Add(new
+                        {
+                            SiteName = rdr["siteName"].ToString(),
+                            ATM1ID = rdr["atM1ID"].ToString(),
+                            LastUpdate = rdr["lastUpdate"].ToString(),
+                            DVRDateTime = rdr["dvrDateTime"].ToString(),
+                            Diff = rdr["diff"].ToString()
+                        });
+                    }
+                }
+            }
+
+            return Json(data);
+        }
+
+
 
     }
 }

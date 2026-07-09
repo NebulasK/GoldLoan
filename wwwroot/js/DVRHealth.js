@@ -298,3 +298,68 @@ $("#dvrOfflineMoreInfo").click(function (e) {
     window.location.href = "/Dashboard/DVRMoreInfo?t=" + new Date().getTime();
 
 });
+
+
+$("#cameraOnlineMoreInfo").click(function (e)
+{
+    e.preventDefault();
+
+    sessionStorage.removeItem("MoreInfoClientName");
+    sessionStorage.removeItem("MoreInfoStatus");
+
+    sessionStorage.setItem("MoreInfoClientName", $("#clientDropdown").val());
+    sessionStorage.setItem("MoreInfoStatus", "1");
+
+    window.location.href = "/DVRHealth/CameraMoreInfo?t=" + new Date().getTime();
+
+});
+
+
+$("#cameraOfflineMoreInfo").click(function (e) {
+    e.preventDefault();
+
+    sessionStorage.removeItem("MoreInfoClientName");
+    sessionStorage.removeItem("MoreInfoStatus");
+
+    sessionStorage.setItem("MoreInfoClientName", $("#clientDropdown").val());
+    sessionStorage.setItem("MoreInfoStatus", "0");
+
+    window.location.href = "/DVRHealth/CameraMoreInfo?t=" + new Date().getTime();
+
+});
+
+$("#hddFailMoreInfo").click(function (e) {
+    e.preventDefault();
+
+    sessionStorage.removeItem("MoreInfoClientName");
+    sessionStorage.removeItem("MoreInfoStatus");
+
+    sessionStorage.setItem("MoreInfoClientName", $("#clientDropdown").val());
+    sessionStorage.setItem("MoreInfoStatus", "2");
+
+    window.location.href = "/DVRHealth/hddFailMoreInfo?t=" + new Date().getTime();
+
+});
+
+
+
+$("#dvrTimeNoSYNCMoreInfo").click(function (e) {
+    e.preventDefault();
+
+    sessionStorage.removeItem("MoreInfoClientName");
+    sessionStorage.removeItem("MoreInfoStatus");
+
+    sessionStorage.setItem("MoreInfoClientName", $("#clientDropdown").val());
+    sessionStorage.setItem("MoreInfoStatus", "4");
+
+    window.location.href = "/DVRHealth/DvrTimeNoSYNCMoreInfo?t=" + new Date().getTime();
+
+});
+
+
+
+
+
+
+
+
