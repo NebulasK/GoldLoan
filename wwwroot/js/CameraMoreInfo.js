@@ -21,16 +21,12 @@ $(document).ready(function () {
 
     let statusText = status == "1" ? "Camera Online" : "Camera Offline";
 
-
     $("#headerCS").html
     (
         '<i class="bi bi-camera-fill me-2" style="font-size:25px;color:' +  (status == "1" ? "#22c55e" : "#ef4444") +  ';"></i>' +  'Camera Status - ' + clientName
     );
 
-
     $("#headerStatus").html( statusText);
-
-
 
     loadCameraData();
 
