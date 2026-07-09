@@ -42,7 +42,7 @@ $(document).ready(function () {
 function loadDVRNotSyncData() {
 
     $.ajax({
-        url: '/DVRHealth/DvrTimeNoSYNCMoreInfoData?t=' + new Date().getTime(),
+        url: '/DVRHealth/DVRTimeNotSYNCMoreInfoData?t=' + new Date().getTime(),
         type: 'GET',
         cache: false,
 

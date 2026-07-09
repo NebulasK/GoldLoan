@@ -337,13 +337,13 @@ $("#hddFailMoreInfo").click(function (e) {
     sessionStorage.setItem("MoreInfoClientName", $("#clientDropdown").val());
     sessionStorage.setItem("MoreInfoStatus", "2");
 
-    window.location.href = "/DVRHealth/hddFailMoreInfo?t=" + new Date().getTime();
+    window.location.href = "/DVRHealth/HDDFailMoreInfo?t=" + new Date().getTime();
 
 });
 
 
 
-$("#dvrTimeNoSYNCMoreInfo").click(function (e) {
+$("#DVRTimeNotSYNCMoreInfo").click(function (e) {
     e.preventDefault();
 
     sessionStorage.removeItem("MoreInfoClientName");
@@ -352,7 +352,7 @@ $("#dvrTimeNoSYNCMoreInfo").click(function (e) {
     sessionStorage.setItem("MoreInfoClientName", $("#clientDropdown").val());
     sessionStorage.setItem("MoreInfoStatus", "4");
 
-    window.location.href = "/DVRHealth/DvrTimeNoSYNCMoreInfo?t=" + new Date().getTime();
+    window.location.href = "/DVRHealth/DVRTimeNotSYNCMoreInfo?t=" + new Date().getTime();
 
 });
 

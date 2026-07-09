@@ -27,13 +27,13 @@ namespace ICMS.Controllers
 
 		public IActionResult hddFailMoreInfo()
 		{
-			return View("~/Views/Dashboard/hddFailMoreInfo.cshtml");
+			return View("~/Views/Dashboard/HDDFailMoreInfo.cshtml");
 		}
 
 
-		public IActionResult DvrTimeNoSYNCMoreInfo()
+		public IActionResult DVRTimeNotSYNCMoreInfo()
 		{
-			return View("~/Views/Dashboard/DvrTimeNoSYNCMoreInfo.cshtml");
+			return View("~/Views/Dashboard/DVRTimeNotSYNCMoreInfo.cshtml");
 		}
 
 
@@ -244,7 +244,7 @@ namespace ICMS.Controllers
 
 
         [HttpGet]
-        public JsonResult DvrTimeNoSYNCMoreInfoData(string Status, string ClientName)
+        public JsonResult DVRTimeNotSYNCMoreInfoData(string Status, string ClientName)
         {
             var data = new List<object>();
 
