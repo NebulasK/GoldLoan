@@ -103,19 +103,18 @@
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="~/js/Menu.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <link href="~/css/SearchDropDown.css" rel="stylesheet" />
 
     <script>
 
-        // const dashboardMenu = document.getElementById('dashboardMenu');
-        // const dashboardArrow = document.getElementById('dashboardArrow');
+        $(document).ready(function () {
+            $('.select2-dark').select2({
+                placeholder: "Select"
+            });
+        });
 
-        // dashboardMenu.addEventListener('show.bs.collapse', function () {
-        //     dashboardArrow.innerHTML = '▲';
-        // });
-
-        // dashboardMenu.addEventListener('hide.bs.collapse', function () {
-        //     dashboardArrow.innerHTML = '▼';
-        // });
     </script>
 
     @RenderSection("Scripts", required: false)
