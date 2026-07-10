@@ -197,13 +197,13 @@ function loadTable() {
         alarmstatus = 'VAll';
     }
 
-    console.log("fromDate : " + $("#fromDate").val());
-    console.log("toDate : " + $("#toDate").val());
-    console.log("clientName : " + $("#clientDropdown").val());
-    console.log("alarmtype : " + alarm_type);
-    console.log("status : " + getPortalValue());
-    console.log("multisingle : " + MultiSingle);
-    console.log("alarmstatus : " + alarmstatus);
+    //console.log("fromDate : " + $("#fromDate").val());
+    //console.log("toDate : " + $("#toDate").val());
+    //console.log("clientName : " + $("#clientDropdown").val());
+    //console.log("alarmtype : " + alarm_type);
+    //console.log("status : " + getPortalValue());
+    //console.log("multisingle : " + MultiSingle);
+    //console.log("alarmstatus : " + alarmstatus);
 
     $.ajax({
         url: '/TicketView/GetTicketViewData?t=' + new Date().getTime(),

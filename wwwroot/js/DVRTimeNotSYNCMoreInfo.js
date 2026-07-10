@@ -55,7 +55,7 @@ function loadDVRNotSyncData() {
 
             tableData = response; // Save for Excel export
 
-            console.log(response);
+            //console.log(response);
 
             if (!response || response.length === 0) {
                 table.clear().draw();
