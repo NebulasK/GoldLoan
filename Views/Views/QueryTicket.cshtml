@@ -294,6 +294,31 @@
             transform: translateY(-1px);
             box-shadow: 0 4px 12px rgba(0,0,0,0.25);
         }
+
+
+
+    .dropdown-wrapper {
+        position: relative;
+    }
+
+    .dropdown-loader {
+        position: absolute;
+        right: 35px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+    }
+
+        .dropdown-loader .spinner-border {
+            width: 16px;
+            height: 16px;
+            border-width: 2px;
+            color: #3b82f6;
+        }
+
 </style>
 
 <div id="mainContent">
@@ -350,11 +375,21 @@
             </div>
 
             <div class="col-md-2">
+
                 <label class="text-white fw-semibold mb-1">
                     <i class="ti ti-bell-ringing fs-5 me-1"></i> Select Alarm
                 </label>
 
-                <select class="form-select select2-dark" id="alarmDropDown"> </select>
+                <div class="dropdown-wrapper">
+
+                    <select class="form-select select2-dark" id="alarmDropDown"></select>
+
+                    <div id="alarmLoader" class="dropdown-loader">
+                        <span class="spinner-border spinner-border-sm"></span>
+                    </div>
+
+                </div>
+
             </div>
 
             <div class="col-md-2">
