@@ -92,6 +92,15 @@ $("#siteDropDown").change(function () {
 });
 
 $("#showBtn").click(function () {
+
+    var fromDate = new Date($("#fromDate").val());
+    var toDate = new Date($("#toDate").val());
+
+    if (fromDate > toDate) {
+        alert("From Date Time is bigger than To Date Time!");
+        return false;
+    }
+
     loadTable();
 });
 

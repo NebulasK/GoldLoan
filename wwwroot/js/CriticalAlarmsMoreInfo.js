@@ -41,8 +41,13 @@ $(document).ready(function () {
 
 $("#showBtn").click(function () {
 
-    let fromDate = $("#fromDate").val();
-    let toDate = $("#toDate").val();
+    var fromDate = new Date($("#fromDate").val());
+    var toDate = new Date($("#toDate").val());
+
+    if (fromDate > toDate) {
+        alert("From Date is bigger than To Date!");
+        return false;
+    }
 
     loadTable(fromDate, toDate, ClientName);
 });
