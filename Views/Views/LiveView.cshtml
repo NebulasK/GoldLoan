@@ -1,0 +1,805 @@
+﻿@{
+    ViewData["Title"] = "Views|Live View";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@latest/tabler-icons.min.css">
+
+<style>
+
+    .page-wrapper {
+        width: 100%;
+        padding: 20px;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .dark-input {
+        background-color: #111827;
+        color: white;
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+
+        .dark-input:focus {
+            background-color: #111827;
+            color: white;
+            border-color: #3b82f6;
+            box-shadow: none;
+        }
+
+   
+    /* Loader Overlay */
+    .loader-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(15, 23, 42, 0.75); /* dark transparent */
+        backdrop-filter: blur(4px);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 99999;
+    }
+
+    /* Loader Box */
+    .loader-box {
+        text-align: center;
+    }
+
+    /* Spinner */
+    .loader-spinner {
+        width: 60px;
+        height: 60px;
+        border: 5px solid rgba(255,255,255,0.15);
+        border-top: 5px solid #3b82f6;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        margin: auto;
+    }
+
+    /* Text */
+    .loader-text {
+        color: white;
+        margin-top: 12px;
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+    }
+
+    @@keyframes spin {
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    .dark-modal {
+        background: #111827;
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 14px;
+        color: white;
+    }
+
+    .dark-modal-header {
+        background: #0f172a;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .page-blur {
+        filter: blur(6px);
+        transition: filter 0.2s ease-in-out;
+        pointer-events: none;
+        user-select: none;
+    }
+
+    .camera-image-frame {
+        background: rgba(255,255,255,0.03);
+        padding: 10px;
+        border-radius: 14px;
+        border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .modal-content.dark-modal {
+        background: #111827;
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .dark-modal-header {
+        background: #0f172a;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .dark-input {
+        background-color: #111827;
+        color: white;
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    #modalStatus {
+        appearance: auto;
+        -webkit-appearance: auto;
+        -moz-appearance: auto;
+        background-image: none;
+    }
+
+    .auto-play-pill {
+        border-radius: 10px !important;
+        font-weight: 500;
+        transition: all 0.2s ease-in-out;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        line-height: 1;
+        padding: 8px 12px;
+    }
+
+        .auto-play-pill i {
+            font-size: 16px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+        }
+
+        .auto-play-pill:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        }
+
+
+
+    .dropdown-wrapper {
+        position: relative;
+    }
+
+    .dropdown-loader {
+        position: absolute;
+        right: 35px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+    }
+
+    .dropdown-loader .spinner-border {
+        width: 16px;
+        height: 16px;
+        border-width: 2px;
+        color: #3b82f6;
+    }
+
+    /* CSS After Filter */
+
+    .dashboard-card {
+        background: linear-gradient(180deg,#111827,#0f172a);
+        border: 1px solid rgba(255,255,255,.08);
+        border-radius: 16px;
+        padding: 18px;
+        margin-bottom: 20px;
+        box-shadow: 0 8px 25px rgba(0,0,0,.25);
+    }
+
+    .info-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        height: 100%;
+        position: relative;
+    }
+
+        .info-item::after {
+            content: "";
+            position: absolute;
+            right: -15px;
+            top: 10%;
+            width: 1px;
+            height: 80%;
+            background: rgba(255,255,255,0.20);
+        }
+
+    /* Remove line from the last item */
+    .row > div:last-child .info-item::after {
+        display: none;
+    }
+
+    .info-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 14px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 24px;
+        flex-shrink: 0;
+    }
+
+    .info-title {
+        color: #94A3B8;
+        font-size: 13px;
+        margin-bottom: 4px;
+    }
+
+    .info-value {
+        color: #fff;
+        font-size: 14px;
+        font-weight: 450;
+        line-height: 1.4;
+    }
+
+    .blue-card {
+        background: rgba(37,99,235,.18);
+        color: #3B82F6;
+    }
+
+    .purple-card {
+        background: rgba(147,51,234,.18);
+        color: #A855F7;
+    }
+
+    .orange-card {
+        background: rgba(249,115,22,.18);
+        color: #F97316;
+    }
+
+    .green-card {
+        background: rgba(16,185,129,.18);
+        color: #10B981;
+    }
+
+    .cyan-card {
+        background: rgba(6,182,212,.18);
+        color: #06B6D4;
+    }
+
+    .yellow-card {
+        background: rgba(234,179,8,.18);
+        color: #EAB308;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+        .status-badge::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+    /* Active */
+    .status-active {
+        color: #4ADE80;
+    }
+
+        .status-active::before {
+            background-color: #4ADE80;
+        }
+
+    /* Inactive */
+    .status-inactive {
+        color: #EF4444;
+    }
+
+        .status-inactive::before {
+            background-color: #EF4444;
+        }
+
+    /* Timer CSS */
+
+    .live-status-card {
+        background: linear-gradient(180deg,#111827,#0f172a);
+        border: 1px solid rgba(255,255,255,.08);
+        border-radius: 14px;
+        padding: 15px 20px;
+        margin-bottom: 20px;
+    }
+
+    .live-status-running {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #4ADE80;
+        font-size: 16px;
+        font-weight: 600;
+        text-shadow: 0 0 6px rgba(74,222,128,.45), 0 0 12px rgba(74,222,128,.25);
+        animation: liveGlow 1.8s ease-in-out infinite;
+    }
+
+    .live-status-stopped {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #F87171;
+        font-size: 16px;
+        font-weight: 600;
+        text-shadow: 0 0 6px rgba(248,113,113,.45), 0 0 12px rgba(248,113,113,.25);
+    }
+
+    #liveTimer {
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+
+    @@keyframes liveGlow {
+        0%  
+
+    {
+        opacity: .8;
+        text-shadow: 0 0 6px rgba(74,222,128,.3);
+    }
+
+    50% {
+        opacity: 1;
+        text-shadow: 0 0 10px rgba(74,222,128,.8), 0 0 22px rgba(74,222,128,.45);
+    }
+
+    100% {
+        opacity: .8;
+        text-shadow: 0 0 6px rgba(74,222,128,.3);
+    }
+
+    }
+
+    /* Camera Frames CSS */
+
+    .camera-grid {
+        display: grid;
+        grid-template-columns: repeat(4,1fr);
+        gap: 20px;
+        margin-top: 20px;
+    }
+
+    @@media(max - width:1200px) {
+        .camera-grid
+        {
+            grid-template-columns: repeat(3,1fr);
+        }
+    }
+
+    @@media(max - width:992px) {
+        .camera-grid
+        {
+            grid-template-columns: repeat(2,1fr);
+        }
+    }
+
+    @@media(max - width:768px) {
+        .camera-grid
+        {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .camera-card {
+        background: #111827;
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid rgba(255,255,255,.08);
+        transition: .25s;
+        box-shadow: 0 10px 25px rgba(0,0,0,.20);
+    }
+
+        .camera-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0,0,0,.35);
+        }
+
+    .camera-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 18px;
+        background: #0f172a;
+        border-bottom: 1px solid rgba(255,255,255,.05);
+    }
+
+    .camera-image {
+        height: 220px;
+        background: #000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .camera-footer {
+        padding: 14px;
+        font-size: 14px;
+        color: #94A3B8;
+    }
+
+    /* Camera Card View CSS */
+
+    .camera-grid {
+        display: grid;
+        grid-template-columns: repeat(4,1fr);
+        gap: 18px;
+        margin-top: 20px;
+    }
+
+    .camera-card {
+        background: #111827;
+        border: 1px solid rgba(255,255,255,.08);
+        border-radius: 16px;
+        overflow: hidden;
+        transition: .25s;
+        box-shadow: 0 10px 25px rgba(0,0,0,.25);
+    }
+
+        .camera-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 18px 35px rgba(0,0,0,.35);
+        }
+
+    .camera-header {
+        background: #0F172A;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 15px;
+        border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    .camera-name {
+        color: white;
+        font-weight: 600;
+    }
+
+    .camera-live {
+        color: #22C55E;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .camera-image {
+        height: 220px;
+        background: #020617;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: #64748B;
+        font-size: 14px;
+    }
+
+    .camera-footer {
+        padding: 12px;
+        text-align: center;
+        color: #94A3B8;
+    }
+
+    .camera-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .camera-live {
+        color: #22C55E;
+        font-size: 12px;
+        font-weight: 600;
+        margin-right: 4px;
+    }
+
+    .camera-action-btn {
+        width: 32px;
+        height: 32px;
+        border: none;
+        border-radius: 8px;
+        background: rgba(255,255,255,.05);
+        color: #CBD5E1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all .25s ease;
+    }
+
+        .camera-action-btn:hover {
+            background: #2563EB;
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        .camera-action-btn i {
+            font-size: 16px;
+        }
+
+    .camera-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #0F172A;
+        padding: 12px 15px;
+        border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    .camera-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .camera-live {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: #22C55E;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+        .camera-live i {
+            font-size: 8px;
+        }
+
+    .camera-expanded {
+        grid-column: 1 / -1;
+        max-width: 900px;
+        width: 100%;
+        margin: 0 auto;
+    }
+
+        .camera-expanded .camera-image {
+            height: 500px;
+        }
+
+    /* .camera-preview {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        background: #000;
+    } */
+
+    .camera-preview {
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+    }
+
+</style>
+
+<div id="mainContent">
+    <div class="page-wrapper">
+
+        <div class="d-flex align-items-center mb-4">
+            <i class="bi bi-camera-reels text-primary fs-4 me-2"></i>
+            <h4 class="mb-0">Live View</h4>
+        </div>
+
+        <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+
+        <!-- FILTERS -->
+
+        <div id="pageLoader" class="loader-overlay">
+            <div class="loader-box">
+                <div class="loader-spinner"></div>
+                <div class="loader-text">Loading data...</div>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+
+            <div class="col-md-2">
+
+                <label class="text-white fw-semibold mb-1">
+                    <i class="ti ti-user-square fs-5 me-1"></i> Select Client
+                </label>
+
+                <select class="form-select dark-input" id="clientDropdown">
+                    @foreach (var item in ViewBag.ClientList)
+                    {
+                        <option value="@item.ClientCode">
+                            @item.ClientName
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="text-white fw-semibold mb-1">
+                    <i class="ti ti-building-bank fs-5 me-1"></i> Select Branch Code
+                </label>
+
+                <select class="form-select select2-dark" id="branchCodeDropDown"> </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="text-white fw-semibold mb-1">
+                    <i class="ti ti-map-pin fs-5 me-1"></i> Select Site
+                </label>
+
+                <select class="form-select select2-dark" id="siteDropDown"> </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="text-white fw-semibold mb-1">
+                    <i class="ti ti-app-window fs-5 me-1"></i> Select Panel ID
+                </label>
+
+                <select class="form-select select2-dark" id="panelIDDropDown"> </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="text-white fw-semibold mb-1">
+                    <i class="ti ti-video fs-5 me-1"></i> Select DVR
+                </label>
+
+                <select class="form-select select2-dark" id="DVRIDDropDown"> </select>
+            </div>
+
+            <div class="col-md-1 pt-4">
+                <button class="btn btn-primary w-100" id="showBtn">
+                    <i class="bi bi-search"></i> Show
+                </button>
+            </div>
+
+            <div class="col-md-1 pt-4">
+                <button id="clearBtn" class="btn btn-danger w-100">
+                    <i class="bi bi-x-lg"></i> Clear
+                </button>
+            </div>
+
+        </div>
+
+        <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+
+        <div class="dashboard-card">
+
+            <div class="row g-4">
+
+                <div class="col-xl-2 col-md-6">
+
+                    <div class="info-item">
+
+                        <div class="info-icon blue-card">
+                            <i class="ti ti-building-community"></i>
+                        </div>
+
+                        <div>
+
+                            <div class="info-title">
+                                Site Name
+                            </div>
+
+                            <div class="info-value" id="lblSiteName">
+                                -
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-xl-2 col-md-6">
+
+                    <div class="info-item">
+
+                        <div class="info-icon purple-card">
+                            <i class="ti ti-building-bank"></i>
+                        </div>
+
+                        <div>
+
+                            <div class="info-title">
+                                Branch Code
+                            </div>
+
+                            <div class="info-value" id="lblBranchCode">
+                                -
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-xl-4 col-md-12">
+
+                    <div class="info-item">
+
+                        <div class="info-icon orange-card">
+                            <i class="ti ti-map-pin"></i>
+                        </div>
+
+                        <div>
+
+                            <div class="info-title">
+                                Address
+                            </div>
+
+                            <div class="info-value" id="lblAddress">
+                                -
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-xl-2 col-md-6">
+
+                    <div class="info-item">
+
+                        <div class="info-icon green-card">
+                            <i class="ti ti-check"></i>
+                        </div>
+
+                        <div>
+
+                            <div class="info-title">
+                                Status
+                            </div>
+
+                            <div class="status-badge" id="statusID">
+                                -
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-xl-1 col-md-3">
+
+                    <div class="info-item">
+
+                        <div class="info-icon cyan-card">
+                            <i class="ti ti-camera"></i>
+                        </div>
+
+                        <div>
+
+                            <div class="info-title">
+                                Cameras
+                            </div>
+
+                            <div class="info-value" id="lblCameraCount">
+                                -
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div id="liveStatusContainer"></div>
+
+        <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+
+        <div id="cameraContainer"></div>
+
+    </div>
+</div>
+
+
+@section Scripts {
+    <script src="~/js/LiveView.js"></script>
+
+}
