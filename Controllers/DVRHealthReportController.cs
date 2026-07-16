@@ -25,70 +25,35 @@ namespace ICMS.Controllers
 			return View("~/Views/Reports/DVRHealthReport.cshtml");
 		}
 
+
 		[HttpGet]
 		public JsonResult GetLoadDVRHealthReportData(string clientSite, string startDate, string endDate)
 		{
 			var data = new List<object>();
-
 			try
 			{
 				DateTime fromDate = Convert.ToDateTime(startDate);
 				DateTime toDate = Convert.ToDateTime(endDate);
-
-				//// Same logic as your old ASMX code
-				//if (clientSite == "CULTFIT")
-				//{
-				//	clientSite = "CUREFOODS";
-				//}
-
-				string reportsPath = Path.Combine(_environment.WebRootPath, "Reports");
-
-				//string reportsPath = Path.Combine(_environment.ContentRootPath, "Reports");
-
-				//DirectoryInfo directory = new DirectoryInfo(reportsPath);
-
-				//FileInfo[] files = directory
-				//	.GetFiles($"{clientSite}_HealthData_*.pdf")
-				//	.Where(file => file.CreationTime.Date >= fromDate.Date &&
-				//				   file.CreationTime.Date <= toDate.Date)
-				//	.OrderByDescending(file => file.CreationTime)
-				//	.ToArray();
-
+				string reportsPath = _configuration["Reports:AllReports"];
 
 				if (!Directory.Exists(reportsPath))
 				{
-					return Json(new { error = "Reports folder not found.", path = reportsPath });
+					return Json(new
+					{
+						error = "Reports folder not found.",
+						path = reportsPath
+					});
 				}
-
 				DirectoryInfo directory = new DirectoryInfo(reportsPath);
 
-				// Get all matching PDF files
-				FileInfo[] files = directory
-					.GetFiles($"{clientSite}_HealthData_*.pdf")
-					.OrderByDescending(f => f.CreationTime)
-					.ToArray();
-
-				// Debug
-				Console.WriteLine($"Path : {reportsPath}");
-				Console.WriteLine($"Pattern : {clientSite}_HealthData_*.pdf");
-				Console.WriteLine($"Files Found : {files.Length}");
+				FileInfo[] files = directory.GetFiles($"{clientSite}_HealthData_*.pdf").Where(file => file.CreationTime.Date >= fromDate.Date &&
+								   file.CreationTime.Date <= toDate.Date).OrderByDescending(file => file.CreationTime).ToArray();
 
 				foreach (FileInfo file in files)
 				{
-					Console.WriteLine($"{file.Name} - {file.CreationTime}");
-
-					// Filter by CreationTime (same as your ASMX code)
-					if (file.CreationTime.Date < fromDate.Date ||
-						file.CreationTime.Date > toDate.Date)
-					{
-						continue;
-					}
-
 					string fileName = file.Name;
 
-					string date = fileName.Substring((clientSite + "_HealthData_").Length + 4, 4) + "/" +
-								  fileName.Substring((clientSite + "_HealthData_").Length + 2, 2) + "/" +
-								  fileName.Substring((clientSite + "_HealthData_").Length, 2);
+					string date =fileName.Substring((clientSite + "_HealthData_").Length + 4, 4)+ "/" + fileName.Substring((clientSite + "_HealthData_").Length + 2, 2) + "/" + fileName.Substring((clientSite + "_HealthData_").Length, 2);
 
 					data.Add(new
 					{
@@ -97,7 +62,7 @@ namespace ICMS.Controllers
 					});
 				}
 			}
-			catch (Exception ex)
+				catch (Exception ex)
 			{
 				return Json(new
 				{
@@ -107,5 +72,24 @@ namespace ICMS.Controllers
 
 			return Json(data);
 		}
+
+		[HttpGet]
+		public IActionResult Download(string fileName)
+		{
+			string reportsPath = _configuration["Reports:AllReports"];
+			string filePath = Path.Combine(reportsPath, fileName);
+
+			if (!System.IO.File.Exists(filePath))
+			{
+				return NotFound();
+			}
+
+			byte[] fileBytes = System.IO.File.ReadAllBytes(filePath);
+
+			return File(fileBytes, "application/pdf", fileName);
+		}
+
 	}
 }
+
+
