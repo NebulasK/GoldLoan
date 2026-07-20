@@ -1,5 +1,5 @@
 ﻿@{
-    ViewData["Title"] = "DVR Report";
+    ViewData["Title"] = "Reports|DVRReport";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
@@ -44,7 +44,7 @@
         }
 
         ::-webkit-scrollbar {
-            width: 6px;
+            width: 4px;
         }
 
         ::-webkit-scrollbar-thumb {
@@ -126,62 +126,7 @@
                 font-weight: 700;
             }
 
-        /* ===============================
-                   PROGRESS BAR (ACTIVE VS CLOSED)
-                ================================ */
-
-        .progress-wrapper {
-            position: relative;
-            height: 8px;
-            border-radius: 10px;
-            overflow: hidden;
-            background: rgba(255,255,255,0.08);
-        }
-
-        /* ACTIVE BAR (BLUE LEFT SIDE) */
-        .progress-active,
-        .progress-closed {
-            position: absolute;
-            height: 100%;
-            width: 0%;
-            transition: width 0.8s ease;
-        }
-
-        .progress-active {
-            left: 0;
-            background: #3b82f6;
-        }
-
-        /* CLOSED BAR (GREEN RIGHT SIDE) */
-        .progress-closed {
-            right: 0;
-            background: #22c55e;
-        }
-
-        .page-wrapper {
-            width: 100%;
-            padding: 20px;
-        }
-
-        .page-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 15px;
-        }
-
-        .dark-input {
-            background-color: #111827;
-            color: white;
-            border: 1px solid rgba(255,255,255,0.2);
-        }
-
-            .dark-input:focus {
-                background-color: #111827;
-                color: white;
-                border-color: #3b82f6;
-                box-shadow: none;
-            }
+      
 
         /* DataTables dark fix */
         .dataTables_wrapper {
@@ -368,9 +313,30 @@
                 transform: rotate(360deg);
             }
         }
+        
+        #DVRTableScroll::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        #DVRTableScroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        #DVRTableScroll::-webkit-scrollbar-thumb {
+            background: #3b82f6;
+            border-radius: 10px;
+        }
 
     </style>
 </head>
+
+<div class="d-flex align-items-center mb-4" style="padding-top:20px">
+    <i class="bi bi-camera-video-fill text-primary fs-4 me-2"></i>
+    <h5 class="mb-0">DVR Report</h5>
+</div>
+
+<hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
 
 <!-- CLIENT DROPDOWN -->
 <div class="row mb-3">
@@ -436,74 +402,62 @@
 
 </div>
 
-    @* <div class="page-wrapper"> *@
-
-@*         <!-- HEADER -->
-        <div class="row mb-3">
-
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="mb-0" id="headerDR">DVR Report</h5>
-            </div>
-
-        </div> *@
+<div class="page-wrapper">
  
-        <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;"> 
+    <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;"> 
 
-        <!-- FILTERS -->
+    <!-- FILTERS -->
 
-        <div id="pageLoader" class="loader-overlay">
-            <div class="loader-box">
-                <div class="loader-spinner"></div>
-                <div class="loader-text">Loading data...</div>
-            </div>
+    <div id="pageLoader" class="loader-overlay">
+        <div class="loader-box">
+            <div class="loader-spinner"></div>
+            <div class="loader-text">Loading data...</div>
         </div>
+    </div>
 
 
-
-        <div class="row mb-3">
-            <div class="col-md-1 ms-auto">
-                <button id="excelBtn" class="btn btn-dark-green w-95"> <i class="bi bi-file-earmark-excel-fill"></i>Excel</button>
-            </div>
+    <div class="row mb-3">
+        <div class="col-md-1 ms-auto">
+            <button id="excelBtn" class="btn btn-dark-green w-95"> <i class="bi bi-file-earmark-excel-fill"></i>Excel</button>
         </div>
+    </div>
 
-        <hr style="border: none; height: 1px; background: rgba(255,255,255,0.25); margin: 10px 0 20px 0;">
+    <!-- TABLE -->
+    <div class="card-box">
+        <div class="table-responsive" id="DVRTableScroll">
 
-        <!-- TABLE -->
-        <div class="card-box">
-            <div class="table-responsive">
+            <table id="DVRReportTable" class="table table-dark table-striped table-hover w-100">
 
-                <table id="DVRReportTable" class="table table-dark table-striped table-hover w-100">
-
-                    <thead>
-                        <tr>
-                            <th>Sr.No</th>
-                            <th>Site Name</th>
-                            <th>DVR Name</th>
-                            <th>DVR IP</th>
-                            <th>Panel ID</th>
-                            <th>ATM ID</th>
-                            <th>DVR Status</th>
-                            <th>Panel Status</th>
-                            <th>HDD Status</th>
-                            <th>Last DVR Communication</th>
-                            <th>Last Panel Communication</th>
-                            <th>Last Scanned</th>
-                            <th>Alternate DVRIP</th>
-                            <th>Current DVRIP</th>
-                            <th>Branch Code</th>
-                            <th>State</th>
-                            <th>Zone</th>
-                            <th>ATM 2 ID</th>
-                            <th>Site ID</th>
-                            <th>Site ID2</th>
-                        </tr>
-                    </thead>
-                    <tbody> </tbody>
-                </table>
-            </div>
+                <thead>
+                    <tr>
+                        <th>Sr.No</th>
+                        <th>Site Name</th>
+                        <th>DVR Name</th>
+                        <th>DVR IP</th>
+                        <th>Panel ID</th>
+                        <th>ATM ID</th>
+                        <th>DVR Status</th>
+                        <th>Panel Status</th>
+                        <th>HDD Status</th>
+                        <th>Last DVR Communication</th>
+                        <th>Last Panel Communication</th>
+                        <th>Last Scanned</th>
+                        <th>Alternate DVRIP</th>
+                        <th>Current DVRIP</th>
+                        <th>Branch Code</th>
+                        <th>State</th>
+                        <th>Zone</th>
+                        <th>ATM 2 ID</th>
+                        <th>Site ID</th>
+                        <th>Site ID2</th>
+                    </tr>
+                </thead>
+                <tbody> </tbody>
+            </table>
         </div>
     </div>
 </div>
+
 
 @section Scripts {
 
