@@ -1,0 +1,1353 @@
+﻿@{
+    ViewData["Title"] = "Dashboard | Panel DashBoard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@latest/tabler-icons.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+    .page-wrapper {
+        width: 100%;
+        padding: 20px;
+    }
+
+    /* Drop Down */
+    .dark-input {
+        background-color: #111827;
+        color: white;
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+
+        .dark-input:focus {
+            background-color: #111827;
+            color: white;
+            border-color: #3b82f6;
+            box-shadow: none;
+        }
+
+    .info-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        height: 100%;
+        position: relative;
+    }
+
+    .border-start {
+        border-left: 1px solid rgba(255,255,255,0.2) !important;
+    }
+
+    .info-icon-Address {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 24px;
+        flex-shrink: 0;
+    }
+
+    .info-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 14px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 24px;
+        flex-shrink: 0;
+    }
+
+    .info-icon-space {
+        width: 20px;
+        height: 20px;
+        border-radius: 14px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 24px;
+        flex-shrink: 0;
+    }
+
+    .info-title {
+        color: #94A3B8;
+        font-size: 16px;
+        margin-bottom: 4px;
+    }
+
+    .info-value {
+        color: #fff;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 1.4;
+    }
+
+    .blue-card {
+        background: rgba(37,99,235,.18);
+        color: #3B82F6;
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        box-shadow: 0 4px 15px rgba(59, 130, 246, 0.25);
+    }
+
+    .purple-card {
+        background: rgba(147,51,234,.18);
+        color: #A855F7;
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        box-shadow: 0 4px 15px rgba(59, 130, 246, 0.25);
+    }
+
+    .orange-card {
+        background: rgba(249,115,22,.18);
+        color: #F97316;
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        box-shadow: 0 4px 15px rgba(59, 130, 246, 0.25);
+    }
+
+    .green-card {
+        background: rgba(16,185,129,.18);
+        color: #10B981;
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        box-shadow: 0 4px 15px rgba(59, 130, 246, 0.25);
+    }
+
+
+    /* Panel Details Block CSS */
+    /* Dashboard Blocks */
+
+    .dashboard-block {
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 10px;
+        overflow: hidden;
+        height: 100%;
+    }
+
+    .dashboard-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 18px;
+        border-bottom: 1px solid rgba(255,255,255,.08);
+        font-weight: 600;
+        color: #22a7ff;
+        text-transform: uppercase;
+        font-size: 14px;
+    }
+
+    .dashboard-body {
+        padding: 18px;
+    }
+
+    .info-card {
+        background: #172235;
+        border: 1px solid rgba(255,255,255,.06);
+        border-radius: 8px;
+        padding: 12px 14px;
+        height: 87%;
+        transition: .25s;
+    }
+
+        .info-card:hover {
+            border-color: rgba(59,130,246,.5);
+            transform: translateY(-2px);
+        }
+
+    .info-label {
+        font-size: 13px;
+        font-weight: 400;
+        color: #E7E7E7;
+        margin-bottom: 4px;
+    }
+
+    .info-text {
+        color: white;
+        font-size: 14px;
+        font-weight: 550;
+        word-break: break-word;
+    }
+
+    .status-bar {
+        margin-top: 18px;
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+    }
+
+    .status-item {
+        flex: 1;
+    }
+
+    .status-title {
+        font-size: 13px;
+        color: #9CA3AF;
+        margin-bottom: 6px;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .status-success {
+        color: #22c55e;
+        background: rgba(34,197,94,.15);
+        border: 1px solid rgba(34,197,94,.45);
+        box-shadow: 0 0 8px rgba(34,197,94,.45);
+    }
+
+    .status-danger {
+        color: #ef4444;
+        background: rgba(239,68,68,.15);
+        border: 1px solid rgba(239,68,68,.45);
+        box-shadow: 0 0 8px rgba(239,68,68,.45);
+    }
+
+    .status-warning {
+        color: #f59e0b;
+        background: rgba(245,158,11,.15);
+        border: 1px solid rgba(245,158,11,.45);
+        box-shadow: 0 0 8px rgba(245,158,11,.45);
+    }
+
+    .status-info {
+        color: #38bdf8;
+        background: rgba(56,189,248,.15);
+        border: 1px solid rgba(56,189,248,.45);
+        box-shadow: 0 0 8px rgba(56,189,248,.45);
+    }
+
+    .status-purple {
+        color: #a855f7;
+        background: rgba(168,85,247,.15);
+        border: 1px solid rgba(168,85,247,.45);
+        box-shadow: 0 0 8px rgba(168,85,247,.45);
+    }
+
+    .status-gray {
+        color: #cbd5e1;
+        background: rgba(203,213,225,.12);
+        border: 1px solid rgba(203,213,225,.35);
+        box-shadow: 0 0 6px rgba(203,213,225,.20);
+    }
+
+    .status-container {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .status-box {
+        flex: 1;
+        text-align: center;
+    }
+
+    .status-divider {
+        width: 1px;
+        align-self: stretch;
+        background: rgba(255,255,255,.12);
+        margin: 0 12px;
+    }
+
+    .status-title {
+        color: #9CA3AF;
+        font-size: 13px;
+        margin-bottom: 10px;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        transition: .3s;
+    }
+
+    .password-box {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .password-toggle {
+        cursor: pointer;
+        font-size: 18px;
+        color: #94A3B8;
+        transition: .25s;
+    }
+
+        .password-toggle:hover {
+            color: #3B82F6;
+        }
+
+    /* DVR Status Pie Chart */
+    .storage-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 18px;
+        color: white;
+        gap: 10px; /* Optional, adds spacing between dot and text */
+    }
+
+    .dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+    }
+
+    .dot-green {
+        background: #22c55e;
+        box-shadow: 0 0 8px #22c55e;
+    }
+
+    .dot-blue {
+        background: #3b82f6;
+        box-shadow: 0 0 8px #3b82f6;
+    }
+
+    .storage-total {
+        text-align: center;
+        color: white;
+    }
+
+        .storage-total h4 {
+            color: #22c55e;
+            margin-top: 8px;
+        }  
+        
+    .status-container-Status {
+        display: flex;
+        align-items: center;
+    }
+
+    .status-box-Status {
+        display: flex;
+        align-items: center;
+        gap: 13px; /* Space between title and badge */
+    }
+
+    .status-divider-Status {
+        width: 1px;
+        height: 30px;
+        background: #ccc;
+        margin: 0 20px;
+    }
+
+    /* DataTable CSS */
+
+    .dataTables_wrapper {
+        color: white;
+    }
+
+        .dataTables_wrapper .dataTables_filter {
+            float: right !important;
+            text-align: right !important;
+            margin-bottom: 10px;
+        }
+
+    table.dataTable {
+        color: white !important;
+    }
+
+    .pagination .page-link {
+        background: #111827;
+        color: white;
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .pagination .page-item.active .page-link {
+        background: #3b82f6;
+        border-color: #3b82f6;
+    }
+
+    .btn-dark-green {
+        background-color: #16a34a;
+        color: white;
+        border: none;
+    }
+
+        .btn-dark-green:hover {
+            background-color: #15803d;
+            color: white;
+        }
+
+    .dataTables_length label {
+        display: flex !important;
+        align-items: center;
+        gap: 8px;
+        color: white;
+        white-space: nowrap; /* ✅ prevents breaking/wrapping */
+    }
+
+    .dataTables_length select {
+        width: auto !important; /* ✅ IMPORTANT */
+        display: inline-block !important;
+        background: #111827 !important;
+        color: white !important;
+        border: 1px solid rgba(255,255,255,0.2) !important;
+        padding: 4px 8px;
+        border-radius: 4px;
+    }
+
+    table.dataTable thead {
+        background: #0f172a;
+    }
+
+        table.dataTable thead th {
+            color: #ffffff;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+            padding-right: 20px;
+        }
+
+        /* Sorting arrows */
+        table.dataTable thead .sorting:after {
+            content: "⇅";
+            color: #64748b;
+            font-size: 10px;
+            margin-left: 6px;
+        }
+
+        table.dataTable thead .sorting_asc:after {
+            content: "▲";
+            color: #3b82f6;
+            margin-left: 6px;
+        }
+
+        table.dataTable thead .sorting_desc:after {
+            content: "▼";
+            color: #3b82f6;
+            margin-left: 6px;
+        }
+
+        table.dataTable thead th {
+            background: #111827 !important;
+            color: #ffffff !important;
+            border-bottom: 2px solid #3b82f6 !important;
+            font-weight: 600;
+            padding: 12px 10px;
+        }
+
+    /* subtle row separation */
+    table.dataTable tbody tr {
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    table.dataTable th,
+    table.dataTable td {
+        white-space: nowrap;
+    }
+
+        table.dataTable th:nth-child(1),
+        table.dataTable td:nth-child(1) {
+            min-width: 220px;
+        }
+
+    table.dataTable th,
+    table.dataTable td {
+        text-align: left !important;
+    }
+
+
+    table.dataTable {
+        border-collapse: collapse;
+    }
+
+        table.dataTable th,
+        table.dataTable td {
+            text-align: left !important;
+            padding: 10px;
+            border-right: 1px solid rgba(255,255,255,0.08);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+            table.dataTable th:last-child,
+            table.dataTable td:last-child {
+                border-right: none;
+            }
+
+    /* Loader Overlay */
+    .loader-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(15, 23, 42, 0.75); /* dark transparent */
+        backdrop-filter: blur(4px);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 99999;
+    }
+
+    /* Loader Box */
+    .loader-box {
+        text-align: center;
+    }
+
+    /* Spinner */
+    .loader-spinner {
+        width: 60px;
+        height: 60px;
+        border: 5px solid rgba(255,255,255,0.15);
+        border-top: 5px solid #3b82f6;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        margin: auto;
+    }
+
+    /* Text */
+    .loader-text {
+        color: white;
+        margin-top: 12px;
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+    }
+
+    @@keyframes spin {
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    .dark-modal {
+        background: #111827;
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 14px;
+        color: white;
+    }
+
+    .dark-modal-header {
+        background: #0f172a;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .page-blur {
+        filter: blur(6px);
+        transition: filter 0.2s ease-in-out;
+        pointer-events: none;
+        user-select: none;
+    }
+
+    .camera-image-frame {
+        background: rgba(255,255,255,0.03);
+        padding: 10px;
+        border-radius: 14px;
+        border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .modal-content.dark-modal {
+        background: #111827;
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .dark-modal-header {
+        background: #0f172a;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .dark-input {
+        background-color: #111827;
+        color: white;
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    #modalStatus {
+        appearance: auto;
+        -webkit-appearance: auto;
+        -moz-appearance: auto;
+        background-image: none;
+    }
+
+    /* Sensor Oprations */
+
+    /* .operation-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 22px;
+    }
+
+    .operation-item {
+        width: 72px;
+        text-align: center;
+        cursor: pointer;
+        transition: .25s;
+    }
+
+        .operation-item:hover {
+            transform: translateY(-4px);
+        }
+
+        .operation-item .info-icon {
+            width: 62px;
+            height: 62px;
+            margin: auto;
+            margin-bottom: 10px;
+            font-size: 30px;
+        }
+
+        .operation-item span {
+            display: block;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 16px;
+            word-break: break-word;
+        } */
+
+    /* Sensor Operations */
+
+    .operation-grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .operation-item {
+        display: flex;
+        flex-direction: column; /* Icon above text */
+        align-items: center;
+        justify-content: flex-start;
+        width: 58px;
+        text-align: center;
+        cursor: pointer;
+        transition: .25s;
+        flex-shrink: 0;
+    }
+
+        .operation-item:hover {
+            transform: translateY(-4px);
+        }
+
+        .operation-item .info-icon {
+            width: 42px;
+            height: 42px;
+            margin: 0 auto 8px;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .operation-item span {
+            display: block;
+            width: 100%;
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+            line-height: 14px;
+            text-align: center;
+        }
+
+    .terminal-window {
+        background: #000;
+        border: 1px solid rgba(255,255,255,.08);
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .terminal-header {
+        background: #111827;
+        color: #9CA3AF;
+        padding: 10px 15px;
+        font-size: 13px;
+        border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    .terminal-body {
+        height: 260px;
+        padding: 16px;
+        overflow: auto;
+        font-family: Consolas;
+        color: #22c55e;
+        font-size: 14px;
+    }
+
+    /* Sensor Oprations */
+
+</style> 
+
+<div class="page-wrapper">
+
+    <div class="d-flex align-items-center mb-4">
+        <i class="bi bi-hdd-rack-fill text-primary fs-4 me-2"></i>
+        <h5 class="mb-0">Panel Dashboard</h5>
+    </div>
+
+    <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+
+    <div class="row mb-3">
+
+        <div class="col-md-2">
+
+            <label class="text-white fw-semibold mb-1">
+                <i class="ti ti-user-square fs-5 me-1"></i> Select Client
+            </label>
+
+            <select class="form-select dark-input" id="clientDropdown">
+                @foreach (var item in ViewBag.ClientList)
+                {
+                    <option value="@item.ClientCode">
+                        @item.ClientName
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label class="text-white fw-semibold mb-1">
+                <i class="ti ti-ad-2 fs-5 me-1"></i> Select ATM
+            </label>
+
+            <select class="form-select select2-dark" id="ATMDropDown"> </select>
+        </div>
+
+        <div class="col-md-2">
+            <label class="text-white fw-semibold mb-1">
+                <i class="ti ti-map-pin fs-5 me-1"></i> Select Site
+            </label>
+
+            <select class="form-select select2-dark" id="siteDropDown"> </select>
+        </div>
+
+        <div class="col-md-2 pt-4 d-flex gap-4">
+            <button class="btn btn-primary" id="showBtn">
+                <i class="bi bi-search"></i> Show
+            </button>
+
+            <button class="btn btn-success" id="saveBtn">
+                <i class="bi bi-save"></i> Save
+            </button>
+        </div>
+
+        <div class="col-xl-4 col-md-12 border-start ps-4">
+
+            <div class="info-item">
+
+                <div class="info-icon-Address purple-card">
+                    <i class="ti ti-map-pin-2"></i>
+                </div>
+
+                <div>
+
+                    <div class="info-title">
+                        Address
+                    </div>
+
+                    <div class="info-value" id="lblAddress">
+                        -
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+
+    <div class="row">
+
+        @* Panel Details *@
+
+        <div class="col-lg-5">
+
+            <div class="dashboard-block">
+
+                <div class="dashboard-header d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center">
+                        <i class="ti ti-shield me-2" style="font-size:24px;"></i>
+                        <span>PANEL DETAILS</span>
+                    </div>
+
+                    <button type="button"
+                            class="btn btn-primary"
+                            title="Refresh"
+                            style="width:36px; height:36px; padding:0;">
+                        <i class="ti ti-rotate-clockwise-2" style="color:white; font-size:18px;"></i>
+                    </button>
+                </div>
+
+
+                <div class="dashboard-body">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-4">
+                            <div class="info-card">
+                                <div class="info-label">Panel IP</div>
+                                <div class="info-text" id="lblPanelID">-</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="info-card">
+                                <div class="info-label">Panel IP</div>
+                                <div class="info-text" id="lblPanelIP">-</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="info-card">
+                                <div class="info-label">Panel Port</div>
+                                <div class="info-text" id="lblPanelPort">-</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="info-card">
+                                <div class="info-label">Panel Make</div>
+                                <div class="info-text" id="lblPanelMake">-</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="info-card">
+                                <div class="info-label">Panel MacID</div>
+                                <div class="info-text" id="lblPanelMacID">-</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="info-card">
+                                <div class="info-label">Panel Model</div>
+                                <div class="info-text" id="lblPanelModel">-</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="info-card">
+                                <div class="info-label">Panel Type</div>
+                                <div class="info-text" id="lblPanelType">-</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="info-card">
+                                <div class="info-label">Panel Version</div>
+                                <div class="info-text" id="lblPanelVersion">-</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="info-card">
+                                <div class="info-label">Current IP</div>
+                                <div class="info-text" id="lblCurrentIP">-</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="info-card">
+                                <div class="info-label">Alternet IP</div>
+                                <div class="info-text" id="lblAlternetIP">-</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+
+                            @* <div class="info-card"> *@
+                                <div class="status-container-Status">
+
+                                    <div class="status-box-Status" style="padding-top:10px">
+                                        <div style="font-weight:250;font-size:13px;">ARM Status - </div>
+                                        <span class="status-badge" id="lblArmStatus">
+                                            DISARM
+                                        </span>
+                                    </div>
+
+                                </div>
+                            @* </div> *@
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            @* <div class="info-card"> *@
+                                <div class="status-container-Status">
+
+                                    <div class="status-box-Status" style="padding-top:10px">
+                                        <div style="font-weight:250;font-size:13px;">Panel Status - </div>
+                                        <span class="status-badge" id="lblPanelStatus">
+                                            ACTIVE
+                                        </span>
+                                    </div>
+
+                                </div>
+                            @* </div> *@
+
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+        </div>
+
+        @* DVR Details *@
+
+        <div class="col-lg-4" style="width:28.2%;">
+
+            <div class="dashboard-block">
+
+                <div class="dashboard-header">
+                    <i class="ti ti-device-cctv" style="font-size:24px;"></i>
+                    DVR DETAILS
+                </div>
+
+                <div class="dashboard-body">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6" style="padding-bottom:15px">
+                            <div style="font-weight:150;font-size:13px;">Select DVR</div>
+                                <select class="form-select select2-dark" id="DVRIDDropDown"> </select>
+                        </div>
+
+                        @* <div class="col-md-6" style="padding-top:20px">
+                            <button class="btn btn-success btn-sm" id="saveBtn">
+                                <i class="bi bi-play-fill"></i> LIVE
+                            </button>
+                        </div> *@
+
+                        <div class="col-md-6">
+
+                            <div class="status-box-Status" style="padding-top:23px;padding-left:10px">
+                                <span class="status-badge" id="lblDVRStatus">
+                                    DVR Login SuccessFull
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="info-card">
+                                <div class="info-label">DVR IP</div>
+                                <div class="info-text" id="lblDVRIP">-</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="info-card">
+                                <div class="info-label">DVR Port</div>  
+                                <div class="info-text" id="lblDVRPort">-</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="info-card">
+                                <div class="info-label">DVR User</div>
+                                <div class="info-text" id="lblDVRUser">-</div>
+                            </div>
+                        </div>
+
+                        <!-- Password -->
+
+                        <div class="col-md-6">
+                            <div class="info-card">
+
+                                <div class="info-label">DVR Password</div>
+
+                                <div class="password-box">
+
+                                    <span class="info-text" id="lblDVRPassword"
+                                          data-password="-">
+                                        ********
+                                    </span>
+
+                                    <i class="ti ti-eye password-toggle"
+                                       id="togglePassword"></i>
+
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="info-card">
+                                <div class="info-label">DVR Model</div>
+                                <div class="info-text" id="lblDVRModel">-</div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-4" style="width:30%;">
+
+            <div class="dashboard-block">
+
+                <div class="dashboard-header">
+                    <i class="ti ti-chart-donut-3" style="font-size:24px;"></i>
+                    DVR STORAGE STATUS
+                </div>
+
+                <div class="row g-3" style="padding-top:30px">
+
+                    <div class="col-xl-4 col-md-12 border-start ps-4">
+
+                        <div class="info-item">
+
+                            <div class="info-icon-space blue-card">
+                                <i class="ti ti-database"></i>
+                            </div>
+
+                            <div>
+
+                                <div class="info-title">
+                                    Total Space
+                                </div>
+
+                                <div class="info-value" id="lblTOTSpace">
+                                    -
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                        <div class="col-xl-4 col-md-12 border-start ps-4">
+
+                        <div class="info-item">
+
+                            <div class="info-icon-space orange-card">
+                                <i class="ti ti-database-minus"></i>
+                            </div>
+
+                            <div>
+
+                                <div class="info-title">
+                                    Used Space
+                                </div>
+
+                                <div class="info-value" id="lblUsedSpace">
+                                    -
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-xl-4 col-md-12 border-start ps-4">
+
+                        <div class="info-item">
+
+                            <div class="info-icon-space green-card">
+                                <i class="ti ti-database-plus"></i>
+                            </div>
+
+                            <div>
+
+                                <div class="info-title">
+                                    Free Space
+                                </div>
+
+                                <div class="info-value" id="lblFreeSpace">
+                                    -
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="dashboard-body" style="padding-top:50px">
+
+                    <div class="row align-items-center" style="padding-left:70px">
+
+                        <div class="col-md-6 text-center">
+
+                            <canvas id="storageChart" width="220" height="220"></canvas>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <div class="storage-item">
+
+                                <span class="dot dot-green"></span>
+
+                                <span>Used Space</span>
+
+                            </div>
+
+                            <div class="storage-item">
+
+                                <span class="dot dot-blue"></span>
+
+                                <span>Free Space</span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="row" style="padding-top:20px">
+
+        @* Sensor Alarm Status*@
+
+        <div class="col-lg-6">
+
+            <div class="dashboard-block">
+
+                <div class="dashboard-header d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center">
+                        <i class="ti ti-bell-ringing me-2" style="font-size:24px;"></i>
+                        <span>SENSOR ALARM STATUS</span>
+                    </div>
+
+                    <button type="button"
+                            class="btn btn-primary"
+                            title="Refresh"
+                            style="width:36px; height:36px; padding:0;">
+                        <i class="ti ti-rotate-clockwise-2" style="color:white; font-size:18px;"></i>
+                    </button>
+                </div>
+
+                <div class="dashboard-body">
+
+                    <div class="table-responsive">
+
+                        <table id="SensorAlarmStatusDataTable" class="table table-dark table-striped table-hover w-100 datatable">
+
+                            <thead>
+                                <tr>
+                                    <th>SrNo</th>
+                                    <th>Alarm Type</th>
+                                    <th>Alert Code</th>
+                                </tr>
+                            </thead>
+
+                            <tbody> </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-6">
+
+            <div class="dashboard-block">
+
+                <div class="dashboard-header d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-calendar-event me-2" style="font-size:24px;"></i>
+                        <span>RECORDING DAYS</span>
+                    </div>
+                </div>
+
+                <div class="dashboard-body">
+
+                    <div class="table-responsive">
+
+                        <table id="RecordingDaysDataTable" class="table table-dark table-striped table-hover w-100 datatable">
+
+                            <thead>
+                                <tr>
+                                    <th>Cam No</th>
+                                    <th>Oldest Recording</th>
+                                    <th>Latest Recording</th>
+                                    <th>Days</th>
+                                </tr>
+                            </thead>
+
+                            <tbody> </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="row" style="padding-top:20px">
+
+        @* Sensor Alarm Status*@
+
+        <div class="col-lg-6">
+
+            <div class="dashboard-block">
+
+                <div class="dashboard-header d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center">
+                        <i class="ti ti-device-remote me-2" style="font-size:24px;"></i>
+                        <span>SENSOR REMOTE OPRATIONS</span>
+                    </div>
+                </div>
+
+                <div class="dashboard-body">
+
+                    <div class="operation-grid">
+
+                        <div class="operation-item">
+                            <div class="info-icon blue-card">
+                                <i class="ti ti-wifi"></i>
+                            </div>
+                            <span>PING</span>
+                        </div>
+
+                        <div class="operation-item">
+                            <div class="info-icon green-card">
+                                <i class="ti ti-lock"></i>
+                            </div>
+                            <span>ARM</span>
+                        </div>
+
+                        <div class="operation-item">
+                            <div class="info-icon orange-card">
+                                <i class="ti ti-lock-open"></i>
+                            </div>
+                            <span>DIS ARM</span>
+                        </div>
+
+                        <div class="operation-item">
+                            <div class="info-icon purple-card">
+                                <i class="ti ti-volume"></i>
+                            </div>
+                            <span>SIREN ON</span>
+                        </div>
+
+                        <div class="operation-item">
+                            <div class="info-icon blue-card">
+                                <i class="ti ti-volume-off"></i>
+                            </div>
+                            <span>SIREN OFF</span>
+                        </div>
+
+                        <div class="operation-item">
+                            <div class="info-icon green-card">
+                                <i class="ti ti-bell-ringing"></i>
+                            </div>
+                            <span>SH OPEN</span>
+                        </div>
+
+                        <div class="operation-item">
+                            <div class="info-icon orange-card">
+                                <i class="ti ti-bell-off"></i>
+                            </div>
+                            <span>SH CLOSE</span>
+                        </div>
+
+                        <div class="operation-item">
+                            <div class="info-icon purple-card">
+                                <i class="ti ti-bolt"></i>
+                            </div>
+                            <span>UPS ON</span>
+                        </div>
+
+                        <div class="operation-item">
+                            <div class="info-icon blue-card">
+                                <i class="ti ti-bolt-off"></i>
+                            </div>
+                            <span>UPS OFF</span>
+                        </div>
+
+                        <div class="operation-item">
+                            <div class="info-icon orange-card">
+                                 <i class="ti ti-flame"></i>
+                            </div>
+                            <span>FIRE</span>
+                        </div>
+
+                    </div>
+
+                    <div class="terminal-window mt-4">
+
+                        <div class="terminal-header">
+                            COMMAND LOG
+                        </div>
+
+                        <div class="terminal-body" id="txtConsole">
+
+                            > Waiting for command...
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-6">
+
+            <div class="dashboard-block">
+
+                <div class="dashboard-header d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-calendar-event me-2" style="font-size:24px;"></i>
+                        <span>PANEL ZONE STATUS</span>
+                    </div>
+                </div>
+
+                <div class="dashboard-body">
+
+                    
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+</div>
+
+@section Scripts {
+
+    <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+    <script src="~/js/PanelDashBoard.js"></script>
+
+}

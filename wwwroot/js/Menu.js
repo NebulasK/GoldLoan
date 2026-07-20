@@ -85,4 +85,24 @@ $(document).ready(function () {
         }
     });
 
+    //For DataTables Or Tables
+    $('.datatable').DataTable({
+        pageLength: 10,
+        lengthChange: true,
+        lengthMenu: [10, 25, 50, 100],
+        searching: true,
+        paging: true,
+        ordering: true,
+        language: {
+            search: ""
+        },
+        initComplete: function () {
+            $(this.api().table().container())
+                .find('.dataTables_filter input')
+                .attr('placeholder', 'Search...');
+        }
+    });
+    //For DataTables Or Tables
+
+
 });

@@ -35,20 +35,6 @@ $(document).ready(function () {
     $("#fromDate").val(formatDateTimeLocal(oneHourBefore));
     $("#toDate").val(formatDateTimeLocal(now));
 
-    table = $('#QueryDataTable').DataTable({
-        pageLength: 10,
-        lengthChange: true,
-        lengthMenu: [10, 25, 50, 100],
-        searching: true,
-        paging: true,
-        ordering: true,
-        language: { search: "" },
-        initComplete: function () {
-            let input = $('.dataTables_filter input');
-            input.attr('placeholder', 'Search...');
-        }
-    });
-
     LoadATMList();
     LoadSiteList();
     LoadAlarmList();
@@ -330,7 +316,8 @@ function LoadAlarmList() {
     });
 }
 
-function loadTable() {
+function loadTable() {    
+    let table = $('#QueryDataTable').DataTable();
 
     let fromDate = $("#fromDate").val();
     let toDate = $("#toDate").val();
@@ -369,8 +356,6 @@ function loadTable() {
         success: function (response) {
 
             tableData = response; // Save for Excel export
-
-            console.log(response);
 
             if (!response || response.length === 0) {
                 table.clear().draw();
