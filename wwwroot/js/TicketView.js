@@ -22,21 +22,6 @@ $(document).ready(function () {
 
     $("#fromDate").val(today);
     $("#toDate").val(today);
-
-    table = $('#ticketViewTable').DataTable({
-        pageLength: 10,
-        lengthChange: true,
-        lengthMenu: [10, 25, 50, 100],
-        searching: true,
-        paging: true,
-        ordering: true,
-        language: { search: "" },
-        initComplete: function () {
-            let input = $('.dataTables_filter input');
-            input.attr('placeholder', 'Search...');
-        }
-    });
-
 });
 
 $("#clientDropdown").change(function () {
@@ -184,6 +169,7 @@ document.querySelectorAll(".ticket-tab").forEach(tab => {
 //Blue Glow Effect Tab Change
 
 function loadTable() {
+    let table = $('#ticketViewTable').DataTable();
 
     var alarm_type = "";
     var alarmstatus = "";

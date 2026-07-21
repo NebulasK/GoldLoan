@@ -1,22 +1,8 @@
-﻿var clientName = sessionStorage.getItem("MoreInfoClientName");
+﻿let table;
+
+var clientName = sessionStorage.getItem("MoreInfoClientName");
 
 $(document).ready(function () {
-
-    table = $('#DVRSYNCStatusTable').DataTable({
-        pageLength: 10,
-        lengthChange: true,
-        lengthMenu: [10, 25, 50, 100],
-        searching: true,
-        paging: true,
-        ordering: true,
-        language: { search: "" },
-        initComplete: function () {
-            let input = $('.dataTables_filter input');
-            input.attr('placeholder', 'Search...');
-        }
-    });
-
-
      $("#headerCD").html
      (
        '<i class="bi bi-hourglass-split "  style="font-size:25px;color:#eab308;"></i>' + 'DVR Time Not SYNC  - ' + clientName
@@ -27,7 +13,7 @@ $(document).ready(function () {
 });
 
 function loadDVRNotSyncData() {
-
+    let table = $('#DVRSYNCStatusTable').DataTable();
     $.ajax({
         url: '/DVRHealth/DVRTimeNotSYNCMoreInfoData?t=' + new Date().getTime(),
         type: 'GET',

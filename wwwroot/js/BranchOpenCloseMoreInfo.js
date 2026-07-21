@@ -1,33 +1,16 @@
-﻿var clientName = sessionStorage.getItem("MoreInfoClientName");
-
-
+﻿let table;
+var clientName = sessionStorage.getItem("MoreInfoClientName");
 
 $(document).ready(function () {
-
-    table = $('#branchOpenCloseTable').DataTable({
-        pageLength: 10,
-        lengthChange: true,
-        lengthMenu: [10, 25, 50, 100],
-        searching: true,
-        paging: true,
-        ordering: true,
-        language: { search: "" },
-        initComplete: function () {
-            let input = $('.dataTables_filter input');
-            input.attr('placeholder', 'Search...');
-        }
-    });
-
     $("#headerCN").html(
         '<i class="bi bi-lock" style="font-size:25px;color:#f59e0b;"></i>' + 'Branch Details - ' + clientName
     );
-
-
     loadDVRData();
 
 });
 
 function loadDVRData() {
+    let table = $('#branchOpenCloseTable').DataTable();
 
     $.ajax({
         url: '/Dashboard/GetBranchOpenCloseMoreInfoData?t=' + new Date().getTime(),

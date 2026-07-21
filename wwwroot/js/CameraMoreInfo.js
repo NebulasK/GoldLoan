@@ -1,24 +1,8 @@
-﻿var clientName = sessionStorage.getItem("MoreInfoClientName");
+﻿let table;
+var clientName = sessionStorage.getItem("MoreInfoClientName");
 var status = sessionStorage.getItem("MoreInfoStatus");
 
-
-
 $(document).ready(function () {
-
-    table = $('#CameraStatusTable').DataTable({
-        pageLength: 10,
-        lengthChange: true,
-        lengthMenu: [10, 25, 50, 100],
-        searching: true,
-        paging: true,
-        ordering: true,
-        language: { search: "" },
-        initComplete: function () {
-            let input = $('.dataTables_filter input');
-            input.attr('placeholder', 'Search...');
-        }
-    });
-
     let statusText = status == "1" ? "Camera Online" : "Camera Offline";
 
     $("#headerCS").html
@@ -29,11 +13,10 @@ $(document).ready(function () {
     $("#headerStatus").html( statusText);
 
     loadCameraData();
-
 });
 
 function loadCameraData() {
-
+    let table = $('#CameraStatusTable').DataTable();
     $.ajax({
         url: '/DVRHealth/GetCameraMoreInfoData?t=' + new Date().getTime(),
         type: 'GET',

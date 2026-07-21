@@ -17,24 +17,8 @@ $(document).ready(function () {
     );
 
     let today = new Date().toISOString().split('T')[0];
-
     $("#fromDate").val(today);
     $("#toDate").val(today);
-
-    table = $('#criticalAlarmTable').DataTable({
-        pageLength: 10,
-        lengthChange: true,
-        lengthMenu: [10, 25, 50, 100],
-        searching: true,
-        paging: true,
-        ordering: true,
-        language: { search: "" },
-        initComplete: function () {
-            let input = $('.dataTables_filter input');
-            input.attr('placeholder', 'Search...');
-        }
-    });
-
     loadTable(today, today, ClientName);
 });
 
@@ -48,7 +32,6 @@ $("#showBtn").click(function () {
         alert("From Date is bigger than To Date!");
         return false;
     }
-
     loadTable(fromDate, toDate, ClientName);
 });
 
@@ -80,6 +63,7 @@ $("#excelBtn").click(function () {
             "Alert Type": String(item.alerT_TYPE ?? ""),
             "Ticket Date Time": String(item.startdatetime ?? ""),
             "Closure Date Time": String(item.statuS_DATETIME ?? ""),
+            "Remark": String(item.remark ?? ""),
             "Ticket ID": String(item.tickeT_ID ?? "")
         }));
 
@@ -137,6 +121,7 @@ $("#updateBtn").click(function () {
 
 });
 function loadTable(fromDate, toDate, ClientName) {
+   let table = $('#criticalAlarmTable').DataTable();
 
     $.ajax({
         url: '/Dashboard/GetCriticalAlarmsMoreInfoData?t=' + new Date().getTime(),
