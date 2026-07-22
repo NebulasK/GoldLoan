@@ -10,6 +10,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@latest/tabler-icons.min.css">
 
     <style>
         body {
@@ -339,11 +340,15 @@
 <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
 
 <!-- CLIENT DROPDOWN -->
+
 <div class="row mb-3">
     <div class="col-md-3">
-        <label class="text-white"> </label>
-
+       @*  <label class="text-white"> </label> *@
+        <label class="text-white fw-semibold mb-1">
+            <i class="ti ti-user-square fs-5 me-1"></i> Select Client
+        </label>
         <select class="form-select dark-select" id="clientDropdown">
+            <option value="All">All</option>
             @foreach (var item in ViewBag.ClientList)
             {
                 <option value="@item.ClientCode">
