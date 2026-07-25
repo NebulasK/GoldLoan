@@ -12,19 +12,19 @@ $(document).ready(function () {
     loadDVRReportCountData();
     
 
-    table = $('#DVRReportTable').DataTable({
-        pageLength: 10,
-        lengthChange: true,
-        lengthMenu: [10, 25, 50, 100],
-        searching: true,
-        paging: true,
-        ordering: true,
-        language: { search: "" },
-        initComplete: function () {
-            let input = $('.dataTables_filter input');
-            input.attr('placeholder', 'Search...');
-        }
-    });
+    //table = $('#DVRReportTable').DataTable({
+    //    pageLength: 10,
+    //    lengthChange: true,
+    //    lengthMenu: [10, 25, 50, 100],
+    //    searching: true,
+    //    paging: true,
+    //    ordering: true,
+    //    language: { search: "" },
+    //    initComplete: function () {
+    //        let input = $('.dataTables_filter input');
+    //        input.attr('placeholder', 'Search...');
+    //    }
+    //});
 
     loadDVRReportData();
 });
@@ -69,9 +69,8 @@ function loadDVRReportCountData() {
 
 function loadDVRReportData()
 {
-
-    console.log($("#clientDropdown").val());
-
+    let table = $('#DVRReportTable').DataTable();
+    //console.log($("#clientDropdown").val());
     $.ajax({
         url: '/DVRReport/GetDVRReportData?t=' + new Date().getTime(),
         type: 'GET',

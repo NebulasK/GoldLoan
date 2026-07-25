@@ -1,24 +1,11 @@
-﻿var clientName = sessionStorage.getItem("MoreInfoClientName");
+﻿let table;
+
+var clientName = sessionStorage.getItem("MoreInfoClientName");
 var status = sessionStorage.getItem("MoreInfoStatus");
 
 
 
 $(document).ready(function () {
-
-    table = $('#dvrStatusTable').DataTable({
-        pageLength: 10,
-        lengthChange: true,
-        lengthMenu: [10, 25, 50, 100],
-        searching: true,
-        paging: true,
-        ordering: true,
-        language: { search: "" },
-        initComplete: function () {
-            let input = $('.dataTables_filter input');
-            input.attr('placeholder', 'Search...');
-        }
-    });
-
     let statusText = status == "1" ? "Sites Online" : "Sites Offline";
 
     $("#headerCN").html(
@@ -34,6 +21,7 @@ $(document).ready(function () {
 });
 
 function loadDVRData() {
+    let table = $('#dvrStatusTable').DataTable();
 
     $.ajax({
         url: '/Dashboard/GetDVRMoreInfoData?t=' + new Date().getTime(),

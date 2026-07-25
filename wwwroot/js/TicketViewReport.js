@@ -21,22 +21,6 @@ $(document).ready(function () {
 
     // Set To Date to today
     $("#toDate").val(formatDate(today));
-
-    table = $('#TicketViewReportTable').DataTable({
-        pageLength: 10,
-        lengthChange: true,
-        lengthMenu: [10, 25, 50, 100],
-        searching: true,
-        paging: true,
-        ordering: true,
-        language: {
-            search: ""
-        },
-        initComplete: function () {
-            $('.dataTables_filter input')
-                .attr('placeholder', 'Search...');
-        }
-    });
     LoadTicketViewReport();
 });
 
@@ -66,7 +50,7 @@ $("#showBtn").click(function () {
 });
 
 function LoadTicketViewReport() {
-
+    let table = $('#TicketViewReportTable').DataTable();
     $.ajax({
         url: '/TicketViewReport/GetLoadTicketViewReportData?t=' + new Date().getTime(),
         type: 'GET',

@@ -1,21 +1,9 @@
-﻿var clientName = sessionStorage.getItem("MoreInfoClientName");
+﻿let table;
+
+var clientName = sessionStorage.getItem("MoreInfoClientName");
 
 $(document).ready(function () {
 
-    table = $('#HDDStatusTable').DataTable({
-        pageLength: 10,
-        lengthChange: true,
-        lengthMenu: [10, 25, 50, 100],
-        searching: true,
-        paging: true,
-        ordering: true,
-        language: { search: "" },
-        initComplete: function () {
-            let input = $('.dataTables_filter input');
-            input.attr('placeholder', 'Search...');
-        }
-    });
-  
     $("#headerCH").html
     (
         '<i class="bi bi-hdd-fill me-2" style="font-size:25px;color:#ef4444;"></i>' + 'HDD Fail - ' + clientName
@@ -26,7 +14,7 @@ $(document).ready(function () {
 });
 
 function loadHDDData() {
-
+    let table = $('#HDDStatusTable').DataTable();
     $.ajax({
         url: '/DVRHealth/GetHDDMoreInfoData?t=' + new Date().getTime(),
         type: 'GET',

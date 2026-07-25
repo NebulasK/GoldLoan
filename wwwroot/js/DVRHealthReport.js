@@ -25,22 +25,6 @@ let ClientName;
             // Set To Date to today
             $("#toDate").val(formatDate(today));
 
-      table = $('#DVRHealthReportTable').DataTable({
-                pageLength: 10,
-                lengthChange: true,
-                lengthMenu: [10, 25, 50, 100],
-                searching: true,
-                paging: true,
-                ordering: true,
-                language: {
-                    search: ""
-                },
-                initComplete: function () {
-                    $('.dataTables_filter input')
-                        .attr('placeholder', 'Search...');
-                }
-         });
-
       LoadDVRHealthReport();
   });
 
@@ -72,6 +56,7 @@ $("#showBtn").click(function () {
 });
 
 function LoadDVRHealthReport() {
+    let table = $('#DVRHealthReportTable').DataTable();
 
     $.ajax({
         url: '/DVRHealthReport/GetLoadDVRHealthReportData?t=' + new Date().getTime(),
