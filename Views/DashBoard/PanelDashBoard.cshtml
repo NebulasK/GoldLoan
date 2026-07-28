@@ -76,7 +76,7 @@
     }
 
     .info-title {
-        color: #94A3B8;
+        color: #22a7ff;
         font-size: 16px;
         margin-bottom: 4px;
     }
@@ -116,8 +116,20 @@
         box-shadow: 0 4px 15px rgba(59, 130, 246, 0.25);
     }
 
+    .red-card {
+        background: rgba(239, 68, 68, .18);
+        color: #EF4444;
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        box-shadow: 0 4px 15px rgba(59, 130, 246, 0.25);
+    }
 
-    /* Panel Details Block CSS */
+    .yellow-card {
+        background: rgba(234, 179, 8, .18);
+        color: #EAB308;
+        border: 1px solid rgba(234, 179, 8, 0.3);
+        box-shadow: 0 4px 15px rgba(234, 179, 8, 0.25);
+    }
+
     /* Dashboard Blocks */
 
     .dashboard-block {
@@ -161,7 +173,7 @@
     .info-label {
         font-size: 13px;
         font-weight: 400;
-        color: #E7E7E7;
+        color: #22a7ff;
         margin-bottom: 4px;
     }
 
@@ -195,6 +207,28 @@
         border-radius: 6px;
         font-size: 12px;
         font-weight: 600;
+    }
+
+    .arm-panel-title {
+        font-size: 13px;
+        font-weight: 400;
+        color: #22a7ff;
+        margin-bottom: 4px;
+        text-align: center;
+    }
+
+    .arm-panel-value {
+        display: flex;
+        justify-content: center;
+    }
+
+    .arm-panel-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        text-align: center;
     }
 
     .status-success {
@@ -324,24 +358,6 @@
             margin-top: 8px;
         }  
         
-    .status-container-Status {
-        display: flex;
-        align-items: center;
-    }
-
-    .status-box-Status {
-        display: flex;
-        align-items: center;
-        gap: 13px; /* Space between title and badge */
-    }
-
-    .status-divider-Status {
-        width: 1px;
-        height: 30px;
-        background: #ccc;
-        margin: 0 20px;
-    }
-
     /* DataTable CSS */
 
     .dataTables_wrapper {
@@ -447,10 +463,10 @@
         white-space: nowrap;
     }
 
-        table.dataTable th:nth-child(1),
+        /* table.dataTable th:nth-child(1),
         table.dataTable td:nth-child(1) {
             min-width: 220px;
-        }
+        } */
 
     table.dataTable th,
     table.dataTable td {
@@ -573,47 +589,10 @@
     }
 
     /* Sensor Oprations */
-
-    /* .operation-grid {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 22px;
-    }
-
-    .operation-item {
-        width: 72px;
-        text-align: center;
-        cursor: pointer;
-        transition: .25s;
-    }
-
-        .operation-item:hover {
-            transform: translateY(-4px);
-        }
-
-        .operation-item .info-icon {
-            width: 62px;
-            height: 62px;
-            margin: auto;
-            margin-bottom: 10px;
-            font-size: 30px;
-        }
-
-        .operation-item span {
-            display: block;
-            color: white;
-            font-size: 12px;
-            font-weight: 600;
-            line-height: 16px;
-            word-break: break-word;
-        } */
-
-    /* Sensor Operations */
-
     .operation-grid {
         display: flex;
         flex-wrap: wrap;
-        justify-content: space-between;
+        justify-content: flex-start;
         gap: 12px;
     }
 
@@ -679,6 +658,347 @@
 
     /* Sensor Oprations */
 
+    /* Loder */
+    .table-wrapper {
+        position: relative;
+        min-height: 300px; /* Prevent collapsing when table is empty */
+    }
+
+    .table-loader {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: rgba(15, 23, 42, 0.70);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(3px); /* Safari support */
+
+        z-index: 1000;
+    }
+
+    .loader-content {
+        text-align: center;
+        color: #fff;
+        font-size: 15px;
+        font-weight: 500;
+    }
+
+    .spinner-border {
+        width: 3rem;
+        height: 3rem;
+    }
+
+	/* Terminal Body Scroll bar and console message colors */
+    /* Modern thin scrollbar */
+    .terminal-body::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .terminal-body::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .terminal-body::-webkit-scrollbar-thumb {
+        background: #555;
+        border-radius: 10px;
+    }
+
+        .terminal-body::-webkit-scrollbar-thumb:hover {
+            background: #888;
+        }
+
+    /* Firefox support */
+    .terminal-body {
+        scrollbar-width: thin;
+        scrollbar-color: #555 transparent;
+    }
+
+    .console-success {
+        color: #00ff00;
+    }
+
+    .console-error {
+        color: #ff4444;
+    }
+
+    .console-info {
+        color: #00bfff;
+    }
+
+    /* ARM Status Small Loader */
+    .status-loader {
+        display: inline-block;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        border: 3px solid rgba(59,130,246,0.25);
+        border-top: 3px solid #3b82f6;
+        animation: status-spin 0.8s linear infinite;
+        vertical-align: middle;
+        box-shadow: 0 0 8px rgba(59,130,246,0.5);
+    }
+
+    @@keyframes status-spin {
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    .zone-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .zone-card {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: auto;
+        min-width: fit-content;
+        padding: 8px 12px !important;
+        height: 44px;
+        white-space: nowrap;
+    }
+
+    .zone-title {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 600;
+        color: #fff;
+        white-space: nowrap;
+    }
+
+
+    .zone-card.gray {
+        background: rgba(107,114,128,.12);
+        border: 1px solid rgba(107,114,128,.40);
+        color: #6b7280;
+    }
+
+    .zone-card.green {
+        background: rgba(34,197,94,.12);
+        border: 1px solid rgba(34,197,94,.40);
+        color: #16a34a;
+    }
+
+    .zone-card.red {
+        background: rgba(239,68,68,.12);
+        border: 1px solid rgba(239,68,68,.40);
+        color: #dc2626;
+    }
+
+    .zone-card.orange {
+        background: rgba(249,115,22,.12);
+        border: 1px solid rgba(249,115,22,.40);
+        color: #ea580c;
+    }
+
+    .zone-card.blue {
+        background: rgba(59,130,246,.12);
+        border: 1px solid rgba(59,130,246,.40);
+        color: #2563eb;
+    }
+
+    .zone-card.lime {
+        background: rgba(132,204,22,.12);
+        border: 1px solid rgba(132,204,22,.40);
+        color: #65a30d;
+    }
+
+    .zone-card.brown {
+        background: rgba(161,98,7,.12);
+        border: 1px solid rgba(161,98,7,.40);
+        color: #8b5a2b;
+    }
+
+    .zone-card.skyblue {
+        background: rgba(14,165,233,.12);
+        border: 1px solid rgba(14,165,233,.40);
+        color: #0284c7;
+    }
+
+    .zone-card.mediumturquoise {
+        background: rgba(72,209,204,.12);
+        border: 1px solid rgba(72,209,204,.40);
+        color: #0d9488;
+    }
+
+    .zone-card .info-icon {
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        color: #fff !important;
+        width: 28px;
+        height: 28px;
+        font-size: 15px;
+        flex-shrink: 0;
+    }
+
+    .zone-card .zone-title {
+        color: inherit;
+        font-weight: 600;
+    }
+
+    /* ===========================
+       Zone Overview
+    =========================== */
+
+    #ZoneOverview {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        align-items: flex-start;
+    }
+
+    .zone-item {
+        width: 57px;
+        height: 57px;
+    }
+
+    .zone-box {
+        width: 57px;
+        height: 57px;
+        border-radius: 8px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        color: #fff;
+        border: 1px solid rgba(255,255,255,.15);
+        cursor: pointer;
+        transition: all .2s ease;
+        user-select: none;
+    }
+
+        .zone-box:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 4px 10px rgba(0,0,0,.35);
+        }
+
+    .zone-number {
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 13px;
+    }
+
+    .zone-code {
+        margin-top: 2px;
+        padding: 0 4px;
+        border-radius: 5px;
+        background: rgba(0,0,0,.18);
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: .3px;
+        line-height: 10px;
+    }
+
+    /* ===========================
+       Colors
+    =========================== */
+
+    .gray-card-1 {
+        background: #6c757d !important;
+    }
+
+    .green-card-1 {
+        background: #198754 !important;
+    }
+
+    .red-card-1 {
+        background: #dc3545 !important;
+    }
+
+    .orange-card-1 {
+        background: #fd7e14 !important;
+    }
+
+    .yellow-card-1 {
+        background: #f59e0b !important;
+    }
+
+    .blue-card-1 {
+        background: #0d6efd !important;
+    }
+
+    .brown-card-1 {
+        background: #8b4513 !important;
+    }
+
+    .lime-card-1 {
+        background: #32cd32 !important;
+    }
+
+    .mediumturquoise-card-1 {
+        background: #48d1cc !important;
+    }
+
+    .skyblue-card-1 {
+        background: #0dcaf0 !important;
+    }
+
+    /* ==========================================
+       Zone Dashboard Loader
+    ========================================== */
+
+    .zone-dashboard {
+        position: relative;
+        min-height: 500px;
+    }
+
+    .zone-loader-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 999;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: rgba(15,23,42,.60);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        border-radius: 10px;
+        opacity: 0;
+        visibility: hidden;
+        transition: all .25s ease;
+    }
+
+        .zone-loader-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+    .zone-loader-box {
+        text-align: center;
+    }
+
+        .zone-loader-box .spinner-border {
+            width: 3rem;
+            height: 3rem;
+        }
+
+    .zone-loader-text {
+        margin-top: 12px;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: .5px;
+    }
+
+    /* Blur only this section */
+
+    .zone-dashboard.zone-loading #ZoneStatusCards,
+    .zone-dashboard.zone-loading #ZoneOverview,
+    .zone-dashboard.zone-loading hr {
+        filter: blur(5px);
+        transition: .25s;
+        pointer-events: none;
+        user-select: none;
+    }
+
 </style> 
 
 <div class="page-wrapper">
@@ -729,9 +1049,9 @@
                 <i class="bi bi-search"></i> Show
             </button>
 
-            <button class="btn btn-success" id="saveBtn">
+           @*  <button class="btn btn-success" id="saveBtn">
                 <i class="bi bi-save"></i> Save
-            </button>
+            </button> *@
         </div>
 
         <div class="col-xl-4 col-md-12 border-start ps-4">
@@ -776,10 +1096,7 @@
                         <span>PANEL DETAILS</span>
                     </div>
 
-                    <button type="button"
-                            class="btn btn-primary"
-                            title="Refresh"
-                            style="width:36px; height:36px; padding:0;">
+                    <button id="refARMStatus" type="button" class="btn btn-primary" title="Refresh" style="width:36px; height:36px; padding:0;">
                         <i class="ti ti-rotate-clockwise-2" style="color:white; font-size:18px;"></i>
                     </button>
                 </div>
@@ -791,106 +1108,86 @@
 
                         <div class="col-md-4">
                             <div class="info-card">
-                                <div class="info-label">Panel IP</div>
-                                <div class="info-text" id="lblPanelID">-</div>
+                                <div class="info-label">Panel ID</div>
+                                <div class="info-text" id="lblPanelID"> </div>
                             </div>
                         </div>
 
                         <div class="col-md-4">
                             <div class="info-card">
                                 <div class="info-label">Panel IP</div>
-                                <div class="info-text" id="lblPanelIP">-</div>
+                                <div class="info-text" id="lblPanelIP"> </div>
                             </div>
                         </div>
 
                         <div class="col-md-4">
                             <div class="info-card">
                                 <div class="info-label">Panel Port</div>
-                                <div class="info-text" id="lblPanelPort">-</div>
+                                <div class="info-text" id="lblPanelPort"> </div>
                             </div>
                         </div>
 
                         <div class="col-md-4">
                             <div class="info-card">
                                 <div class="info-label">Panel Make</div>
-                                <div class="info-text" id="lblPanelMake">-</div>
+                                <div class="info-text" id="lblPanelMake"> </div>
                             </div>
                         </div>
 
                         <div class="col-md-4">
                             <div class="info-card">
                                 <div class="info-label">Panel MacID</div>
-                                <div class="info-text" id="lblPanelMacID">-</div>
+                                <div class="info-text" id="lblPanelMacID"> </div>
                             </div>
                         </div>
 
                         <div class="col-md-4">
                             <div class="info-card">
                                 <div class="info-label">Panel Model</div>
-                                <div class="info-text" id="lblPanelModel">-</div>
+                                <div class="info-text" id="lblPanelModel"> </div>
                             </div>
                         </div>
 
                         <div class="col-md-4">
                             <div class="info-card">
                                 <div class="info-label">Panel Type</div>
-                                <div class="info-text" id="lblPanelType">-</div>
+                                <div class="info-text" id="lblPanelType"> </div>
                             </div>
                         </div>
 
                         <div class="col-md-4">
                             <div class="info-card">
                                 <div class="info-label">Panel Version</div>
-                                <div class="info-text" id="lblPanelVersion">-</div>
+                                <div class="info-text" id="lblPanelVersion"> </div>
                             </div>
                         </div>
 
                         <div class="col-md-4">
                             <div class="info-card">
                                 <div class="info-label">Current IP</div>
-                                <div class="info-text" id="lblCurrentIP">-</div>
+                                <div class="info-text" id="lblCurrentIP"> </div>
                             </div>
                         </div>
 
                         <div class="col-md-4">
                             <div class="info-card">
                                 <div class="info-label">Alternet IP</div>
-                                <div class="info-text" id="lblAlternetIP">-</div>
+                                <div class="info-text" id="lblAlternetIP"> </div>
                             </div>
                         </div>
 
                         <div class="col-md-4">
-
-                            @* <div class="info-card"> *@
-                                <div class="status-container-Status">
-
-                                    <div class="status-box-Status" style="padding-top:10px">
-                                        <div style="font-weight:250;font-size:13px;">ARM Status - </div>
-                                        <span class="status-badge" id="lblArmStatus">
-                                            DISARM
-                                        </span>
-                                    </div>
-
-                                </div>
-                            @* </div> *@
-
+                            <div class="arm-panel-title">ARM Status</div>
+                            <div class="arm-panel-value">
+                                <span class="status-badge" id="lblArmStatus"> </span>
+                            </div>
                         </div>
 
                         <div class="col-md-4">
-
-                            @* <div class="info-card"> *@
-                                <div class="status-container-Status">
-
-                                    <div class="status-box-Status" style="padding-top:10px">
-                                        <div style="font-weight:250;font-size:13px;">Panel Status - </div>
-                                        <span class="status-badge" id="lblPanelStatus">
-                                            ACTIVE
-                                        </span>
-                                    </div>
-
-                                </div>
-                            @* </div> *@
-
+                            <div class="arm-panel-title">Panel Status</div>
+                            <div class="arm-panel-value">
+                                <span class="status-badge" id="lblPanelStatus"> </span>
+                            </div>
                         </div>
 
                     </div>
@@ -931,30 +1228,28 @@
                         <div class="col-md-6">
 
                             <div class="status-box-Status" style="padding-top:23px;padding-left:10px">
-                                <span class="status-badge" id="lblDVRStatus">
-                                    DVR Login SuccessFull
-                                </span>
+                                <span class="status-badge" id="lblDVRStatus"> </span>
                             </div>
                         </div>
 
                         <div class="col-md-6">
                             <div class="info-card">
                                 <div class="info-label">DVR IP</div>
-                                <div class="info-text" id="lblDVRIP">-</div>
+                                <div class="info-text" id="lblDVRIP"> </div>
                             </div>
                         </div>
 
                         <div class="col-md-6">
                             <div class="info-card">
                                 <div class="info-label">DVR Port</div>  
-                                <div class="info-text" id="lblDVRPort">-</div>
+                                <div class="info-text" id="lblDVRPort"> </div>
                             </div>
                         </div>
 
                         <div class="col-md-6">
                             <div class="info-card">
                                 <div class="info-label">DVR User</div>
-                                <div class="info-text" id="lblDVRUser">-</div>
+                                <div class="info-text" id="lblDVRUser"> </div>
                             </div>
                         </div>
 
@@ -967,8 +1262,7 @@
 
                                 <div class="password-box">
 
-                                    <span class="info-text" id="lblDVRPassword"
-                                          data-password="-">
+                                    <span class="info-text" id="lblDVRPassword">
                                         ********
                                     </span>
 
@@ -983,7 +1277,7 @@
                         <div class="col-md-6">
                             <div class="info-card">
                                 <div class="info-label">DVR Model</div>
-                                <div class="info-text" id="lblDVRModel">-</div>
+                                <div class="info-text" id="lblDVRModel"> </div>
                             </div>
                         </div>
 
@@ -1007,7 +1301,6 @@
                 <div class="row g-3" style="padding-top:30px">
 
                     <div class="col-xl-4 col-md-12 border-start ps-4">
-
                         <div class="info-item">
 
                             <div class="info-icon-space blue-card">
@@ -1015,100 +1308,58 @@
                             </div>
 
                             <div>
-
-                                <div class="info-title">
-                                    Total Space
-                                </div>
-
-                                <div class="info-value" id="lblTOTSpace">
-                                    -
-                                </div>
-
+                                <div class="info-title">Total Space</div>
+                                <div class="info-value" id="lblTOTSpace">-</div>
                             </div>
 
                         </div>
-
                     </div>
 
-                        <div class="col-xl-4 col-md-12 border-start ps-4">
-
+                    <div class="col-xl-4 col-md-12 border-start ps-4">
                         <div class="info-item">
-
                             <div class="info-icon-space orange-card">
                                 <i class="ti ti-database-minus"></i>
                             </div>
 
                             <div>
-
-                                <div class="info-title">
-                                    Used Space
-                                </div>
-
-                                <div class="info-value" id="lblUsedSpace">
-                                    -
-                                </div>
-
+                                <div class="info-title">Used Space</div>
+                                <div class="info-value" id="lblUsedSpace">-</div>
                             </div>
 
                         </div>
-
                     </div>
 
                     <div class="col-xl-4 col-md-12 border-start ps-4">
-
                         <div class="info-item">
-
                             <div class="info-icon-space green-card">
                                 <i class="ti ti-database-plus"></i>
                             </div>
 
                             <div>
-
-                                <div class="info-title">
-                                    Free Space
-                                </div>
-
-                                <div class="info-value" id="lblFreeSpace">
-                                    -
-                                </div>
-
+                                <div class="info-title">Free Space</div>
+                                <div class="info-value" id="lblFreeSpace">-</div>
                             </div>
-
                         </div>
-
                     </div>
                 </div>
 
                 <div class="dashboard-body" style="padding-top:50px">
-
                     <div class="row align-items-center" style="padding-left:70px">
-
                         <div class="col-md-6 text-center">
-
                             <canvas id="storageChart" width="220" height="220"></canvas>
-
                         </div>
 
                         <div class="col-md-6">
-
                             <div class="storage-item">
-
                                 <span class="dot dot-green"></span>
-
                                 <span>Used Space</span>
-
                             </div>
 
                             <div class="storage-item">
-
                                 <span class="dot dot-blue"></span>
-
                                 <span>Free Space</span>
-
                             </div>
-
                         </div>
-
                     </div>
 
                 </div>
@@ -1133,15 +1384,20 @@
                         <span>SENSOR ALARM STATUS</span>
                     </div>
 
-                    <button type="button"
-                            class="btn btn-primary"
-                            title="Refresh"
-                            style="width:36px; height:36px; padding:0;">
+                    <button id="refSensorAlarmStatus" type="button" class="btn btn-primary" title="Refresh" style="width:36px; height:36px; padding:0;"> 
                         <i class="ti ti-rotate-clockwise-2" style="color:white; font-size:18px;"></i>
                     </button>
                 </div>
 
-                <div class="dashboard-body">
+                <div class="dashboard-body position-relative">
+
+                    <!-- Loader -->
+                    <div id="SensorAlarmLoader" class="table-loader d-none">
+                        <div class="loader-content">
+                            <div class="spinner-border text-info" role="status"></div>
+                            <div class="mt-2">Loading Sensor Alarm Status...</div>
+                        </div>
+                    </div>
 
                     <div class="table-responsive">
 
@@ -1149,7 +1405,7 @@
 
                             <thead>
                                 <tr>
-                                    <th>SrNo</th>
+                                    <th style="width:10%">SrNo</th>
                                     <th>Alarm Type</th>
                                     <th>Alert Code</th>
                                 </tr>
@@ -1167,6 +1423,8 @@
 
         </div>
 
+        @* RECORDING DAYS*@
+
         <div class="col-lg-6">
 
             <div class="dashboard-block">
@@ -1178,7 +1436,15 @@
                     </div>
                 </div>
 
-                <div class="dashboard-body">
+                <div class="dashboard-body position-relative">
+
+                    <!-- Loader -->
+                    <div id="RecordingDaysLoader" class="table-loader d-none">
+                        <div class="loader-content">
+                            <div class="spinner-border text-info" role="status"></div>
+                            <div class="mt-2">Loading Recording Days...</div>
+                        </div>
+                    </div>
 
                     <div class="table-responsive">
 
@@ -1186,7 +1452,7 @@
 
                             <thead>
                                 <tr>
-                                    <th>Cam No</th>
+                                    <th style="width:10%">Cam No</th>
                                     <th>Oldest Recording</th>
                                     <th>Latest Recording</th>
                                     <th>Days</th>
@@ -1226,53 +1492,74 @@
 
                     <div class="operation-grid">
 
-                        <div class="operation-item">
+                        <div class="operation-item" onclick="pingSite()">
                             <div class="info-icon blue-card">
                                 <i class="ti ti-wifi"></i>
                             </div>
                             <span>PING</span>
                         </div>
 
-                        <div class="operation-item">
+                        <div class="operation-item" onclick="ARMSite()">
                             <div class="info-icon green-card">
-                                <i class="ti ti-lock"></i>
+                                <i class="ti ti-device-watch"></i>
                             </div>
                             <span>ARM</span>
                         </div>
 
-                        <div class="operation-item">
-                            <div class="info-icon orange-card">
-                                <i class="ti ti-lock-open"></i>
+                        <div class="operation-item" onclick="DISARMSite()">
+                            <div class="info-icon red-card">
+                                <i class="ti ti-device-watch-off"></i>
                             </div>
-                            <span>DIS ARM</span>
+                            <span>DISARM</span>
                         </div>
 
-                        <div class="operation-item">
-                            <div class="info-icon purple-card">
+                        <div class="operation-item" onclick="SounderOnSite()">
+                            <div class="info-icon green-card">
                                 <i class="ti ti-volume"></i>
                             </div>
                             <span>SIREN ON</span>
                         </div>
 
-                        <div class="operation-item">
-                            <div class="info-icon blue-card">
+                        <div class="operation-item" onclick="SounderOffSite()">
+                            <div class="info-icon red-card">
                                 <i class="ti ti-volume-off"></i>
                             </div>
                             <span>SIREN OFF</span>
                         </div>
 
                         <div class="operation-item">
-                            <div class="info-icon green-card">
-                                <i class="ti ti-bell-ringing"></i>
+                            <div class="info-icon purple-card">
+                                <i class="ti ti-video"></i>
                             </div>
-                            <span>SH OPEN</span>
+                            <span>DVR RESET</span>
+                        </div>
+
+                        <div class="operation-item">
+                            <div class="info-icon yellow-card">
+                                <i class="ti ti-router"></i>
+                            </div>
+                            <span>ROUTER RESET</span>
+                        </div>
+
+                        <div class="operation-item">
+                            <div class="info-icon purple-card">
+                                <i class="ti ti-ad-2"></i>
+                            </div>
+                            <span>ATM RESET</span>
                         </div>
 
                         <div class="operation-item">
                             <div class="info-icon orange-card">
-                                <i class="ti ti-bell-off"></i>
+                                <i class="ti ti-flame"></i>
                             </div>
-                            <span>SH CLOSE</span>
+                            <span>FIRE RESET</span>
+                        </div>
+
+                        <div class="operation-item">
+                            <div class="info-icon yellow-card">
+                                <i class="ti ti-lock"></i>
+                            </div>
+                            <span>EML LOCK</span>
                         </div>
 
                         <div class="operation-item">
@@ -1283,17 +1570,24 @@
                         </div>
 
                         <div class="operation-item">
-                            <div class="info-icon blue-card">
+                            <div class="info-icon yellow-card">
                                 <i class="ti ti-bolt-off"></i>
                             </div>
                             <span>UPS OFF</span>
                         </div>
 
                         <div class="operation-item">
-                            <div class="info-icon orange-card">
-                                 <i class="ti ti-flame"></i>
+                            <div class="info-icon green-card">
+                                <i class="ti ti-app-window"></i>
                             </div>
-                            <span>FIRE</span>
+                            <span>SHUTTER OPEN</span>
+                        </div>
+
+                        <div class="operation-item">
+                            <div class="info-icon red-card">
+                                <i class="ti ti-app-window"></i>
+                            </div>
+                            <span>SHUTTER CLOSE</span>
                         </div>
 
                     </div>
@@ -1306,7 +1600,7 @@
 
                         <div class="terminal-body" id="txtConsole">
 
-                            > Waiting for command...
+                            <div>> Waiting for command...</div>
 
                         </div>
 
@@ -1327,11 +1621,53 @@
                         <i class="bi bi-calendar-event me-2" style="font-size:24px;"></i>
                         <span>PANEL ZONE STATUS</span>
                     </div>
+
+                    <button id="refPanelZoneStatus" type="button" class="btn btn-primary" title="Refresh" style="width:36px; height:36px; padding:0;">
+                        <i class="ti ti-rotate-clockwise-2" style="color:white; font-size:18px;"></i>
+                    </button>
                 </div>
+
+                @* <div class="dashboard-body">
+
+                    <div id="ZoneLoader" class="zone-loader-overlay">
+                        <div class="zone-loader-box">
+                            <div class="spinner-border text-primary" role="status"></div>
+                            <div class="zone-loader-text">Loading Zone Status...</div>
+                        </div>
+                    </div>
+
+                    <div id="ZoneStatusCards" class="zone-container"></div>
+
+                    <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+
+                    <div id="ZoneOverview"
+                         class="zone-overview">
+                    </div>
+
+                </div> *@
 
                 <div class="dashboard-body">
 
-                    
+                    <div id="ZoneDashboard" class="zone-dashboard">
+
+                        <div id="ZoneLoader" class="zone-loader-overlay">
+
+                            <div class="zone-loader-box">
+                                <div class="spinner-border text-primary" role="status"></div>
+                                <div class="zone-loader-text">
+                                    Loading Panel Zone Status...
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div id="ZoneStatusCards" class="zone-container"></div>
+
+                        <hr style="border:none;height:1px;background:rgba(255,255,255,.20);margin:10px 0 20px;">
+
+                        <div id="ZoneOverview" class="zone-overview"></div>
+
+                    </div>
 
                 </div>
 

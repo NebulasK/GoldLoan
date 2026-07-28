@@ -27,7 +27,7 @@ namespace ICMS.Controllers
         {
             var data = new List<object>();
 
-            string query = @"SELECT DVR_IP,[ATM 1 ID] AS ATMID FROM Panels WHERE [ATM 1 ID] IS NOT NULL AND [ATM 1 ID] <> '' AND UnderMaintainance <> 'Dismantle' AND CLIENT_SITE = @ClientSite ORDER BY SiteName";
+            string query = @"SELECT Srno,DVR_IP,[ATM 1 ID] AS ATMID FROM Panels WHERE [ATM 1 ID] IS NOT NULL AND [ATM 1 ID] <> '' AND UnderMaintainance <> 'Dismantle' AND CLIENT_SITE = @ClientSite ORDER BY SiteName";
 
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
             {
@@ -45,7 +45,8 @@ namespace ICMS.Controllers
                             data.Add(new
                             {
                                 DVR_IP = rdr["DVR_IP"].ToString(),
-                                ATMID = rdr["ATMID"].ToString()
+                                ATMID = rdr["ATMID"].ToString(),
+                                SRNO = rdr["Srno"].ToString()
                             });
                         }
                     }
@@ -60,7 +61,7 @@ namespace ICMS.Controllers
         {
             var data = new List<object>();
 
-            string query = @"select SiteName,DVR_IP from Panels where  CLIENT_SITE = @ClientSite and UnderMaintainance not in('Dismantle') order by SiteName";
+            string query = @"select Srno,SiteName,DVR_IP from Panels where  CLIENT_SITE = @ClientSite and UnderMaintainance not in('Dismantle') order by SiteName";
 
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
             {
@@ -78,7 +79,8 @@ namespace ICMS.Controllers
                             data.Add(new
                             {
                                 SiteName = rdr["SiteName"].ToString(),
-                                DVR_IP = rdr["DVR_IP"].ToString()
+                                DVR_IP = rdr["DVR_IP"].ToString(),
+                                SRNO = rdr["Srno"].ToString()
                             });
                         }
                     }
