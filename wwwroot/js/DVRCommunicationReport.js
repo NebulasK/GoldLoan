@@ -225,7 +225,7 @@ function LoadDVRCommunication() {
         success: function (response) {
 
             tableData = response;
-            console.log(response);
+            //console.log(response);
 
             if (!response || response.length === 0) {
                 table.clear().draw();
