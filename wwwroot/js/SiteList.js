@@ -19,10 +19,8 @@ $(document).ready(function () {
 });
 
 $("#clientDropdown").change(function () {
-
     sessionStorage.setItem("selectedClient", $(this).val());
     loadTable();
-
 });
 
 $("#siteAddBtn").click(function () {
@@ -30,22 +28,25 @@ $("#siteAddBtn").click(function () {
 });
 
 //Portal Status Dropdown Change Event
-
 document.getElementById("portalStatus").addEventListener("change", function () {
     getPortalValue();
+    loadTable();
 });
+
 function getPortalValue() {
     let selectedPortalValue = document.getElementById("portalStatus").value;
-
-    if (selectedPortalValue === "All") {
+    if (selectedPortalValue === "All")
+    {
         selectedPortalValue = "'Test,Qc,Live,Dismantle,Service,Low Priority'";
         MultiSingle = "Multi";
     } else {
         selectedPortalValue = `${selectedPortalValue}`;
         MultiSingle = "Single";
     }
-
     return selectedPortalValue;
+}
+function Update(srNo) {
+    window.location.href = "/Site/SiteEdit?id=" + srNo;
 }
 
 function loadTable() {
@@ -61,7 +62,6 @@ function loadTable() {
             status: $("#portalStatus").val(),
             multisingle: MultiSingle
         },
-
         headers: {
             'Cache-Control': 'no-cache, no-store, must-revalidate',
             'Pragma': 'no-cache',
@@ -76,17 +76,14 @@ function loadTable() {
         },
 
         success: function (response) {
-
             tableData = response; // Save for Excel export
-
-            console.log(response);
-
+            //console.log(response);
             if (!response || response.length === 0) {
                 table.clear().draw();
                 return;
             }
-
             let rows = response.map(item => [
+                '<button class="btn btn-sm btn-primary" onclick="Update(' + item.srNo + ')"><b>Edit</b></button>',
                 item.srNo,
                 item.clientName,
                 item.underMaintainance,
@@ -144,7 +141,6 @@ function loadTable() {
     });
 }
 
-
 $("#excelBtn").click(function () {
 
     if (!tableData || tableData.length === 0) {
@@ -163,7 +159,6 @@ $("#excelBtn").click(function () {
         <span class="spinner-border spinner-border-sm me-1"></span>
         Downloading...
     `);
-
     setTimeout(() => {
 
         const excelData = tableData.map(item => ({

@@ -404,6 +404,7 @@
                 </label>
 
                 <select class="form-select dark-input" id="clientDropdown">
+                    <option value="All">All</option>
                     @foreach (var item in ViewBag.ClientList)
                     {
                         <option value="@item.ClientCode">
@@ -454,7 +455,7 @@
 
                     <thead>
                         <tr>
-                            @* <th>Action</th> *@
+                            <th>Action</th>
                             <th>SrNo</th>
                             <th>Client</th>
                             <th>Status</th>
