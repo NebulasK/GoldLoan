@@ -21,7 +21,6 @@ namespace ICMS.Controllers
 			ViewBag.ClientList = _clientService.GetClients();
 			return View("~/Views/Dashboard/ClientSummary.cshtml");
 		}
-
 		public IActionResult CameraMoreInfo()
 		{
 			return View("~/Views/Dashboard/CameraMoreInfo.cshtml");
@@ -31,15 +30,10 @@ namespace ICMS.Controllers
 		{
 			return View("~/Views/Dashboard/HDDFailMoreInfo.cshtml");
 		}
-
-
 		public IActionResult PanelMoreInfo()
 		{
 			return View("~/Views/Dashboard/PanelMoreInfo.cshtml");
 		}
-
-
-
 
 		[HttpGet]
 		public JsonResult GetClientSummaryCountData(string clientCode)
@@ -103,7 +97,5 @@ namespace ICMS.Controllers
 
 			return Json(data);
 		}
-
-
 	}
 }
