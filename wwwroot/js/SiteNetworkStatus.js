@@ -143,7 +143,7 @@ $("#excelBtn").click(function () {
 
         XLSX.writeFile(
             workbook,
-            `PanelHeartBeatReportData_${new Date().toISOString().split('T')[0]}.xlsx`
+            `SiteNetworkStatusData_${new Date().toISOString().split('T')[0]}.xlsx`
         );
 
         // Restore button
