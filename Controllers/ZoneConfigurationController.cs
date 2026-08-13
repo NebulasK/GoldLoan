@@ -1,5 +1,6 @@
 ﻿using ICMS.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.Data;
 using System.Data.SqlClient;
 
@@ -193,5 +194,133 @@ namespace ICMS.Controllers
 
             return Json(data);
         }
+
+        // Save and Update ZoneConfiguration
+        [HttpPost]
+        public IActionResult AddEditZoneConfiguration(string client, string panelModel, string panelType, string AlarmCode, string AlarmName, string Description, string CameraNo, string alarmType, string isCritical, string isMotion, string notifyEmail, int editUserCode)
+        {
+            try
+            {
+                string query = @"select  Alarm_Code from AlarmMasterDetail where Alarm_Code=@AlarmCode and Client_Site = @client and PanelModel =  @panelModel and PanelType =@panelType";
+                string query1 = @"select  Client_Site from AlarmMasterHeader where  Client_Site =@client and PanelModel =  @panelModel  and PanelType =@panelType";
+
+                using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
+                {
+                    con.Open();
+
+                    using (SqlCommand cmd = new SqlCommand(query, con))
+                    {
+                        cmd.Parameters.AddWithValue("@AlarmCode", AlarmCode);
+                        cmd.Parameters.AddWithValue("@client", client);
+                        cmd.Parameters.AddWithValue("@panelModel", panelModel);
+                        cmd.Parameters.AddWithValue("@panelType", panelType);
+
+                        SqlDataReader rdr = cmd.ExecuteReader();
+
+                        if (rdr.HasRows)
+                        {
+                            rdr.Close();
+
+                            return Ok(new
+                            {
+                                success = false,
+                                message = "Alarm Code already exists."
+                            });
+                        }
+
+                        rdr.Close();
+                    }
+
+                    using (SqlCommand cmd = new SqlCommand(query1, con))
+                    {
+                        cmd.Parameters.AddWithValue("@client", client);
+                        cmd.Parameters.AddWithValue("@panelModel", panelModel);
+                        cmd.Parameters.AddWithValue("@panelType", panelType);
+
+                        SqlDataReader rdr = cmd.ExecuteReader();
+
+                        if (rdr.HasRows)
+                        {
+                            rdr.Close();
+
+                            return Ok(new
+                            {
+                                success = false,
+                                message = "data already exists."
+                            });
+                        }
+
+                        rdr.Close();
+                    }
+
+                    // Insert or Update
+                    string operation = editUserCode == 0
+                        ? @"INSERT INTO AlarmMasterHeaderPanel ( EntryDate,Client_Site,PanelModel,PanelType,PanelID) " +
+                    " output INSERTED.SrNoHeader VALUES (getDate(),@client,@PanelModel,@panelModel,@panelType) "
+                        : @"Select SrNoHeader From AlarmMasterHeaderPanel Where Client_Site=@client and PanelModel=@panelModel and PanelType=@panelType  and PanelID=@panelType";
+
+                    using (SqlCommand cmd = new SqlCommand(operation, con))
+                    {
+                        cmd.Parameters.AddWithValue("@client", client);
+                        cmd.Parameters.AddWithValue("@panelModel", panelModel);
+                        cmd.Parameters.AddWithValue("@panelType", panelType);
+
+
+                        if (editUserCode != 0)
+                        {
+                            cmd.Parameters.AddWithValue("@SrNo", editUserCode);
+                        }
+
+                        string operation1 = @"INSERT INTO AlarmMasterDetailPanel(RefSrNoHeader, Client_Site, PanelModel, PanelType, Alarm_Code, Alarm_Name, Alarm_Desc, Camera_Number, Alarm_Type, PanelID, Is_Critical, Is_Motion, Send_Mail) "" +
+                        "" VALUES (@SrNo,@client,@panelModel,@panelType,@AlarmCode,@AlarmName,@Description,@CameraNo,@alarmType,@panelType,@isCritical,@isMotion,@notifyEmail) """;
+
+                        using (SqlCommand cmd1 = new SqlCommand(operation1, con))
+                        {
+                            cmd1.Parameters.AddWithValue("@client", client);
+                            cmd1.Parameters.AddWithValue("@panelModel", panelModel);
+                            cmd1.Parameters.AddWithValue("@panelType", panelType);
+
+
+                            if (editUserCode != 0)
+                            {
+                                cmd1.Parameters.AddWithValue("@SrNo", editUserCode);
+                            }
+                            
+                            int rowsAffected = cmd1.ExecuteNonQuery();
+
+                            if (rowsAffected > 0)
+                            {
+                                return Ok(new
+                                {
+                                    success = true,
+                                    message = editUserCode == 0
+                                        ? "Data saved successfully."
+                                        : "Data updated successfully."
+                                });
+                            }
+                            else
+                            {
+                                return Ok(new
+                                {
+                                    success = false,
+                                    message = "No record was affected."
+                                });
+                            }
+                        }
+
+
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
+        }
+
     }
 }

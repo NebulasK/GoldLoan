@@ -20,6 +20,29 @@
                 overflow-x: hidden;
             }
 
+            .status-badge {
+                display: inline-block;
+                padding: 5px 14px;
+                border-radius: 5px;
+                font-size: 11px;
+                font-weight: 500;
+                line-height: 1;
+            }
+
+                .status-badge.active {
+                    background-color: #064e3b;
+                    color: #22c55e;
+                    border: 1px solid #16a34a;
+                    box-shadow: 0 0 8px rgba(34, 197, 94, 0.35);
+                    transition: all 0.2s ease;
+                }
+
+                    .status-badge.active:hover {
+                        background-color: #065f46;
+                        color: #4ade80;
+                        box-shadow: 0 0 12px rgba(34, 197, 94, 0.55);
+                    }
+
             /* CARDS */
 
             .card-box {
@@ -67,21 +90,21 @@
                 border: 1px solid rgba(255,255,255,0.2);
             }
 
-                .dark-select:focus {
-                    background-color: #111827;
-                    color: #fff;
-                    border-color: #3b82f6;
-                    box-shadow: none;
-                }
+            .dark-select:focus {
+                background-color: #111827;
+                color: #fff;
+                border-color: #3b82f6;
+                box-shadow: none;
+            }
 
-                .dark-select option {
-                    background-color: #111827;
-                    color: #fff;
-                }
+            .dark-select option {
+                background-color: #111827;
+                color: #fff;
+            }
 
             /* ===============================
-                             KPI SUMMARY (CLEAN VERSION)
-                           ================================ */
+               KPI SUMMARY (CLEAN VERSION)
+             ================================ */
 
             /* KPI CONTAINER */
 
@@ -104,36 +127,36 @@
                 text-shadow: 0 1px 2px rgba(0,0,0,0.4);
             }
 
-                /* ACTIVE (BLUE) */
+            /* ACTIVE (BLUE) */
 
-                .kpi-box.blue {
-                    : rgba(59,130,246,0.15);
-                    border: 1px solid rgba(59,130,246,0.4);
-                    box-shadow: 0 0 10px rgba(59,130,246,0.2);
-                }
+            .kpi-box.blue {
+                : rgba(59,130,246,0.15);
+                border: 1px solid rgba(59,130,246,0.4);
+                box-shadow: 0 0 10px rgba(59,130,246,0.2);
+            }
 
-                /* CLOSED (GREEN) */
+            /* CLOSED (GREEN) */
 
-                .kpi-box.green {
-                    background: rgba(34,197,94,0.15);
-                    border: 1px solid rgba(34,197,94,0.4);
-                    box-shadow: 0 0 10px rgba(34,197,94,0.2);
-                }
+            .kpi-box.green {
+                background: rgba(34,197,94,0.15);
+                border: 1px solid rgba(34,197,94,0.4);
+                box-shadow: 0 0 10px rgba(34,197,94,0.2);
+            }
 
-                /* LABEL INSIDE BOX */
+            /* LABEL INSIDE BOX */
 
-                .kpi-box .label {
-                    font-size: 12px;
-                    opacity: 0.8;
-                }
+            .kpi-box .label {
+                font-size: 12px;
+                opacity: 0.8;
+            }
 
-                /* VALUE INSIDE BOX */
+            /* VALUE INSIDE BOX */
 
-                .kpi-box .value {
-                    -size: 20px;
-                    margin-top: 4px;
-                    font-weight: 700;
-                }
+            .kpi-box .value {
+                -size: 20px;
+                margin-top: 4px;
+                font-weight: 700;
+            }
 
             /* DataTables dark fix */
 
@@ -141,11 +164,11 @@
                 color: white;
             }
 
-                .dataTables_wrapper .dataTables_filter {
-                    float: right !important;
-                    text-align: right !important;
-                    margin-bottom: 10px;
-                }
+            .dataTables_wrapper .dataTables_filter {
+                float: right !important;
+                text-align: right !important;
+                margin-bottom: 10px;
+            }
 
             table.dataTable {
                 color: white !important;
@@ -168,10 +191,10 @@
                 border: none;
             }
 
-                .btn-dark-green:hover {
-                    background-color: #15803d;
-                    color: white;
-                }
+            .btn-dark-green:hover {
+                background-color: #15803d;
+                color: white;
+            }
 
             .dataTables_length label {
                 display: flex !important;
@@ -203,41 +226,41 @@
                 background: #0f172a;
             }
 
-                table.dataTable thead th {
-                    color: #ffffff;
-                    border-bottom: 1px solid rgba(255,255,255,0.1);
-                    position: relative;
-                    padding-right: 20px;
-                }
+            table.dataTable thead th {
+                color: #ffffff;
+                border-bottom: 1px solid rgba(255,255,255,0.1);
+                position: relative;
+                padding-right: 20px;
+            }
 
-                /* Sorting arrows */
+            /* Sorting arrows */
 
-                table.dataTable thead .sorting:after {
-                    content: "⇅";
-                    color: #64748b;
-                    font-size: 10px;
-                    margin-left: 6px;
-                }
+            table.dataTable thead .sorting:after {
+                content: "⇅";
+                color: #64748b;
+                font-size: 10px;
+                margin-left: 6px;
+            }
 
-                table.dataTable thead .sorting_asc:after {
-                    content: "▲";
-                    color: #3b82f6;
-                    margin-left: 6px;
-                }
+            table.dataTable thead .sorting_asc:after {
+                content: "▲";
+                color: #3b82f6;
+                margin-left: 6px;
+            }
 
-                table.dataTable thead .sorting_desc:after {
-                    content: "▼";
-                    color: #3b82f6;
-                    margin-left: 6px;
-                }
+            table.dataTable thead .sorting_desc:after {
+                content: "▼";
+                color: #3b82f6;
+                margin-left: 6px;
+            }
 
-                table.dataTable thead th {
-                    background: #111827 !important;
-                    color: #ffffff !important;
-                    border-bottom: 2px solid #3b82f6 !important;
-                    font-weight: 600;
-                    padding: 12px 10px;
-                }
+            table.dataTable thead th {
+                background: #111827 !important;
+                color: #ffffff !important;
+                border-bottom: 2px solid #3b82f6 !important;
+                font-weight: 600;
+                padding: 12px 10px;
+            }
 
             /* subtle row separation */
 
@@ -250,10 +273,10 @@
                 white-space: nowrap;
             }
 
-                table.dataTable th:nth-child(1),
-                table.dataTable td:nth-child(1) {
-                    min-width: 220px;
-                }
+            table.dataTable th:nth-child(1),
+            table.dataTable td:nth-child(1) {
+                min-width: 220px;
+            }
 
             table.dataTable th,
             table.dataTable td {
@@ -265,18 +288,18 @@
                 border-collapse: collapse;
             }
 
-                table.dataTable th,
-                table.dataTable td {
-                    text-align: left !important;
-                    padding: 10px;
-                    border-right: 1px solid rgba(255,255,255,0.08);
-                    border-bottom: 1px solid rgba(255,255,255,0.05);
-                }
+            table.dataTable th,
+            table.dataTable td {
+                text-align: left !important;
+                padding: 10px;
+                border-right: 1px solid rgba(255,255,255,0.08);
+                border-bottom: 1px solid rgba(255,255,255,0.05);
+            }
 
-                    table.dataTable th:last-child,
-                    table.dataTable td:last-child {
-                        border-right: none;
-                    }
+            table.dataTable th:last-child,
+            table.dataTable td:last-child {
+                border-right: none;
+            }
 
             /* Loader Overlay */
 
@@ -350,11 +373,414 @@
                 opacity: 1 !important;
                 border-color: #374151 !important;
             }
+
+            /*==========================
+                Summary Cards
+            ===========================*/
+
+            .network-card {
+                background: #172033;
+                border-radius: 14px;
+                padding: 20px;
+                color: white;
+                border: 1px solid #2d3c5b;
+                transition: .3s;
+                height: 100%;
+                box-shadow: 0 8px 20px rgba(0,0,0,.25);
+            }
+
+            .network-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 12px 30px rgba(0,0,0,.45);
+            }
+
+            .ad-card {
+                border-top: 4px solid #0d6efd;
+            }
+
+            .pir-card {
+                border-top: 4px solid #fd7e14;
+            }
+
+            .supervisor-card {
+                border-top: 4px solid #20c997;
+            }
+
+            .card-header-custom {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                font-size: 22px;
+                font-weight: 600;
+            }
+
+            .card-header-custom i:first-child {
+                margin-right: 8px;
+            }
+
+            .card-header-custom .bi-info-circle-fill {
+                font-size: 22px;
+                cursor: pointer;
+                transition: .3s;
+            }
+
+            .card-header-custom .bi-info-circle-fill:hover {
+                transform: scale(1.2);
+            }
+
+            .card-header-custom {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                font-size: 22px;
+                font-weight: 600;
+            }
+
+            .card-header-custom i:first-child {
+                margin-right: 8px;
+            }
+
+            .card-header-custom .bi-info-circle-fill {
+                font-size: 22px;
+                cursor: pointer;
+                transition: .3s;
+            }
+
+            .card-header-custom .bi-info-circle-fill:hover {
+                transform: scale(1.2);
+            }
+
+            .pipe {
+                height: 1px;
+                background: rgba(255,255,255,.08);
+                margin: 10px 0;
+            }
+
+            .title {
+                color: #AEB8D2;
+                font-size: 14px;
+            }
+
+            .value {
+                color: white;
+                font-size: 18px;
+                font-weight: bold;
+            }
+
+            .badge {
+                padding: 6px 14px;
+                font-size: 13px;
+                border-radius: 20px;
+            }
+            .modal-content {
+                border-radius: 15px;
+                border: 1px solid #2f4a73;
+            }
+
+            .modal-header {
+                border-bottom: 1px solid #2f4a73;
+            }
+
+            .modal-footer {
+                border-top: 1px solid #2f4a73;
+            }
+
+            .table-dark {
+                background: transparent;
+            }
+
+            .table-dark thead {
+                background: #1d2a44;
+            }
+
+            .table-dark tbody tr:hover {
+                background: #24324f;
+            }
+
+            .btn-success {
+                border-radius: 8px;
+            }
+
+            .btn-danger {
+                border-radius: 8px;
+            }
+
+            .card-body {
+                margin-top: 25px;
+            }
+
+            .border-end {
+                border-right: 1px solid rgba(255,255,255,.15) !important;
+            }
+
+            .more-info {
+                position: absolute;
+                right: 20px;
+                bottom: 15px;
+            }
+
+            .popup-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.55);
+                display: none; /* Hidden by default */
+                justify-content: center; /* Horizontal center */
+                align-items: center; /* Vertical center */
+                z-index: 99999;
+            }
+
+            .popup-card {
+                width: 650px;
+                max-width: 90%;
+                background: #1d2435;
+                border-radius: 12px;
+                border: 1px solid #4b5b7a;
+                box-shadow: 0 10px 35px rgba(0,0,0,.6);
+            }
+
+            .popup-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 18px;
+                border-bottom: 1px solid #3d4b68;
+                color: white;
+                font-size: 24px;
+                font-weight: 600;
+            }
+
+            .popup-body {
+                padding: 20px;
+            }
+
+            .popup-footer {
+                padding: 15px;
+                text-align: right;
+            }
+            /* ================================
+               IP DETAILS MODAL - MATCH DESIGN
+               ================================ */
+
+            #ipDetailsModal .modal-dialog {
+                max-width: 540px;
+            }
+
+            #ipDetailsModal .modal-content {
+                background: #1d2635 !important;
+                border: 1px solid #52627a !important;
+                border-radius: 12px !important;
+                box-shadow: 0 15px 40px rgba(0, 0, 0, 0.65);
+                overflow: hidden;
+            }
+
+            /* Header */
+            #ipDetailsModal .modal-header {
+                height: 62px;
+                padding: 0 18px;
+                background: #1d2635 !important;
+                border-bottom: 1px solid #52627a !important;
+            }
+
+            #ipDetailsModal .modal-title {
+                font-size: 18px;
+                font-weight: 600;
+                color: #ffffff !important;
+            }
+
+                #ipDetailsModal .modal-title i {
+                    color: #1683ff !important;
+                    font-size: 21px;
+                }
+
+            /* Close button */
+            #ipDetailsModal .btn-close {
+                width: 18px;
+                height: 18px;
+                opacity: 0.7;
+                filter: invert(1);
+            }
+
+                #ipDetailsModal .btn-close:hover {
+                    opacity: 1;
+                }
+
+            /* Body */
+            #ipDetailsModal .modal-body {
+                padding: 16px;
+                background: #1d2635 !important;
+            }
+
+            /* ================================
+               SEARCH BOX
+               ================================ */
+
+            #ipDetailsModal .input-group {
+                height: 35px;
+                margin-bottom: 10px;
+            }
+
+            #ipDetailsModal .input-group-text {
+                width: 40px;
+                height: 35px;
+                padding: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: #101a2b !important;
+                color: #9ca8ba !important;
+                border: 1px solid #43536b !important;
+                border-left: none !important;
+                border-radius: 0 5px 5px 0 !important;
+            }
+
+            #ipDetailsModal .input-group-text i {
+                font-size: 15px;
+                color: #aab5c5;
+            }
+
+            /* ================================
+               TABLE
+               ================================ */
+
+            #ipDetailsModal #tblIPDetails {
+                margin-top: 8px;
+                margin-bottom: 0;
+                width: 100%;
+                background: #192231 !important;
+                color: #ffffff !important;
+                border: 1px solid #43536b !important;
+            }
+
+            #ipDetailsModal #tblIPDetails thead th {
+                height: 32px;
+                background: #172130 !important;
+                color: #ffffff !important;
+                border: 1px solid #43536b !important;
+                font-size: 13px;
+                font-weight: 600;
+                    padding: 7px 10px;
+                }
+
+            #ipDetailsModal #tblIPDetails tbody td {
+                height: 32px;
+                background: #202b3c !important;
+                color: #e8edf5 !important;
+                border: 1px solid #35445a !important;
+                font-size: 13px;
+                padding: 6px 10px;
+            }
+
+            #ipDetailsModal #tblIPDetails tbody tr:nth-child(even) td {
+                background: #1c2737 !important;
+            }
+
+            #ipDetailsModal #tblIPDetails tbody tr:hover td {
+                background: #27364b !important;
+            }
+
+            /* First column */
+            #ipDetailsModal #tblIPDetails th:first-child,
+            #ipDetailsModal #tblIPDetails td:first-child {
+                width: 70px;
+                text-align: center;
+            }
+
+            /* ================================
+               FOOTER
+               ================================ */
+
+            #ipDetailsModal .modal-footer {
+                min-height: 72px;
+                padding: 12px 16px;
+                background: #1d2635 !important;
+                border-top: 1px solid #52627a !important;
+                justify-content: flex-end;
+            }
+
+                /* Cancel button */
+                #ipDetailsModal .modal-footer .btn-danger {
+                    background: #ef3d45 !important;
+                    border: none !important;
+                    padding: 8px 15px;
+                    font-size: 13px;
+                    font-weight: 500;
+                    border-radius: 6px;
+                }
+
+                    #ipDetailsModal .modal-footer .btn-danger:hover {
+                        background: #d92f37 !important;
+                    }
+
+            /* ================================
+               MODAL BACKDROP
+               ================================ */
+
+            .modal-backdrop.show {
+                opacity: 0.70 !important;
+            }
+
+            /* ================================
+               RESPONSIVE
+               ================================ */
+
+            @@media (max-width: 576px) {
+
+                #ipDetailsModal .modal-dialog {
+                    margin: 10px;
+                }
+
+                #ipDetailsModal .modal-content {
+                    border-radius: 10px !important;
+                }
+
+                #ipDetailsModal .modal-title {
+                    font-size: 16px;
+                }
+            }
+
+            .info-btn {
+                color: #fff;
+                border: none;
+                border-radius: 5px;
+                padding: 4px 12px;
+                font-size: 13px;
+                font-weight: 600;
+            }
+
+            .info-blue {
+                background: #0d6efd;
+            }
+
+            .info-orange {
+                background: #fd7e14;
+            }
+
+            .info-green {
+                background: #198754;
+            }
+
+            .info-blue:hover {
+                background: #0b5ed7;
+                color: #fff;
+            }
+
+            .info-orange:hover {
+                background: #e86c0b;
+                color: #fff;
+            }
+
+            .info-green:hover {
+                background: #157347;
+                color: #fff;
+            }
     </style>
 </head>
 
 <div class="d-flex align-items-center mb-4" style="padding-top:20px">
-    <i class="bi bi-camera-video-fill text-primary fs-4 me-2"></i>
+    <i class="bi bi-person-workspace text-primary fs-4 me-2"></i>
     <h5 class="mb-0">CME Master</h5>
 </div>
 
@@ -385,17 +811,138 @@
         <select class="form-select dark-select" id="clientDropdown">
         </select>
     </div>
+</div>
 
-    <div class="col-auto pt-4">
-        <button class="btn btn-success px-4" id="saveBtn">
-            <i class="bi bi-save"></i> Save
-        </button>
+<!-- ================= Summary Cards ================= -->
+
+<div class="row mt-4">
+
+    <!-- AD Card -->
+    <div class="col-lg-4 mb-3">
+        <div class="network-card ad-card">
+            <div class="card-header-custom">
+                <div>
+                    <i class="bi bi-hdd-network"></i>
+                    AD IP
+                </div>
+
+                <button class="btn info-btn info-blue moreInfo" data-type="AD">
+                    Info
+                </button>
+            </div>
+            <hr />
+            <div class="row">
+                <div class="col-5 title">
+                    Count
+                </div>
+                <div class="col-7 value" id="lblADCount">            
+                </div>
+            </div>
+
+            <div class="pipe"></div>
+
+            <div class="row">
+                <div class="col-5 title">
+                    Status
+                </div>
+                <div class="col-7 value">
+                    <span class="status-badge active">
+                        Active
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PIR -->
+
+    <div class="col-lg-4 mb-3">
+        <div class="network-card pir-card">
+            <div class="card-header-custom">
+                <div>
+                    <i class="bi bi-router"></i>
+                    PIR IP
+                </div>
+
+                <button class="btn info-btn info-orange moreInfo" data-type="PIR">
+                    Info
+                </button>
+            </div>
+            <hr>
+            <div class="row">
+
+                <div class="col-5 title">
+                    Count
+                </div>
+                <div class="col-7 value" id="lblPIRCount">
+                </div>
+            </div>
+
+            <div class="pipe"></div>
+
+            <div class="row">
+
+                <div class="col-5 title">
+                    Status
+                </div>
+
+                <div class="col-7 value">
+                    <span class="status-badge active">
+                        Active
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Supervisor -->
+
+    <div class="col-lg-4 mb-3">
+        <div class="network-card supervisor-card">
+            <div class="card-header-custom">
+                <div>
+                    <i class="bi bi-person-workspace"></i>
+                    Supervisor IP
+                </div>
+
+                @* <button class="btn btn-link text-success p-0 moreInfo"
+                        data-type="Supervisor">
+                    <i class="bi bi-info-circle-fill"></i>
+                    Info
+                </button> *@
+                <button class="btn info-btn info-green moreInfo" data-type="Supervisor">
+                    Info
+                </button>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="col-5 title">
+                    Count
+                </div>
+
+                <div class="col-7 value" id="lblSupervisorCount">
+                </div>
+            </div>
+
+            <div class="pipe"></div>
+
+            <div class="row">
+                <div class="col-5 title">
+                    Status
+                </div>
+
+                <div class="col-7 value">
+                    <span class="status-badge active">
+                        Active
+                    </span>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
 <!--   CME IP DETAILS  -->
 <div class="page-wrapper">
-
     <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
 
     <!-- FILTERS -->
@@ -411,11 +958,24 @@
 
     <div class="row mb-3">
         <div class="d-flex align-items-center mb-4" style="padding-top:20px">
-            <i class="bi bi-camera-video-fill text-primary fs-4 me-2"></i>
+            <i class="bi bi-globe text-primary fs-4 me-2"></i>
             <h5 class="mb-0">CME IP Details</h5>
         </div>
-        <div class="col-md-1 ms-auto">
-            <button id="excelBtn" class="btn btn-dark-green w-95"> <i class="bi bi-file-earmark-excel-fill"></i>Excel</button>
+
+        <div class="col-md-auto ms-auto">
+            <div class="d-flex align-items-center gap-2">
+
+                <!-- Save Button -->
+                <button class="btn btn-primary px-4" id="saveBtn">
+                    <i class="bi bi-save"></i> Save
+                </button>
+
+                <!-- Excel Button -->
+                <button id="excelBtn" class="btn btn-dark-green">
+                    <i class="bi bi-file-earmark-excel-fill"></i> Excel
+                </button>
+
+            </div>
         </div>
     </div>
 
@@ -439,135 +999,46 @@
     </div>
 </div>
 
-<!--   AD IP  -->
-<div class="page-wrapper">
+<!-- ====================== IP Details Modal ====================== -->
 
-    <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+<div class="modal fade" id="ipDetailsModal" tabindex="-1"  aria-labelledby="ipDetailsModalLabel"  aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content bg-dark border-secondary rounded-4">
+            <!-- Header -->
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title text-white" id="ipDetailsModalLabel">
+                    <i class="bi bi-pc-display-horizontal text-primary me-2"></i>
+                     IP Details
+                </h5>
+                <button type="button" class="btn-close btn-close-white"  data-bs-dismiss="modal"  aria-label="Close">
+                </button>
+            </div>
 
-    <!-- FILTERS -->
+            <!-- Body -->
+            <div class="modal-body">
+                <!-- Table -->
+                <table id="tblIPDetails"
+                       class="table table-dark table-hover table-bordered align-middle">
+                    <thead>
+                        <tr>
+                            <th style="width:80px">#</th>
+                            <th>IP Address</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
 
-    <div id="pageLoader" class="loader-overlay">
-        <div class="loader-box">
-            <div class="loader-spinner"></div>
-            <div class="loader-text">Loading data...</div>
-        </div>
-    </div>
-
-    <!-- EXCEL BUTTON -->
-
-    <div class="row mb-3">
-        <div class="d-flex align-items-center mb-4" style="padding-top:20px">
-            <i class="bi bi-camera-video-fill text-primary fs-4 me-2"></i>
-            <h5 class="mb-0">AD IP</h5>
-        </div>
-        <div class="col-md-1 ms-auto">
-            <button id="excelBtn1" class="btn btn-dark-green w-95"> <i class="bi bi-file-earmark-excel-fill"></i>Excel</button>
-        </div>
-    </div>
-
-    <!-- TABLE -->
-    <div class="card-box">
-        <div class="table-responsive" id="ADIPScroll">
-
-            <table id="ADIPTable" class="table table-dark table-striped table-hover w-100 datatable">
-
-                <thead>
-                    <tr>
-                        <th>Client Name</th>
-                        <th>IP Address</th>
-                    </tr>
-                </thead>
-                <tbody> </tbody>
-            </table>
-        </div>
-    </div>
-</div>
-
-<!--   PIR IP  -->
-<div class="page-wrapper">
-
-    <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
-
-    <!-- FILTERS -->
-
-    <div id="pageLoader" class="loader-overlay">
-        <div class="loader-box">
-            <div class="loader-spinner"></div>
-            <div class="loader-text">Loading data...</div>
-        </div>
-    </div>
-
-    <!-- EXCEL BUTTON -->
-
-    <div class="row mb-3">
-        <div class="d-flex align-items-center mb-4" style="padding-top:20px">
-            <i class="bi bi-camera-video-fill text-primary fs-4 me-2"></i>
-            <h5 class="mb-0">PIR IP</h5>
-        </div>
-        <div class="col-md-1 ms-auto">
-            <button id="excelBtn2" class="btn btn-dark-green w-95"> <i class="bi bi-file-earmark-excel-fill"></i>Excel</button>
-        </div>
-    </div>
-
-    <!-- TABLE -->
-    <div class="card-box">
-        <div class="table-responsive" id="PIRIPScroll">
-
-            <table id="PIRIPTable" class="table table-dark table-striped table-hover w-100 datatable">
-
-                <thead>
-                    <tr>
-                        <th>Client Name</th>
-                        <th>IP Address</th>
-                    </tr>
-                </thead>
-                <tbody> </tbody>
-            </table>
-        </div>
-    </div>
-</div>
-
-
-<!--   Supervisor  IP  -->
-<div class="page-wrapper">
-
-    <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
-
-    <!-- FILTERS -->
-
-    <div id="pageLoader" class="loader-overlay">
-        <div class="loader-box">
-            <div class="loader-spinner"></div>
-            <div class="loader-text">Loading data...</div>
-        </div>
-    </div>
-
-    <!-- EXCEL BUTTON -->
-
-    <div class="row mb-3">
-        <div class="d-flex align-items-center mb-4" style="padding-top:20px">
-            <i class="bi bi-camera-video-fill text-primary fs-4 me-2"></i>
-            <h5 class="mb-0">Supervisor  IP</h5>
-        </div>
-        <div class="col-md-1 ms-auto">
-            <button id="excelBtn3" class="btn btn-dark-green w-95"> <i class="bi bi-file-earmark-excel-fill"></i>Excel</button>
-        </div>
-    </div>
-
-    <!-- TABLE -->
-    <div class="card-box">
-        <div class="table-responsive" id="SupervisorScroll">
-
-            <table id="SupervisorTable" class="table table-dark table-striped table-hover w-100 datatable">
-
-                <thead>
-                    <tr>
-                        <th>Client Name</th>
-                        <th>IP Address</th>
-                    </tr>
-                </thead>
-                <tbody> </tbody>
-            </table>
+            <!-- Footer -->
+            <div class="modal-footer border-secondary">
+                <button type="button"
+                        class="btn btn-danger"
+                        data-bs-dismiss="modal">
+                    <i class="bi bi-x-lg"></i>
+                    Cancel
+                </button>
+            </div>
         </div>
     </div>
 </div>

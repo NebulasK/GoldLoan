@@ -6,7 +6,6 @@ using System.Data.SqlClient;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
-using ICMS.Comman;
 
 namespace ICMS.Controllers
 {

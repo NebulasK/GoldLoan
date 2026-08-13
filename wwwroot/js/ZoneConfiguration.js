@@ -47,7 +47,7 @@ function loadTable() {
                 return;
             }
             let rows = response.map(item => [
-                '<button class="btn btn-sm btn-primary" onclick="Update(' + item.srno + ')"><b>VIEW</b></button>',
+                '<button class="btn btn-sm btn-primary" onclick="Update(' + item.srnoheader + ')"><b>VIEW</b></button>',
                 item.entrydatE1,
                 item.clientsite,
                 item.paneL_MODEL,
