@@ -1,0 +1,373 @@
+﻿@{
+    ViewData["Title"] = "Config|Role";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@model List<ICMS.ViewModels.AssignRoleGroupVM>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@latest/tabler-icons.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+    .page-wrapper {
+        width: 100%;
+        padding: 20px;
+    }
+
+    /* Drop Down */
+    .dark-input {
+        background-color: #111827;
+        color: white;
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+
+        .dark-input:focus {
+            background-color: #111827;
+            color: white;
+            border-color: #3b82f6;
+            box-shadow: none;
+        }
+
+    .info-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        height: 100%;
+        position: relative;
+    }
+
+    .border-start {
+        border-left: 1px solid rgba(255,255,255,0.2) !important;
+    }
+
+    .info-icon-Address {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 24px;
+        flex-shrink: 0;
+    }
+
+    .info-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 14px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 24px;
+        flex-shrink: 0;
+    }
+
+    .info-icon-space {
+        width: 20px;
+        height: 20px;
+        border-radius: 14px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 24px;
+        flex-shrink: 0;
+    }
+
+    .info-title {
+        color: #22a7ff;
+        font-size: 16px;
+        margin-bottom: 4px;
+    }
+
+    .info-value {
+        color: #fff;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 1.4;
+    }
+
+    /* Dashboard Blocks */
+
+    .dashboard-block {
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 10px;
+        overflow: hidden;
+        height: 100%;
+    }
+
+    .dashboard-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 18px;
+        border-bottom: 1px solid rgba(255,255,255,.08);
+        font-weight: 600;
+        color: #22a7ff;
+        text-transform: uppercase;
+        font-size: 14px;
+    }
+
+    .dashboard-body {
+        padding: 18px;
+    }
+
+    .info-card {
+        background: #172235;
+        border: 1px solid rgba(255,255,255,.06);
+        border-radius: 8px;
+        padding: 12px 14px;
+        height: 87%;
+        transition: .25s;
+    }
+
+        .info-card:hover {
+            border-color: rgba(59,130,246,.5);
+            transform: translateY(-2px);
+        }
+
+    .info-label {
+        font-size: 13px;
+        font-weight: 400;
+        color: #22a7ff;
+        margin-bottom: 4px;
+    }
+
+    .info-text {
+        color: white;
+        font-size: 14px;
+        font-weight: 550;
+        word-break: break-word;
+    }
+
+    .role-section {
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 12px;
+        padding: 20px;
+    }
+
+    .section-title {
+        color: #22a7ff;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 10px;
+        text-transform: uppercase;
+    }
+
+    .role-input {
+        background: #111827;
+        border: 1px solid rgba(255,255,255,.2);
+        color: white;
+        height: 42px;
+        border-radius: 8px;
+        padding: 0 14px;
+    }
+
+        .role-input:focus {
+            background: #111827;
+            color: white;
+            border-color: #22a7ff;
+            box-shadow: 0 0 8px rgba(34,167,255,.3);
+        }
+
+    /* ==For Card== */
+
+    .role-columns {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .role-card {
+        display: inline-block;
+        width: 40%;
+        margin-bottom: 20px;
+        background: #172235;
+        border: 1px solid rgba(255,255,255,.08);
+        border-radius: 12px;
+        overflow: hidden;
+        break-inside: avoid;
+    }
+
+        .role-card:hover {
+            border-color: rgba(255,255,255,.08);
+            box-shadow: none;
+        }
+
+    .role-card-header {
+        background: #111827;
+        width: 100%;
+        color: #22a7ff;
+        font-weight: 600;
+        padding: 14px 18px;
+        border-bottom: 1px solid rgba(255,255,255,.08);
+        font-size: 15px;
+        text-transform: uppercase;
+    }
+
+    /* .role-card-body {
+            height: 360px;
+            overflow-y: auto;
+            padding: 15px;
+        } */
+
+    .role-card-body {
+        padding: 15px;
+    }
+
+    .role-checkbox {
+        margin-bottom: 12px;
+    }
+
+        .role-checkbox label {
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .role-checkbox .form-check-input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            border: 2px solid #3b82f6;
+            background-color: transparent;
+        }
+
+            .role-checkbox .form-check-input:checked {
+                background-color: #3b82f6;
+                border-color: #3b82f6;
+            }
+
+
+    /* ==For Card== */
+
+    /* Checkbox Pills */
+
+    .status-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
+        gap: 12px;
+    }
+
+    .status-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: #172235;
+        border: 1px solid rgba(255,255,255,.08);
+        border-radius: 10px;
+        padding: 10px 8px;
+        transition: .25s;
+    }
+
+        .status-card:hover {
+            border-color: #22a7ff;
+            transform: translateY(-2px);
+        }
+
+        .status-card input[type=checkbox] {
+            width: 18px;
+            height: 18px;
+            accent-color: #22a7ff;
+        }
+
+        .status-card label {
+            color: white;
+            cursor: pointer;
+            margin: 0;
+            font-size: 14px;
+        }
+
+</style>
+
+<div class="page-wrapper">
+
+    <div class="d-flex align-items-center mb-4">
+        <i class="bi bi-person-lines-fill text-primary fs-4 me-2"></i>
+        <h5 class="mb-0">New Role</h5>
+    </div>
+
+    <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+
+    <div class="row mb-3">
+
+        <div class="col-md-3">
+            <div class="section-title">
+                <i class="bi bi-person-badge me-2"></i>
+                Role Name
+            </div>
+
+            <input type="text" id="txtRoleName" class="form-control role-input" placeholder="Enter role name">
+        </div>
+
+        <div class="col-auto" style="padding-top:30px">
+            <button class="btn btn-success" id="saveBtn">
+                <i class="bi bi-save2"></i> Save
+            </button>
+        </div>
+
+        <div class="col-auto" style="padding-top:30px">
+            <button class="btn btn-danger" id="cancleBtn">
+                <i class="bi bi-x-lg"></i> Cancle
+            </button>
+        </div>
+
+    </div>
+
+    <div class="role-columns">
+
+        @for (int g = 0; g < Model.Count; g++)
+        {
+            var group = Model[g];
+
+            <div class="role-card">
+
+                <div class="role-card-header">
+                    <i class="bi bi-grid-fill"></i>
+                    @group.GroupName
+                </div>
+
+                <div class="role-card-body">
+
+                    @for (int m = 0; m < group.Menus.Count; m++)
+                    {
+                        var menu = group.Menus[m];
+
+                        var checkboxId = $"menu_{g}_{m}_{menu.MenuCode}";
+
+                        <div class="form-check role-checkbox">
+
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   value="@menu.MenuCode"
+                                   id="@checkboxId">
+
+                            <label class="form-check-label"
+                                   for="@checkboxId">
+                                @menu.MenuName
+                            </label>
+
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+
+
+</div>
+
+@section Scripts {
+
+    <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+    <script src="~/js/AssignRole.js"></script>
+
+}
