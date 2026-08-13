@@ -15,6 +15,11 @@ $(document).ready(function () {
     loadAlarm();
 });
 
+// Save Edit Button Click
+$("#saveBtn").click(function () {
+    InsertAlertCreation();
+});
+
 $("#clientDropdown").on("change", function () {
     loadSiteName();
     loadAlarm()
