@@ -159,7 +159,7 @@ function InsertAlertCreation() {
             LOCATION: $("#siteDropdown").val(),
             ALARM_STATUS: $("#alarmStatusDropdown").val(),
             ALERT_TYPE: $("#alarmDropdown").val(),
-            STARTDATETIME: $("#txtAlartDate").val(), ,
+            STARTDATETIME: $("#txtAlartDate").val(), 
             TICKET_ID:''
         },
         success: function (res) {

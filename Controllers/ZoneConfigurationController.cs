@@ -103,7 +103,6 @@ namespace ICMS.Controllers
                                 SENDMAIL = rdr["Send_Mail"].ToString(),
                                 ZONEALARM = rdr["ZoneAlarm"].ToString(),
                                 ISAD = rdr["Is_AD"].ToString(),
-                                ISTCP = rdr["Is_TCP"].ToString(),
                                 STRALARMTYPE = rdr["strAlarmType"].ToString(),
                                 STRISCRITICAL = rdr["strIsCritical"].ToString(),
                                 STRISMOTION = rdr["strIsMotion"].ToString(),
@@ -152,6 +151,7 @@ namespace ICMS.Controllers
 
 
         // Load all ZoneConfiguration Data
+
         [HttpGet]
         public JsonResult GetListZoneConfiguration()
         {
@@ -195,12 +195,12 @@ namespace ICMS.Controllers
             return Json(data);
         }
 
-        // Save and Update ZoneConfiguration
         [HttpPost]
         public IActionResult AddEditZoneConfiguration(string client, string panelModel, string panelType, string AlarmCode, string AlarmName, string Description, string CameraNo, string alarmType, string isCritical, string isMotion, string notifyEmail, int editUserCode)
         {
             try
             {
+                int Header = 0;
                 string query = @"select  Alarm_Code from AlarmMasterDetail where Alarm_Code=@AlarmCode and Client_Site = @client and PanelModel =  @panelModel and PanelType =@panelType";
                 string query1 = @"select  Client_Site from AlarmMasterHeader where  Client_Site =@client and PanelModel =  @panelModel  and PanelType =@panelType";
 
@@ -230,86 +230,124 @@ namespace ICMS.Controllers
 
                         rdr.Close();
                     }
-
-                    using (SqlCommand cmd = new SqlCommand(query1, con))
+                    if (editUserCode == null || editUserCode == 0)
                     {
-                        cmd.Parameters.AddWithValue("@client", client);
-                        cmd.Parameters.AddWithValue("@panelModel", panelModel);
-                        cmd.Parameters.AddWithValue("@panelType", panelType);
-
-                        SqlDataReader rdr = cmd.ExecuteReader();
-
-                        if (rdr.HasRows)
+                        using (SqlCommand cmd = new SqlCommand(query1, con))
                         {
-                            rdr.Close();
+                            cmd.Parameters.AddWithValue("@client", client);
+                            cmd.Parameters.AddWithValue("@panelModel", panelModel);
+                            cmd.Parameters.AddWithValue("@panelType", panelType);
 
-                            return Ok(new
+                            SqlDataReader rdr = cmd.ExecuteReader();
+
+                            if (rdr.HasRows)
                             {
-                                success = false,
-                                message = "data already exists."
-                            });
-                        }
-
-                        rdr.Close();
-                    }
-
-                    // Insert or Update
-                    string operation = editUserCode == 0
-                        ? @"INSERT INTO AlarmMasterHeaderPanel ( EntryDate,Client_Site,PanelModel,PanelType,PanelID) " +
-                    " output INSERTED.SrNoHeader VALUES (getDate(),@client,@PanelModel,@panelModel,@panelType) "
-                        : @"Select SrNoHeader From AlarmMasterHeaderPanel Where Client_Site=@client and PanelModel=@panelModel and PanelType=@panelType  and PanelID=@panelType";
-
-                    using (SqlCommand cmd = new SqlCommand(operation, con))
-                    {
-                        cmd.Parameters.AddWithValue("@client", client);
-                        cmd.Parameters.AddWithValue("@panelModel", panelModel);
-                        cmd.Parameters.AddWithValue("@panelType", panelType);
-
-
-                        if (editUserCode != 0)
-                        {
-                            cmd.Parameters.AddWithValue("@SrNo", editUserCode);
-                        }
-
-                        string operation1 = @"INSERT INTO AlarmMasterDetailPanel(RefSrNoHeader, Client_Site, PanelModel, PanelType, Alarm_Code, Alarm_Name, Alarm_Desc, Camera_Number, Alarm_Type, PanelID, Is_Critical, Is_Motion, Send_Mail) "" +
-                        "" VALUES (@SrNo,@client,@panelModel,@panelType,@AlarmCode,@AlarmName,@Description,@CameraNo,@alarmType,@panelType,@isCritical,@isMotion,@notifyEmail) """;
-
-                        using (SqlCommand cmd1 = new SqlCommand(operation1, con))
-                        {
-                            cmd1.Parameters.AddWithValue("@client", client);
-                            cmd1.Parameters.AddWithValue("@panelModel", panelModel);
-                            cmd1.Parameters.AddWithValue("@panelType", panelType);
-
-
-                            if (editUserCode != 0)
-                            {
-                                cmd1.Parameters.AddWithValue("@SrNo", editUserCode);
+                                rdr.Close();
+                                Header = 1;                         
                             }
-                            
-                            int rowsAffected = cmd1.ExecuteNonQuery();
+
+                            rdr.Close();
+                        }
+                        // Insert or Update
+                        string operation = Header == 0
+                            ? @"INSERT INTO AlarmMasterHeader ( EntryDate,Client_Site,PanelModel,PanelType) output INSERTED.SrNoHeader VALUES (getDate(),@client,@PanelModel,@panelModel,@panelType) "
+                            : @"Select SrNoHeader From AlarmMasterHeader Where Client_Site=@client and PanelModel=@panelModel and PanelType=@panelType";
+
+                        using (SqlCommand cmd = new SqlCommand(operation, con))
+                        {
+                            cmd.Parameters.AddWithValue("@client", client);
+                            cmd.Parameters.AddWithValue("@panelModel", panelModel);
+                            cmd.Parameters.AddWithValue("@panelType", panelType);
+
+
+                            string operation1 = @"INSERT INTO AlarmMasterDetail(RefSrNoHeader, Client_Site, PanelModel, PanelType, Alarm_Code, Alarm_Name, Alarm_Desc, Camera_Number, Alarm_Type, Is_Critical, Is_Motion, Send_Mail)
+                         VALUES (@SrNo,@client,@panelModel,@panelType,@AlarmCode,@AlarmName,@Description,@CameraNo,@alarmType,@isCritical,@isMotion,@notifyEmail)";
+
+                            using (SqlCommand cmd1 = new SqlCommand(operation1, con))
+                            {
+                                cmd1.Parameters.AddWithValue("@client", client);
+                                cmd1.Parameters.AddWithValue("@panelModel", panelModel);
+                                cmd1.Parameters.AddWithValue("@panelType", panelType);
+                                cmd1.Parameters.AddWithValue("@AlarmCode", AlarmCode);
+                                cmd1.Parameters.AddWithValue("@AlarmName", AlarmName);
+                                cmd1.Parameters.AddWithValue("@Description", Description);
+                                cmd1.Parameters.AddWithValue("@CameraNo", CameraNo);
+                                cmd1.Parameters.AddWithValue("@alarmType", alarmType);
+                                cmd1.Parameters.AddWithValue("@isCritical", isCritical);
+                                cmd1.Parameters.AddWithValue("@isMotion", isMotion);
+                                cmd1.Parameters.AddWithValue("@notifyEmail", notifyEmail);
+                                cmd1.Parameters.AddWithValue("@SrNo", editUserCode);
+                               
+
+                                int rowsAffected = cmd1.ExecuteNonQuery();
+
+                                if (rowsAffected > 0)
+                                {
+                                    return Ok(new
+                                    {
+                                        success = true,
+                                        message = Header == 1
+                                            ? "Data saved successfully."
+                                            : "Data updated successfully."
+                                    });
+                                }
+                                else
+                                {
+                                    return Ok(new
+                                    {
+                                        success = false,
+                                        message = "No record was affected."
+                                    });
+                                }
+                            }
+                        }
+                    }
+                    else
+                    {
+                        string operation = @"
+                UPDATE AlarmMasterDetail
+                SET Alarm_Code = @AlarmCode,
+                    Alarm_Name = @AlarmName,
+                    Alarm_Desc = @Description,
+                    Camera_Number = @CameraNo,
+                    Alarm_Type = @alarmType,
+                    Is_Critical = @isCritical,
+                    Is_Motion = @isMotion,
+                    Send_Mail = @notifyEmail
+                WHERE SrNo = @editUserCode";
+
+                        using (SqlCommand cmd = new SqlCommand(operation, con))
+                        {
+                            cmd.Parameters.AddWithValue("@AlarmCode", AlarmCode);
+                            cmd.Parameters.AddWithValue("@AlarmName", AlarmName);
+                            cmd.Parameters.AddWithValue("@Description", Description);
+                            cmd.Parameters.AddWithValue("@CameraNo", CameraNo);
+                            cmd.Parameters.AddWithValue("@alarmType", alarmType);
+                            cmd.Parameters.AddWithValue("@isCritical", isCritical);
+                            cmd.Parameters.AddWithValue("@isMotion", isMotion);
+                            cmd.Parameters.AddWithValue("@notifyEmail", notifyEmail);
+                            cmd.Parameters.AddWithValue("@editUserCode", editUserCode);
+
+                            int rowsAffected = cmd.ExecuteNonQuery();
 
                             if (rowsAffected > 0)
                             {
                                 return Ok(new
                                 {
                                     success = true,
-                                    message = editUserCode == 0
-                                        ? "Data saved successfully."
-                                        : "Data updated successfully."
+                                    message = "Alarm updated successfully."
                                 });
                             }
-                            else
+
+                            return NotFound(new
                             {
-                                return Ok(new
-                                {
-                                    success = false,
-                                    message = "No record was affected."
-                                });
-                            }
+                                success = false,
+                                message = "Alarm record not found."
+                            });
                         }
+                    }                   
 
-
-                    }
+                  
                 }
             }
             catch (Exception ex)
@@ -321,6 +359,5 @@ namespace ICMS.Controllers
                 });
             }
         }
-
     }
 }

@@ -8,6 +8,14 @@ let editingSrNo = null;
 // DOCUMENT READY
 // ======================================================
 $(document).ready(function () {
+    debugger
+    const params = new URLSearchParams(window.location.search);
+
+    const srNo = params.get("id");
+    const client = params.get("client");
+    const panelModel = params.get("panelModel");
+    const panelType = params.get("panelType");
+
 
     let savedClient = sessionStorage.getItem("selectedClient");
 
@@ -19,7 +27,6 @@ $(document).ready(function () {
 
     if (editUserCode) {
         $("#saveBtn").html('<i class="bi bi-save"></i> Update');
-        loadData(editUserCode);
     }
     else {
         $("#saveBtn").html('<i class="bi bi-save"></i> Save');
@@ -37,7 +44,11 @@ $(document).ready(function () {
         $("#clientDropdown").prop("disabled", true);
         $("#panelModelDropdown").prop("disabled", true);
         $("#panelTypeDropdown").prop("disabled", true);
+        $("#clientDropdown").val(client);
+        $("#panelModelDropdown").val(panelModel);
+        $("#panelTypeDropdown").val(panelType);
 
+        LoadShowList(client, panelModel, panelType);
     }
 
 
@@ -64,7 +75,7 @@ $("#clientDropdown").change(function () {
 // ======================================================
 $("#saveBtn").click(function () {
 
-    ADCommentAdd();
+    AddEditZoneConfiguration();
 
 });
 
@@ -133,7 +144,7 @@ function loadPanelModel() {
 
                 ddl.append(
                     $("<option>", {
-                        value: item.panelcode,
+                        value: item.panelmodel,
                         text: item.panelmodel
                     })
                 );
@@ -582,20 +593,25 @@ function SaveRow(srno) {
     // ==================================================
     $.ajax({
 
-        url: "/ZoneConfiguration/UpdateZoneConfiguration",
+        url: "/ZoneConfiguration/AddEditZoneConfiguration",
 
         type: "POST",
 
         data: {
-            SrNo: srno,
+            srno: srno,
+            editUserCode: srno,
             AlarmCode: alarmCode,
             AlarmName: alarmName,
-            AlarmDesc: alarmDesc,
-            CameraNumber: cameraNumber,
-            AlarmType: alarmType,
-            IsCritical: isCritical,
-            IsMotion: isMotion,
-            SendMail: sendMail
+            Description: alarmDesc,
+            CameraNo: cameraNumber,
+            alarmType: alarmType,
+            isCritical: isCritical,
+            isMotion: isMotion,
+            notifyEmail: sendMail,
+            client: $("#clientDropdown").val(),
+            panelModel: $("#panelModelDropdown").val(),
+            panelType: $("#panelTypeDropdown").val()
+
         },
 
 

@@ -14,10 +14,15 @@ $("#ZoneConfigurationAddBtn").click(function () {
 
 
 // Edit Button
-function Update(srNo) {
-    
+function Update(srNo, client, panelModel, panelType) {
+    const params = new URLSearchParams({
+        id: srNo,
+        client: client,
+        panelModel: panelModel,
+        panelType: panelType
+    });
     sessionStorage.setItem("EditUserCode", srNo);
-    window.location.href = "/ZoneConfiguration/ZoneConfigurationAddEdit?id=" + srNo;
+    window.location.href = "/ZoneConfiguration/ZoneConfigurationAddEdit?" + params.toString();
 }
 
 // Load Table
@@ -47,7 +52,7 @@ function loadTable() {
                 return;
             }
             let rows = response.map(item => [
-                '<button class="btn btn-sm btn-primary" onclick="Update(' + item.srnoheader + ')"><b>VIEW</b></button>',
+                `<button class="btn btn-sm btn-primary" onclick='Update(${item.srnoheader}, ${JSON.stringify(item.clientsite)}, ${JSON.stringify(item.paneL_MODEL)}, ${JSON.stringify(item.name)})'><b>VIEW</b></button>`,
                 item.entrydatE1,
                 item.clientsite,
                 item.paneL_MODEL,
