@@ -372,11 +372,20 @@
                 border-radius: 10px;
             }
 
+            /* for disable dropdown */
+
+            #clientDropdown,#panelModelDropdown,#panelTypeDropdown:disabled {
+                background-color: #111827 !important;
+                color: #ffffff !important;
+                opacity: 1 !important;
+                border-color: #374151 !important;
+            }
+
     </style>
 </head>
 
 <div class="d-flex align-items-center mb-4" style="padding-top:20px">
-    <i class="bi bi-camera-video-fill text-primary fs-4 me-2"></i>
+    <i class=bi bi-gear text-primary fs-4 me-2"></i>
     <h5 class="mb-0">Zone Configuration</h5>
 </div>
 
@@ -577,8 +586,6 @@
 
 @section Scripts {
 
-    <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
     <script src="~/js/ZoneConfigurationAddEdit.js"></script>
 
 }

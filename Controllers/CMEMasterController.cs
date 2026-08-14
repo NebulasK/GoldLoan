@@ -149,7 +149,7 @@ namespace ICMS.Controllers
 
         // Update CME Master
         [HttpPost]
-        public IActionResult UpdateCMEMaster(string Comments, string TYPE, string IsActive, int editUserCode)
+        public IActionResult UpdateCMEMaster(string ClientId, string ipaddress)
         {
             try
             {
@@ -162,14 +162,8 @@ namespace ICMS.Controllers
 
                     using (SqlCommand cmd = new SqlCommand(query, con))
                     {
-                        cmd.Parameters.AddWithValue("@Comments", Comments);
-                        cmd.Parameters.AddWithValue("@TYPE", TYPE);
-                        cmd.Parameters.AddWithValue("@IsActive", IsActive);
-
-                        if (editUserCode != 0)
-                        {
-                            cmd.Parameters.AddWithValue("@SrNo", editUserCode);
-                        }
+                        cmd.Parameters.AddWithValue("@ClientId", ClientId);
+                        cmd.Parameters.AddWithValue("@ipaddress", ipaddress);
 
                         int rowsAffected = cmd.ExecuteNonQuery();
 

@@ -339,15 +339,20 @@
 <div id="mainContent">
     <div class="page-wrapper">
 
-        <!-- HEADER -->
+        <!-- ===========================
+             Page Header
+        =========================== -->
+
         <div class="d-flex align-items-center mb-4">
-            <i class="bi bi-tablet-landscape-fill text-primary fs-4 me-2"></i>
+            <i class="bi bi-chat-left-text text-primary fs-4 me-2"></i>
             <h5 class="mb-0">AD Comment List</h5>
         </div>
 
         <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
 
-        <!-- FILTERS -->
+        <!-- ===========================
+             Loader
+        =========================== -->
 
         <div id="pageLoader" class="loader-overlay">
             <div class="loader-box">
@@ -356,29 +361,31 @@
             </div>
         </div>
 
+        <!-- ===========================
+             Action Buttons
+        =========================== -->
+
         <div class="row mb-3">
             <div class="col-auto pt-4">
                 <button class="btn btn-primary btn-sm" id="ADCommentAddBtn">
                     <i class="bi bi-building-add"></i> New
                 </button>
             </div>
-
             <div class="col-auto pt-4">
                 <button class="btn btn-success btn-sm" id="excelBtn">
                     <i class="bi bi-file-earmark-excel-fill"></i> Excel
                 </button>
             </div>
-
         </div>
-
         <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
 
-        <!-- TABLE -->
+        <!-- ===========================
+             AD Comment Data Table
+        =========================== -->
+
         <div class="card-box">
             <div class="table-responsive">
-
                 <table id="ListADCommentTable" class="table table-dark table-striped table-hover w-100 datatable">
-
                     <thead>
                         <tr>
                             <th style="width:10px">Action</th>
@@ -388,21 +395,22 @@
                             <th>IsActive</th>
                         </tr>
                     </thead>
-
                     <tbody> </tbody>
-
                 </table>
-
             </div>
         </div>
-
     </div>
 </div>
 
 @section Scripts {
 
+    <!-- DataTable JS -->
     <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+
+    <!-- Bootstrap DataTable -->
     <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+
+    <!-- Page Specific JavaScript -->
     <script src="~/js/ADComment.js"></script>
 
 }

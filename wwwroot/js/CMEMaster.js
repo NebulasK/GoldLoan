@@ -1,27 +1,71 @@
 ﻿let table;
 let ClientName;
 
+let tableData = [];
+
+// AD / PIR / Supervisor data
+let tableData1 = [];
+let tableData2 = [];
+let tableData3 = [];
+
+let ipDetailsTable;
+
 $(document).ready(function () {
 
-    BindClientDropdown()    
+    BindClientDropdown();
+
     let savedClient = sessionStorage.getItem("selectedClient");
+
     if (savedClient) {
         $("#clientDropdown").val(savedClient);
     }
-    LoadReport();
+
     IPAddressDetails();
     PIRIPAddressDetails();
     SupervisorIPAddressDetails();
+
+    LoadReport();
+
+    ipDetailsTable = $('#tblIPDetails').DataTable({
+        paging: true,
+        searching: true,
+        ordering: true,
+        pageLength: 5,
+        lengthChange: false
+    });
 });
+
+// ============================================================
+// Save Edit Button Click
+// ============================================================
+
+$("#saveBtn").click(function () {
+    CMEMasterAdd();
+});
+
+
+// ============================================================
+// CLIENT DROPDOWN CHANGE
+// ============================================================
 
 $("#clientDropdown").change(function () {
-    sessionStorage.setItem("selectedClient", $(this).val());
-    LoadReport();
+
+    sessionStorage.setItem(
+        "selectedClient",
+        $(this).val()
+    );
+
     IPAddressDetails();
     PIRIPAddressDetails();
     SupervisorIPAddressDetails();
 
+    LoadReport();
 });
+
+
+// ============================================================
+// BIND CLIENT DROPDOWN
+// ============================================================
 
 function BindClientDropdown() {
 
@@ -44,10 +88,17 @@ function BindClientDropdown() {
     });
 }
 
+
+// ============================================================
+// STATUS CHANGE
+// ============================================================
+
 $("#statusDropdown").change(function () {
 
     var ddl = $("#clientDropdown");
+
     var status = $(this).val();
+
 
     if (status === "Supervisor") {
 
@@ -59,6 +110,7 @@ $("#statusDropdown").change(function () {
         }));
 
         ddl.val("All");
+
         ddl.prop("disabled", true);
 
     }
@@ -68,98 +120,398 @@ $("#statusDropdown").change(function () {
 
         ddl.prop("disabled", false);
 
-        var savedClient = sessionStorage.getItem("selectedClient");
+        var savedClient =
+            sessionStorage.getItem("selectedClient");
 
         if (savedClient) {
             ddl.val(savedClient);
         }
     }
 
+    // Reload data according to selected status
     LoadReport();
-    IPAddressDetails();
-    PIRIPAddressDetails();
-    SupervisorIPAddressDetails();
 
 });
 
-// CME IP Details
+
+// ============================================================
+// GET STATUS
+// ============================================================
+
+function GetStatus() {
+
+    let val = $("#statusDropdown").val();
+
+    return val == "AD" ? "AD" : val == "PIR" ? "PIR" : "Supervisor";
+}
+
+
+// ============================================================
+// GET CURRENT DATA ACCORDING TO STATUS
+// ============================================================
+
+function GetCurrentData() {
+
+    let status = GetStatus();
+
+    return status == "AD" ? tableData1 : status == "PIR" ? tableData2 : tableData3;
+}
+
+
+// ============================================================
+// GET CURRENT clientworkstationips
+// ============================================================
+
+function GetCurrentIPString() {
+
+    let currentData = GetCurrentData();
+
+    if (!currentData) {
+        return "";
+    }
+
+
+    // If API response is array
+    if (Array.isArray(currentData)) {
+
+        if (currentData.length === 0) {
+            return "";
+        }
+
+        return currentData[0].clientworkstationips || "";
+    }
+
+    // If API response is object
+    return currentData.clientworkstationips || "";
+}
+
+
+// ============================================================
+// GET IP SET
+//
+// Example:
+// 10.11.1.160|10.11.1.157
+//
+// Converts to:
+// Set {
+//   10.11.1.160,
+//   10.11.1.157
+// }
+// ============================================================
+
+function GetSelectedIPs() {
+
+    let ipString = GetCurrentIPString();
+
+    if (!ipString) {
+        return new Set();
+    }
+
+    return new Set(
+        ipString.split("|").map(function (x) {
+                return x.trim();
+            })
+            .filter(function (x) {
+                return x !== "";
+            })
+    );
+}
+
+
+// ============================================================
+// SET IP STRING BACK INTO tableData1/2/3
+// ============================================================
+
+function SetCurrentIPString(newIPString) {
+
+    let status = GetStatus();
+
+    let currentData =
+        status == "AD" ? tableData1 : status == "PIR" ? tableData2 : tableData3;
+
+    if (!currentData) {
+        return;
+    }
+
+    // Array response
+    if (Array.isArray(currentData)) {
+
+        if (currentData.length > 0) {
+
+            currentData[0].clientworkstationips =
+                newIPString;
+        }
+    }
+
+    // Object response
+    else {
+
+        currentData.clientworkstationips =
+            newIPString;
+    }
+}
+
+
+// ============================================================
+// LOAD CME IP DATATABLE
+// ============================================================
 
 function LoadReport() {
-    let table = $('#CMEIPTable').DataTable();
-    let val = $("#statusDropdown").val();
-    let status = val == "AD" ? "AD" : val == "PIR" ? "PIR" : "Supervisor";
+
+    let table =
+        $('#CMEIPTable').DataTable();
+
+    let status =
+        GetStatus();
+
+
+    // Get selected IPs for current status
+    let selectedIPs =
+        GetSelectedIPs();
 
     $.ajax({
+
         url: '/CMEMaster/CMEIP',
         type: 'GET',
         data: {
-            clientId: $("#clientDropdown").val(),
+            clientId:
+                $("#clientDropdown").val()
         },
+
+        beforeSend: function () {
+
+            $("#pageLoader").css(
+                "display",
+                "flex"
+            );
+        },
+
+
         success: function (response) {
-            tableData = response; // Save for Excel export
-            if (!response || response.length === 0) {
+            tableData = response;
+            if (!response ||
+                response.length === 0) {
+                   
                 table.clear().draw();
+
                 return;
             }
-            let rows = response.map(item => [
-                item.pcname,
-                item.ipaddress,
-                status,
-                `<input type="checkbox" class="rowCheckbox" value="${item.ipaddress}"}>`
-            ]);
+
+
+            // ==================================================
+            // CREATE DATATABLE ROWS
+            // ==================================================
+
+            let rows =
+                response.map(function (item) {
+
+                    let ip =
+                        item.ipaddress;
+
+
+                    let isChecked =
+                        selectedIPs.has(ip);
+
+
+                    return [
+                        item.pcname,
+                        item.ipaddress,
+                        status,
+                        '<input type="checkbox" ' + 'class="rowCheckbox" ' + 'data-ip="' + ip + '" ' + (isChecked ? 'checked' : '') + '>'
+                    ];
+                });
+
 
             table.clear();
+
             table.rows.add(rows);
+
             table.draw(false);
         },
 
-        error: function () {
-            alert("Error loading data");
+
+        error: function (xhr) {
+            alert(
+                "Error loading data"
+            );
         },
 
+
         complete: function () {
+
             $("#pageLoader").hide();
         }
     });
 }
 
+
+// ============================================================
+// CHECKBOX CHANGE
+// ============================================================
+
+$(document).on(
+    "change",
+    ".rowCheckbox",
+    function () {
+
+        let ip =
+            $(this).attr("data-ip");
+
+
+        let selectedIPs =
+            GetSelectedIPs();
+
+
+        // ====================================================
+        // CHECK
+        // ====================================================
+
+        if ($(this).is(":checked")) {
+
+            selectedIPs.add(ip);
+        }
+
+
+        // ====================================================
+        // UNCHECK
+        // ====================================================
+
+        else {
+
+            selectedIPs.delete(ip);
+        }
+
+
+        // ====================================================
+        // CONVERT SET TO STRING
+        //
+        // Example:
+        // 10.11.1.160|10.11.1.157
+        // ====================================================
+
+        let newIPString =
+            Array.from(selectedIPs).join("|");
+
+
+        // Save into current status data
+        SetCurrentIPString(
+            newIPString
+        );
+
+    }
+);
+
+
+// ============================================================
+// DATATABLE DRAW
+//
+// Required because DataTable pagination/search can redraw rows.
+// ============================================================
+
+$("#CMEIPTable").on(
+    "draw.dt",
+    function () {
+
+        let selectedIPs =
+            GetSelectedIPs();
+
+
+        $(".rowCheckbox").each(
+            function () {
+
+                let ip =
+                    $(this).attr("data-ip");
+
+
+                $(this).prop(
+                    "checked",
+                    selectedIPs.has(ip)
+                );
+
+            }
+        );
+    }
+);
+
+
+// ============================================================
+// EXCEL - CME IP
+// ============================================================
+
 $("#excelBtn").click(function () {
 
-    if (!tableData || tableData.length === 0) {
-        alert("No data available.");
+    if (!tableData ||
+        tableData.length === 0) {
+
+        alert(
+            "No data available."
+        );
+
         return;
     }
 
+
     const btn = $(this);
 
-    // Save original HTML
-    const originalHtml = btn.html();
+    const originalHtml =
+        btn.html();
 
-    // Show loading state
-    btn.prop("disabled", true);
+
+    btn.prop(
+        "disabled",
+        true
+    );
+
+
     btn.html(`
         <span class="spinner-border spinner-border-sm me-1"></span>
         Downloading...
     `);
 
+
     setTimeout(() => {
-        const excelData = tableData.map(item => ({
-            "PC Name": String(item.pcname ?? ""),
-            "IP Address": String(item.ipaddress ?? ""),
-            "Status": String(item.clientname ?? "")
-        }));
 
-        const worksheet = XLSX.utils.json_to_sheet(excelData);
+        const excelData =
+            tableData.map(item => ({
 
-        Object.keys(worksheet).forEach(cell => {
+                "PC Name":
+                    String(
+                        item.pcname ?? ""
+                    ),
 
-            if (cell.startsWith('!'))
-                return;
+                "IP Address":
+                    String(
+                        item.ipaddress ?? ""
+                    ),
 
-            worksheet[cell].t = 's';
-        });
+                "Status":
+                    String(
+                        item.clientname ?? ""
+                    )
 
-        const workbook = XLSX.utils.book_new();
+            }));
+
+
+        const worksheet =
+            XLSX.utils.json_to_sheet(
+                excelData
+            );
+
+
+        Object.keys(worksheet).forEach(
+            cell => {
+
+                if (cell.startsWith("!"))
+                    return;
+
+                worksheet[cell].t = "s";
+            }
+        );
+
+
+        const workbook =
+            XLSX.utils.book_new();
+
 
         XLSX.utils.book_append_sheet(
             workbook,
@@ -167,46 +519,88 @@ $("#excelBtn").click(function () {
             "CME IP Details"
         );
 
+
         XLSX.writeFile(
             workbook,
             `CMEIPDetailsData_${new Date().toISOString().split('T')[0]}.xlsx`
         );
 
-        // Restore button
-        btn.prop("disabled", false);
-        btn.html(originalHtml);
+
+        btn.prop(
+            "disabled",
+            false
+        );
+
+        btn.html(
+            originalHtml
+        );
 
     }, 300);
 });
 
-// AD IP
-function IPAddressDetails() {
-    let table1 = $('#ADIPTable').DataTable();
 
+// ============================================================
+// AD IP DETAILS
+// ============================================================
+
+function IPAddressDetails() {
     $.ajax({
         url: '/CMEMaster/IPAddressDetails',
         type: 'GET',
         data: {
-            clientId: $("#clientDropdown").val(),
+            clientId: $("#clientDropdown").val()
         },
         success: function (response) {
-            tableData1 = response; // Save for Excel export
+            tableData1 = response;
+
+            ipDetailsTable.clear();
             if (!response || response.length === 0) {
-                table1.clear().draw();
+                ipDetailsTable.draw();
+                $("#lblADCount").text("0");
                 return;
             }
-            let rows = response.map(item => [
-                item.clientname,
-                item.clientworkstationips
-            ]);
 
-            table1.clear();
-            table1.rows.add(rows);
-            table1.draw(false);
+            let totalADCount = 0;
+            let serialNo = 1;
+            let rows = [];
+
+            $.each(response, function (index, item) {
+                if (item.clientworkstationips &&
+                    item.clientworkstationips.trim() !== "") {
+                    let ips = item.clientworkstationips
+                        .split('|')
+                        .map(function (ip) {
+                            return ip.trim();
+                        })
+                        .filter(function (ip) {
+                            return ip !== "";
+                        });
+
+                    $.each(ips, function (i, ip) {
+                        rows.push([
+                            serialNo,
+                            ip
+                        ]);
+                        serialNo++;
+                    });
+                    totalADCount += ips.length;
+                }
+            });
+
+            ipDetailsTable
+                .rows
+                .add(rows)
+                .draw();
+
+            $("#lblADCount").text(totalADCount);
+
+            if (GetStatus() === "AD") {
+                LoadReport();
+            }
         },
 
         error: function () {
-            alert("Error loading data");
+            alert("Error loading AD IP data");
         },
 
         complete: function () {
@@ -215,180 +609,135 @@ function IPAddressDetails() {
     });
 }
 
-$("#excelBtn1").click(function () {
-    debugger
-    if (!tableData1 || tableData1.length === 0) {
-        alert("No data available.");
-        return;
-    }
+// ============================================================
+// PIR IP DETAILS
+// ============================================================
 
-    const btn = $(this);
-
-    // Save original HTML
-    const originalHtml = btn.html();
-
-    // Show loading state
-    btn.prop("disabled", true);
-    btn.html(`
-        <span class="spinner-border spinner-border-sm me-1"></span>
-        Downloading...
-    `);
-
-    setTimeout(() => {
-        const excelData = tableData1.map(item => ({
-            "Client Name": String(item.clientname ?? ""),
-            "IP Address": String(item.clientworkstationips ?? "")
-        }));
-
-        const worksheet = XLSX.utils.json_to_sheet(excelData);
-
-        Object.keys(worksheet).forEach(cell => {
-
-            if (cell.startsWith('!'))
-                return;
-
-            worksheet[cell].t = 's';
-        });
-
-        const workbook = XLSX.utils.book_new();
-
-        XLSX.utils.book_append_sheet(
-            workbook,
-            worksheet,
-            "AD IP"
-        );
-
-        XLSX.writeFile(
-            workbook,
-            `UpdatedADIPData_${new Date().toISOString().split('T')[0]}.xlsx`
-        );
-
-        // Restore button
-        btn.prop("disabled", false);
-        btn.html(originalHtml);
-
-    }, 300);
-});
-
-// PIR IP
 function PIRIPAddressDetails() {
-    let table2 = $('#PIRIPTable').DataTable();
-
     $.ajax({
         url: '/CMEMaster/PIRIPAddressDetails',
         type: 'GET',
         data: {
-            clientId: $("#clientDropdown").val(),
+            clientId: $("#clientDropdown").val()
         },
         success: function (response) {
-            tableData2 = response; // Save for Excel export
+            tableData2 = response;
+
+            ipDetailsTable.clear();
             if (!response || response.length === 0) {
-                table2.clear().draw();
+                ipDetailsTable.draw();
+                $("#lblPIRCount").text("0");
                 return;
             }
-            let rows = response.map(item => [
-                item.clientname,
-                item.clientworkstationips
-            ]);
 
-            table2.clear();
-            table2.rows.add(rows);
-            table2.draw(false);
+            let totalPIRCount = 0;
+            let serialNo = 1;
+            let rows = [];
+
+            $.each(response, function (index, item) {
+                if (item.clientworkstationips &&
+                    item.clientworkstationips.trim() !== "") {
+                    let ips = item.clientworkstationips
+                        .split('|')
+                        .map(function (ip) {
+                            return ip.trim();
+                        })
+                        .filter(function (ip) {
+                            return ip !== "";
+                        });
+
+                    $.each(ips, function (i, ip) {
+                        rows.push([
+                            serialNo,
+                            ip
+                        ]);
+                        serialNo++;
+                    });
+                    totalPIRCount += ips.length;
+                }
+            });
+
+            ipDetailsTable
+                .rows
+                .add(rows)
+                .draw();
+
+            $("#lblPIRCount").text(totalPIRCount);
+            if (GetStatus() === "PIR") {
+                LoadReport();
+            }
         },
-
         error: function () {
-            alert("Error loading data");
+            alert("Error loading PIR IP data");
         },
-
         complete: function () {
             $("#pageLoader").hide();
         }
     });
 }
 
-$("#excelBtn2").click(function () {
+// ============================================================
+// SUPERVISOR IP DETAILS
+// ============================================================
 
-    if (!tableData2 || tableData2.length === 0) {
-        alert("No data available.");
-        return;
-    }
-
-    const btn = $(this);
-
-    // Save original HTML
-    const originalHtml = btn.html();
-
-    // Show loading state
-    btn.prop("disabled", true);
-    btn.html(`
-        <span class="spinner-border spinner-border-sm me-1"></span>
-        Downloading...
-    `);
-
-    setTimeout(() => {
-        const excelData = tableData2.map(item => ({
-            "Client Name": String(item.clientname ?? ""),
-            "IP Address": String(item.clientworkstationips ?? "")
-        }));
-
-        const worksheet = XLSX.utils.json_to_sheet(excelData);
-
-        Object.keys(worksheet).forEach(cell => {
-
-            if (cell.startsWith('!'))
-                return;
-
-            worksheet[cell].t = 's';
-        });
-
-        const workbook = XLSX.utils.book_new();
-
-        XLSX.utils.book_append_sheet(
-            workbook,
-            worksheet,
-            "PIR IP"
-        );
-
-        XLSX.writeFile(
-            workbook,
-            `UpdatedPIRIPData_${new Date().toISOString().split('T')[0]}.xlsx`
-        );
-
-        // Restore button
-        btn.prop("disabled", false);
-        btn.html(originalHtml);
-
-    }, 300);
-});
-
-// Supervisor IP
 function SupervisorIPAddressDetails() {
-    let table3 = $('#SupervisorTable').DataTable();
-
     $.ajax({
         url: '/CMEMaster/SupervisorIPAddressDetails',
         type: 'GET',
         data: {
-            clientId: $("#clientDropdown").val(),
+            clientId: $("#clientDropdown").val()
         },
         success: function (response) {
-            tableData3 = response; // Save for Excel export
+            tableData3 = response;
+
+            // Clear old DataTable data
+            ipDetailsTable.clear();
+            // No data
             if (!response || response.length === 0) {
-                table3.clear().draw();
+                ipDetailsTable.draw();
+                $("#lblSupervisorCount").text("0");
                 return;
             }
-            let rows = response.map(item => [   
-                item.clientname,
-                item.clientworkstationips
-            ]);
 
-            table3.clear();
-            table3.rows.add(rows);
-            table3.draw(false);
+            let totalSupervisorCount = 0;
+            let serialNo = 1;
+            let rows = [];
+            $.each(response, function (index, item) {
+                if (item.clientworkstationips &&
+                    item.clientworkstationips.trim() !== "") {
+                    let ips = item.clientworkstationips
+                        .split('|')
+                        .map(function (ip) {
+                            return ip.trim();
+                        })
+                        .filter(function (ip) {
+                            return ip !== "";
+                        });
+                    $.each(ips, function (i, ip) {
+                        rows.push([
+                            serialNo,
+                            ip
+                        ]);
+                        serialNo++;
+                    });
+                    totalSupervisorCount += ips.length;
+                }
+            });
+            // Add data to DataTable
+            ipDetailsTable
+                .rows
+                .add(rows)
+                .draw();
+
+            // Bind count
+            $("#lblSupervisorCount").text(totalSupervisorCount);
+
+            if (GetStatus() === "Supervisor") {
+                LoadReport();
+            }
         },
-
-        error: function () {
-            alert("Error loading data");
+        error: function (xhr) {
+            alert("Error loading Supervisor IP data");
         },
 
         complete: function () {
@@ -397,99 +746,175 @@ function SupervisorIPAddressDetails() {
     });
 }
 
-$("#excelBtn3").click(function () {
+// ============================================================
+// SAVE / UPDATE CME MASTER
+// ============================================================
 
-    if (!tableData3 || tableData3.length === 0) {
-        alert("No data available.");
-        return;
-    }
-
-    const btn = $(this);
-
-    // Save original HTML
-    const originalHtml = btn.html();
-
-    // Show loading state
-    btn.prop("disabled", true);
-    btn.html(`
-        <span class="spinner-border spinner-border-sm me-1"></span>
-        Downloading...
-    `);
-
-    setTimeout(() => {
-        const excelData = tableData3.map(item => ({
-            "Client Name": String(item.clientname ?? ""),
-            "IP Address": String(item.clientworkstationips ?? "")
-        }));
-
-        const worksheet = XLSX.utils.json_to_sheet(excelData);
-
-        Object.keys(worksheet).forEach(cell => {
-
-            if (cell.startsWith('!'))
-                return;
-
-            worksheet[cell].t = 's';
-        });
-
-        const workbook = XLSX.utils.book_new();
-
-        XLSX.utils.book_append_sheet(
-            workbook,
-            worksheet,
-            "Supervisor IP"
-        );
-
-        XLSX.writeFile(
-            workbook,
-            `UpdatedSupervisorIPData_${new Date().toISOString().split('T')[0]}.xlsx`
-        );
-
-        // Restore button
-        btn.prop("disabled", false);
-        btn.html(originalHtml);
-
-    }, 300);
-});
-
-// Save And Update
 function updateCMEMaster() {
 
-    var statusDropdown = $("#statusDropdown").val();
-    var clientDropdown = $("#clientDropdown").val();
+    var statusDropdown =
+        $("#statusDropdown").val();
+
+    var clientDropdown =
+        $("#clientDropdown").val();
 
 
-    editUserCode = sessionStorage.getItem("EditUserCode");
+    // ========================================================
+    // GET AD IPs
+    // ========================================================
+
+    let ADIPs = "";
+
+    if (tableData1 &&
+        tableData1.length > 0) {
+
+        ADIPs =
+            tableData1[0].clientworkstationips || "";
+    }
+
+
+    // ========================================================
+    // GET PIR IPs
+    // ========================================================
+
+    let PIRIPs = "";
+
+    if (tableData2 &&
+        tableData2.length > 0) {
+
+        PIRIPs =
+            tableData2[0].clientworkstationips || "";
+    }
+
+
+    // ========================================================
+    // GET SUPERVISOR IPs
+    // ========================================================
+
+    let SupervisorIPs = "";
+
+    if (tableData3 &&
+        tableData3.length > 0) {
+
+        SupervisorIPs =
+            tableData3[0].clientworkstationips || "";
+    }
+    editUserCode =
+        sessionStorage.getItem(
+            "EditUserCode"
+        );
+
     $.ajax({
-        url: '/CMEMaster/UpdateCMEMaster',
-        type: 'POST',
-        cache: false,
+        url:'/CMEMaster/UpdateCMEMaster',
+        type:'POST',
+        cache:false,
         headers: {
             "Cache-Control": "no-cache, no-store, must-revalidate",
-            "Pragma": "no-cache",
-            "Expires": "0"
+            "Pragma":"no-cache",
+            "Expires":"0"
         },
         data: {
             Comments: $("#txtComment").val(),
-            TYPE: "AD",
-            IsActive: $('#active').is(':checked') ? 1 : 0,
-            editUserCode: editUserCode
+            TYPE: statusDropdown,
+            IsActive:$('#active').is(':checked') ? 1 : 0,
+            editUserCode: editUserCode,
+            clientId: clientDropdown,
+            ADIPs: ADIPs,
+            PIRIPs: PIRIPs,
+            SupervisorIPs: SupervisorIPs
         },
         success: function (res) {
             if (res.success) {
                 alert(res.message);
-                window.location.href = "/CMEMaster/CMEMaster?t=" + new Date().getTime();
+                window.location.href ="/CMEMaster/CMEMaster?t=" + new Date().getTime();
             }
             else {
-                alert(res.message);
+                alert( res.message );
+            }
+        },
+        error: function (xhr) {
+            alert("Something went wrong.");
+        }
+    });
+}
+
+function CMEMasterAdd() {
+    let selectedIPs = [];
+
+    $("#CMEIPTable tbody .rowCheckbox:checked").each(function () {
+        selectedIPs.push($(this).data("ip"));
+    });
+
+    // Convert IPs to | separated string
+    let ipString = selectedIPs.join("|");
+
+
+    $.ajax({
+        url: '/CMEMaster/UpdateCMEMaster',
+        type: 'POST',
+        data: {
+            ClientId: $("#clientDropdown").val(),
+            Status: $("#statusDropdown").val(),
+            IPAddress: ipString
+        },
+        success: function (response) {
+
+            if (response.success) {
+                alert(response.message);
+            }
+            else {
+                alert(response.message);
             }
         },
         error: function () {
             alert("Something went wrong.");
-            $("#txtComment").focus();
-
         }
     });
 
 }
 
+$(document).on("click", ".moreInfo", function () {
+    debugger
+    // Get which card was clicked
+    let type = $(this).data("type");
+
+    console.log("Clicked:", type);
+
+    // Change modal title
+    $("#ipDetailsModalLabel").html(
+        '<i class="bi bi-pc-display-horizontal text-primary me-2"></i>' +
+        type + ' IP Details'
+    );
+
+    // Clear old data
+    $("#tblIPDetails tbody").empty();
+
+    // Clear search
+    $("#txtSearchIP").val("");
+
+    // Load data according to card
+    if (type === "AD") {
+
+        IPAddressDetails();
+
+    }
+    else if (type === "PIR") {
+
+        PIRIPAddressDetails();
+
+    }
+    else if (type === "Supervisor") {
+
+        SupervisorIPAddressDetails();
+
+    }
+
+    // Open modal
+    let modal =
+        new bootstrap.Modal(
+            document.getElementById("ipDetailsModal")
+        );
+
+    modal.show();
+
+});
