@@ -137,6 +137,34 @@
     .dashboard-body {
         padding: 18px;
     }
+
+
+    .dark-input {
+        background-color: #111827;
+        color: white;
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+
+        .dark-input:focus {
+            background-color: #111827;
+            color: white;
+            border-color: #3b82f6;
+            box-shadow: none;
+        }
+
+        /* Disabled dropdown/input dark color */
+        .dark-input:disabled,
+        .form-control.dark-input:disabled,
+        .form-select.dark-input:disabled {
+            background-color: #111827 !important;
+            color: #ffffff !important;
+            border-color: rgba(255,255,255,0.2) !important;
+            opacity: 1 !important;
+            -webkit-text-fill-color: #ffffff !important;
+            cursor: not-allowed;
+        }
+
+
 </style>
 
 <div class="page-wrapper">
@@ -176,15 +204,34 @@
                     </div>
 
 
-                    <div class="col-sm-3">
+@*                     <div class="col-sm-3">
                         <div class="form-group">
                             <label class="text-light">Contact Number</label>
                             <input type="text" class="form-control dark-input" id="txtContact" placeholder="Enter Contact No" />
                         </div>
-                    </div>
+                    </div> *@
+
+
+                   <div class="col-sm-3">
+                        <div class="form-group">
+                            <label class="text-light">Contact Number</label>
+                             <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="bi bi-telephone-fill"></i>
+                                </span>
+
+                                 <input type="text"  class="form-control dark-input" id="txtContact" placeholder="Enter Contact No"
+                                       maxlength="10"
+                                       minlength="10"
+                                       pattern="[6-9][0-9]{9}"
+                                       inputmode="numeric"
+                                       oninput="this.value = this.value.replace(/[^0-9]/g, '')"/>
+                            </div> 
+                        </div>
+                  </div>
+
 
                     <div class="row">
-
                         <div class="col-sm-3">
                             <div class="form-group">
                                 <label class="text-light">User Type</label>
@@ -214,6 +261,16 @@
                                 </select>
                             </div>
                         </div>
+
+
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="text-light">Zone</label>
+                                <select class="form-control dark-input" id="ZoneDropDown">
+                                </select>
+                            </div>
+                        </div>
+
                     </div>
 
 

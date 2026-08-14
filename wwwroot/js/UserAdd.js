@@ -9,6 +9,7 @@ $(document).ready(function () {
 
     LoadUserList();
     LoadRoleList();
+    LoadZoneList();
 
     editUserCode = sessionStorage.getItem("EditUserCode");
     if (editUserCode) {
@@ -18,6 +19,8 @@ $(document).ready(function () {
     else {
         $("#saveBtn").html('<i class="bi bi-save"></i> Save');
     }
+
+    CheckUserType();
 });
 
 
@@ -33,8 +36,35 @@ $("#cancelBtn").click(function () {
     window.location.href = "/UserList/UserList?t=" + new Date().getTime();
 });
 
-function LoadUserList() {
 
+
+$("#UserTypeDropDown").on("change", function () {
+    CheckUserType();
+});
+
+function CheckUserType()
+{
+    let userType = $("#UserTypeDropDown").val();
+
+       if (userType === "1" || userType === "3")
+    {
+        $("#clientDropdown").prop("disabled", true);
+        $("#ZoneDropDown").prop("disabled", true);
+    }
+       else if (userType === "7")
+    {
+        $("#clientDropdown").prop("disabled", true);
+        $("#ZoneDropDown").prop("disabled", false);
+    }
+       else
+    {
+        $("#clientDropdown").prop("disabled", false);
+        $("#ZoneDropDown").prop("disabled", true);
+    }
+}
+
+function LoadUserList()
+{
     $.ajax({
         url:'/UserList/GetUserList',
         type: 'GET',
@@ -53,17 +83,18 @@ function LoadUserList() {
                 );
 
             });
+
+            CheckUserType();
         },
         error: function () {
             alert("Unable to load UserType list.");
         }
     });
-
 }
 
 
-function LoadRoleList() {
-
+function LoadRoleList()
+{
     $.ajax({
         url:'/UserList/GetRoleList',
         type: 'GET',
@@ -88,6 +119,33 @@ function LoadRoleList() {
         }
     });
 
+}
+
+function LoadZoneList()
+{
+    $.ajax({
+        url: '/UserList/GetZoneList',
+        type: 'GET',
+        success: function (response) {
+
+            var ddl = $("#ZoneDropDown");
+            ddl.empty();
+
+            $.each(response, function (i, item) {
+                //console.log(item);
+                ddl.append(
+                    $('<option>', {
+                        value: item.zone,
+                        text: item.zone
+                    })
+                );
+
+            });
+        },
+        error: function () {
+            alert("Unable to Zone  list.");
+        }
+    });
 }
 
 function UserAdd() {
@@ -124,7 +182,7 @@ function UserAdd() {
     }
 
     $.ajax({
-        url: DNAME + '/UserList/AddUser',
+        url:'/UserList/AddUser',
         type: 'POST',
         cache: false,
         headers: {
@@ -139,12 +197,13 @@ function UserAdd() {
             ContactNo: $("#txtContact").val(),
             //ClientCode: $("#clientDropdown").val(),
             UserType: $("#UserTypeDropDown").val(),
-            Role_Code: $("#RoleDropDown").val()
+            Role_Code: $("#RoleDropDown").val(),
+            Zone: $("#ZoneDropDown").val()
         },
         success: function (res) {
             if (res.success) {
                 alert(res.message);
-                window.location.href = DNAME + "/UserList/UserList?t=" + new Date().getTime();
+                window.location.href ="/UserList/UserList?t=" + new Date().getTime();
             }
             else {
                 alert(res.message);
@@ -169,7 +228,8 @@ function UpdateUser() {
             EMail: $("#txtEmail").val(),
             ContactNo: $("#txtContact").val(),
             UserType: $("#UserTypeDropDown").val(),
-            Role_Code: $("#RoleDropDown").val()
+            Role_Code: $("#RoleDropDown").val(),
+            Zone: $("#ZoneDropDown").val()
         },
 
         success: function (res) {
@@ -200,6 +260,9 @@ function LoadUserDetails(code) {
             $("#txtContact").val(res.contactNo);
             $("#UserTypeDropDown").val(res.userType);
             $("#RoleDropDown").val(res.role_Code);
+            $("#ZoneDropDown").val(res.zone);
+
+            CheckUserType();
         }
     });
 }

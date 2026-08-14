@@ -136,8 +136,42 @@ namespace ICMS.Controllers
 		}
 
 
+
+		[HttpGet]
+		public JsonResult GetZoneList()
+		{
+			var data = new List<object>();
+
+			string query = @"select * from MST_Zone order by Code";
+
+			using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
+			{
+				using (SqlCommand cmd = new SqlCommand(query, con))
+				{
+					cmd.CommandType = CommandType.Text;
+
+					con.Open();
+
+					using (SqlDataReader rdr = cmd.ExecuteReader())
+					{
+						while (rdr.Read())
+						{
+							data.Add(new
+							{
+								Code = rdr["code"].ToString(),
+								Zone = rdr["zone"].ToString()
+							});
+						}
+					}
+				}
+			}
+
+			return Json(data);
+		}
+
+
 		[HttpPost]
-		public JsonResult AddUser(string FirstName, string LastName, string EMail, string ContactNo, int UserType, int Role_Code)
+		public JsonResult AddUser(string FirstName, string LastName, string EMail, string ContactNo, int UserType, int Role_Code, string Zone)
 		{
 			try
 			{
@@ -145,7 +179,7 @@ namespace ICMS.Controllers
 				{
 					con.Open();
 
-					using (SqlCommand cmd = new SqlCommand(@"INSERT INTO MST_USER ([FirstName], [LastName], [EMail], [ContactNo], [UserType], [Role_Code], [Password],[Is_Active]) VALUES (@FirstName, @LastName, @EMail, @ContactNo, @UserType, @Role_Code, 'Secure@123', 1)", con))
+					using (SqlCommand cmd = new SqlCommand(@"INSERT INTO MST_USER ([FirstName], [LastName], [EMail], [ContactNo], [UserType], [Role_Code], [Password],[Is_Active],[Zone]) VALUES (@FirstName, @LastName, @EMail, @ContactNo, @UserType, @Role_Code, 'Secure@123', 1,@Zone)", con))
 
 					{
 						cmd.Parameters.AddWithValue("@FirstName", FirstName);
@@ -155,6 +189,7 @@ namespace ICMS.Controllers
 						//cmd.Parameters.AddWithValue("@ClientCode", ClientCode);
 						cmd.Parameters.AddWithValue("@UserType", UserType);
 						cmd.Parameters.AddWithValue("@Role_Code", Role_Code);
+						cmd.Parameters.AddWithValue("@Zone", Zone);
 						cmd.ExecuteNonQuery();
 					}
 				}
@@ -200,7 +235,8 @@ namespace ICMS.Controllers
 						EMail = rdr["EMail"].ToString(),
 						ContactNo = rdr["ContactNo"].ToString(),
 						UserType = rdr["UserType"],
-						Role_Code = rdr["Role_Code"]
+						Role_Code = rdr["Role_Code"],
+						Zone = rdr["Zone"]
 					};
 				}
 			}
@@ -209,14 +245,14 @@ namespace ICMS.Controllers
 		}
 
 		[HttpPost]
-		public JsonResult UpdateUser(int Code, string FirstName, string LastName, string EMail, string ContactNo, int UserType, int Role_Code)
+		public JsonResult UpdateUser(int Code, string FirstName, string LastName, string EMail, string ContactNo, int UserType, int Role_Code, string Zone)
 		{
 			try
 			{
 				using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
 				{
 					con.Open();
-					SqlCommand cmd = new SqlCommand(@"UPDATE MST_USER SET FirstName=@FirstName, LastName=@LastName, EMail=@EMail, ContactNo=@ContactNo, UserType=@UserType, Role_Code=@Role_Code WHERE Code=@Code", con);
+					SqlCommand cmd = new SqlCommand(@"UPDATE MST_USER SET FirstName=@FirstName, LastName=@LastName, EMail=@EMail, ContactNo=@ContactNo, UserType=@UserType, Role_Code=@Role_Code,Zone=@Zone WHERE Code=@Code", con);
 
 					cmd.Parameters.AddWithValue("@Code", Code);
 					cmd.Parameters.AddWithValue("@FirstName", FirstName);
@@ -225,6 +261,7 @@ namespace ICMS.Controllers
 					cmd.Parameters.AddWithValue("@ContactNo", ContactNo);
 					cmd.Parameters.AddWithValue("@UserType", UserType);
 					cmd.Parameters.AddWithValue("@Role_Code", Role_Code);
+					cmd.Parameters.AddWithValue("@Zone", Zone);
 
 					cmd.ExecuteNonQuery();
 				}
