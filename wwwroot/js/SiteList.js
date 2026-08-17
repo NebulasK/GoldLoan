@@ -24,7 +24,7 @@ $("#clientDropdown").change(function () {
 });
 
 $("#siteAddBtn").click(function () {
-    window.location.href = "/Configuration/SiteAdd?t=" + new Date().getTime();
+    window.location.href = "/Site/SiteAdd?t=" + new Date().getTime();
 });
 
 //Portal Status Dropdown Change Event

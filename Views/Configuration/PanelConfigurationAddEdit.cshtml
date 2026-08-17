@@ -399,7 +399,6 @@
             <i class="ti ti-user-square fs-5 me-1"></i> Select Client
         </label>
         <select class="form-select dark-select" id="clientDropdown">
-            <option value="All">All</option>
             @foreach (var item in ViewBag.ClientList)
             {
                 <option value="@item.ClientCode">
@@ -407,6 +406,24 @@
                 </option>
             }
         </select>
+    </div>
+
+    <!-- Branch Code DROPDOWN -->
+
+    <div class="col-md-2">
+        <label class="text-white fw-semibold mb-1">
+            <i class="bi bi-calendar-event me-1"></i> Branch Code
+        </label>
+        <select class="form-select dark-select" id="branchCodeDropdown"> </select>
+    </div>
+
+    <!-- Panel ID DROPDOWN -->
+
+    <div class="col-md-2">
+        <label class="text-white fw-semibold mb-1">
+            <i class="bi bi-calendar-event me-1"></i> Panel ID
+        </label>
+        <select class="form-select dark-select" id="PanelIdDropdown"> </select>
     </div>
 
     <!-- Panel Model DROPDOWN -->
@@ -427,6 +444,13 @@
         <select class="form-select dark-select" id="panelTypeDropdown"> </select>
     </div>
 
+    <div class="col-md-4">
+        <div class="form-group">
+            <label class="text-light">Site</label>
+            <input type="text" class="form-control dark-input" id="txtSiteName" placeholder="Enter Alarm Code" />
+        </div>
+    </div>
+
     <div class="col-auto pt-4">
         <button class="btn btn-primary btn-sm" id="showBtn">
             <i class="bi bi-search"></i> Show
@@ -443,12 +467,6 @@
         <button class="btn btn-danger btn-sm" id="cancelBtn">
             <i class="bi bi-x-lg"></i> Cancel
         </button>
-    </div>
-    <div class="col-md-2">
-        <div class="form-group">
-            <label class="text-light">Site</label>
-            <input type="text" class="form-control dark-input" id="txtSiteName" placeholder="Enter Alarm Code" />
-        </div>
     </div>
 </div>
 
@@ -566,9 +584,9 @@
 
     <!-- TABLE -->
     <div class="card-box">
-        <div class="table-responsive" id="ZoneConfigScroll">
+        <div class="table-responsive" id="PanelConfigScroll">
 
-            <table id="ZoneConfigTable" class="table table-dark table-striped table-hover w-100 datatable">
+            <table id="PanelConfigTable" class="table table-dark table-striped table-hover w-100 datatable">
 
                 <thead>
                     <tr>
@@ -594,6 +612,6 @@
 
     <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
-    <script src="~/js/ZoneConfigurationAddEdit.js"></script>
+    <script src="~/js/PanelConfigurationAddEdit.js"></script>
 
 }

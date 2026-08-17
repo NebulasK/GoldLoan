@@ -10,6 +10,14 @@ let editingSrNo = null;
 $(document).ready(function () {
 
     let savedClient = sessionStorage.getItem("selectedClient");
+    const params = new URLSearchParams(window.location.search);
+
+    const srNo = params.get("id");
+    const client = params.get("client");
+    const panelModel = params.get("panelModel");
+    const panelType = params.get("panelType");
+    const panelid = params.get("panelid");
+
 
     if (savedClient) {
         $("#clientDropdown").val(savedClient);
@@ -40,9 +48,10 @@ $(document).ready(function () {
 
     }
 
-
+    loadPanelId();
     loadPanelModel();
     loadPanelType();
+    loadBranchCode();
 });
 
 
@@ -55,7 +64,10 @@ $("#clientDropdown").change(function () {
         "selectedClient",
         $(this).val()
     );
-
+    loadPanelId();
+    loadPanelModel();
+    loadPanelType();
+    loadBranchCode();
 });
 
 
@@ -64,8 +76,45 @@ $("#clientDropdown").change(function () {
 // ======================================================
 $("#saveBtn").click(function () {
 
-    ADCommentAdd();
+    AddEditPanelConfiguration();
 
+});
+
+// ======================================================
+// Branch Code
+// ======================================================
+$("#branchCodeDropdown").change(function () {
+
+    var branchCode = $(this).val();
+
+    if (!branchCode) {
+        $("#txtSiteName").val("");
+        return;
+    }
+
+    $.ajax({
+        url: "/PanelConfiguration/GetPanelIDByBranchCode",
+        type: "GET",
+        data: {
+            branchCode: branchCode
+        },
+        success: function (response) {
+
+            if (response && response.length > 0) {
+
+                $("#txtSiteName").val(response[0].siteName);
+
+            } else {
+
+                $("#txtSiteName").val("");
+            }
+        },
+        error: function (xhr, status, error) {
+
+            console.log(error);
+            alert("Unable to load Site Name.");
+        }
+    });
 });
 
 
@@ -75,7 +124,7 @@ $("#saveBtn").click(function () {
 $("#cancelBtn").click(function () {
 
     window.location.href =
-        "/ZoneConfiguration/ZoneConfiguration?t=" +
+        "/PanelConfiguration/PanelConfiguration?t=" +
         new Date().getTime();
 
 });
@@ -107,9 +156,11 @@ $("#showBtn").click(function () {
 
     let panelType = $("#panelTypeDropdown").val();
 
+    let PanelID = $("#PanelIdDropdown").val();
+
     $("#divChildElement").css("display", "none");
 
-    LoadShowList(clientCode, panelModel, panelType);
+    LoadShowList(clientCode, panelModel, panelType, PanelID);
 
 });
 
@@ -120,7 +171,7 @@ $("#showBtn").click(function () {
 function loadPanelModel() {
 
     $.ajax({
-        url: "/ZoneConfiguration/GetListPanelModelZoneConfiguration",
+        url: "/PanelConfiguration/GetListPanelModelPanelConfiguration",
         type: "GET",
 
         success: function (response) {
@@ -133,7 +184,7 @@ function loadPanelModel() {
 
                 ddl.append(
                     $("<option>", {
-                        value: item.panelcode,
+                        value: item.panelmodel,
                         text: item.panelmodel
                     })
                 );
@@ -156,7 +207,7 @@ function loadPanelModel() {
 function loadPanelType() {
 
     $.ajax({
-        url: "/ZoneConfiguration/GetListPanelTypeZoneConfiguration",
+        url: "/PanelConfiguration/GetListPanelTypePanelConfiguration",
         type: "GET",
 
         success: function (response) {
@@ -183,20 +234,89 @@ function loadPanelType() {
 
 
 // ======================================================
+// LOAD BRANCH CODE
+// ======================================================
+function loadBranchCode() {
+
+    $.ajax({
+        url: "/PanelConfiguration/LoadBranchComboAsClient",
+        type: "GET",
+        data: {
+            clientCode: $("#clientDropdown").val()  
+        },
+        success: function (response) {
+
+            var ddl = $("#branchCodeDropdown");
+
+            ddl.empty();
+
+            $.each(response, function (i, item) {
+
+                ddl.append(
+                    $("<option>", {
+                        value: item.branchcode,
+                        text: item.branchcode
+                    })
+                );
+            });
+            $("#branchCodeDropdown").trigger("change");
+
+        },
+        error: function () {
+            alert("Unable to load panel type.");
+        }
+    });
+}
+
+// ======================================================
+// LOAD Panel ID
+// ======================================================
+function loadPanelId() {
+
+    $.ajax({
+        url: "/PanelConfiguration/LoadPanelIDComboAsClient",
+        type: "GET",
+        data: {
+            clientCode: $("#clientDropdown").val()
+        },
+        success: function (response) {
+
+            var ddl = $("#PanelIdDropdown");
+
+            ddl.empty();
+
+            $.each(response, function (i, item) {
+
+                ddl.append(
+                    $("<option>", {
+                        value: item.panelid,
+                        text: item.panelid
+                    })
+                );
+            });
+        },
+        error: function () {
+            alert("Unable to load panel type.");
+        }
+    });
+}
+
+// ======================================================
 // LOAD DATATABLE
 // ======================================================
-function LoadShowList(clientCode, panelModel, panelType) {
+function LoadShowList(clientCode, panelModel, panelType, PanelID) {
 
-    let table = $("#ZoneConfigTable").DataTable();
+    let table = $("#PanelConfigTable").DataTable();
 
     $.ajax({
 
-        url: "/ZoneConfiguration/GetShowZoneConfiguration?t=" + new Date().getTime(),
+        url: "/PanelConfiguration/GetShowPanelConfiguration?t=" + new Date().getTime(),
         type: "GET",
         data: {
             clientCode: clientCode,
             panelModel: panelModel,
-            panelType: panelType
+            panelType: panelType,
+            PanelID: PanelID
         },
         cache: false,
         headers: {
@@ -237,7 +357,7 @@ function LoadShowList(clientCode, panelModel, panelType) {
                     item.alarmcode,
                     item.alarmname,
                     item.alarmdesc,
-                    item.cameranumber,
+                    item.camerano,
                     getAlarmTypeText(item.alarmtype),
                     getYesNoText(item.iscritical),
                     getYesNoText(item.ismotion),
@@ -308,7 +428,7 @@ function getYesNoText(value) {
 // ======================================================
 function Update(srno) {
 
-    let table = $("#ZoneConfigTable").DataTable();
+    let table = $("#PanelConfigTable").DataTable();
 
     // Find record from original API data
     let item = tableData.find(function (x) {
@@ -507,7 +627,7 @@ function Update(srno) {
 // ======================================================
 function SaveRow(srno) {
 
-    let table = $("#ZoneConfigTable").DataTable();
+    let table = $("#PanelConfigTable").DataTable();
 
     let rowIndex = -1;
 
@@ -582,7 +702,7 @@ function SaveRow(srno) {
     // ==================================================
     $.ajax({
 
-        url: "/ZoneConfiguration/UpdateZoneConfiguration",
+        url: "/PanelConfiguration/UpdatePanelConfiguration",
 
         type: "POST",
 
@@ -755,7 +875,7 @@ $("#excelBtn").click(function () {
 
         XLSX.writeFile(
             workbook,
-            "ZoneConfigurationData_" +
+            "PanelConfigurationData_" +
             new Date().toISOString().split("T")[0] +
             ".xlsx"
         );
@@ -813,7 +933,7 @@ function loadData(editUserCode) {
 // ======================================================
 // SAVE AND UPDATE
 // ======================================================
-function AddEditZoneConfiguration() {
+function AddEditPanelConfiguration() {
 
     var AlarmCode =
         $("#txtAlarmCode").val();
@@ -835,7 +955,7 @@ function AddEditZoneConfiguration() {
 
     $.ajax({
 
-        url: "/ZoneConfiguration/AddEditZoneConfiguration",
+        url: "/PanelConfiguration/AddEditPanelConfiguration",
 
         type: "POST",
 
@@ -870,7 +990,7 @@ function AddEditZoneConfiguration() {
                 alert(res.message);
 
                 window.location.href =
-                    "/ZoneConfiguration/ZoneConfiguration?t=" +
+                    "/PanelConfiguration/PanelConfiguration?t=" +
                     new Date().getTime();
 
             }

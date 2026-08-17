@@ -93,6 +93,7 @@ function loadSiteName() {
 // LOAD Alarm
 // ======================================================
 function loadAlarm() {
+
     let clientCode = $("#clientDropdown").val();
     $.ajax({
         url: "/AlertCreation/GetListAlarm",
@@ -159,8 +160,8 @@ function InsertAlertCreation() {
             LOCATION: $("#siteDropdown").val(),
             ALARM_STATUS: $("#alarmStatusDropdown").val(),
             ALERT_TYPE: $("#alarmDropdown").val(),
-            STARTDATETIME: $("#txtAlartDate").val(), 
-            TICKET_ID:''
+            STARTDATETIME: $("#txtAlartDate").val()
+            // TICKET_ID:''
         },
         success: function (res) {
             if (res.success) {

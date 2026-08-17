@@ -22,13 +22,13 @@ namespace ICMS.Controllers
 			ViewBag.ClientList = _clientService.GetClients();
 			return View("~/Views/Configuration/Site.cshtml");
 		}
-		public IActionResult SiteEdit()
+		public IActionResult SiteAdd()
 		{
 			ViewBag.ClientList = _clientService.GetClients();
-			return View("~/Views/Configuration/SiteEdit.cshtml");
-		}
+            return View("~/Views/Configuration/SiteAdd.cshtml");
+        }
 
-		[HttpGet]
+        [HttpGet]
 		public JsonResult GetListSiteData(string clientName, string status, string multisingle)
 		{
 			var data = new List<object>();
