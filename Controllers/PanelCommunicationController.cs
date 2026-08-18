@@ -2,6 +2,8 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Data;
 using System.Data.SqlClient;
+using System.Security.Claims;
+using System.Security.Cryptography;
 
 namespace ICMS.Controllers
 {
@@ -100,6 +102,53 @@ namespace ICMS.Controllers
 			return Json(data);
 		}
 
+
+		[HttpGet]
+		public JsonResult GetPanelCommunicationData(string fromDate, string toDate, string panelid,string clientName)
+		{
+			var data = new List<object>();
+
+			using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
+			{
+				using (SqlCommand cmd = new SqlCommand("LoadTRNPanelLog", con))
+				{
+					cmd.CommandType = CommandType.StoredProcedure;
+					cmd.CommandTimeout = 300; // 5 minutes
+					cmd.Parameters.AddWithValue("@StartDate", fromDate);
+					cmd.Parameters.AddWithValue("@EndDate", toDate);
+					cmd.Parameters.AddWithValue("@PanelID", panelid);
+					cmd.Parameters.AddWithValue("@Client_site", clientName);
+					
+
+					con.Open();
+
+					SqlDataReader rdr = cmd.ExecuteReader();
+
+					while (rdr.Read())
+					{
+						data.Add(new
+
+						{
+							SRNO = rdr["SrNo1"].ToString(),
+							MSGF = rdr["MessageFrom"].ToString(),
+							TYPE = rdr["Type"].ToString(),
+							ZONE = rdr["ZoneNo"].ToString(),
+							MACID = rdr["MacID"].ToString(),
+							PANELIP = rdr["PanelIP"].ToString(),
+							MRD = rdr["MessageReceivedDate1"].ToString(),
+							MESSAGE = rdr["Message"].ToString(),
+							PANELMODEL = rdr["PanelModel"].ToString(),
+							MDT = rdr["MessageDateTime1"].ToString(),
+							ALARAMCODE = rdr["Alarm_Code"].ToString(),
+							ALARMDESC = rdr["Alarm_Desc"].ToString(),
+							RPORT = rdr["Receive_port"].ToString()
+						});
+					}
+				}
+			}
+
+			return Json(data);
+		}
 
 	}
 }
