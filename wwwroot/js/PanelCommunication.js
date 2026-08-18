@@ -1,4 +1,9 @@
-﻿$(document).ready(function () {
+﻿
+let SensorAlarmGLOB = "";
+let PanelStatusGLOB = "";
+let SensorOprationReq = false;
+
+$(document).ready(function () {
 
     let savedClient = sessionStorage.getItem("selectedClient");
 
@@ -23,7 +28,12 @@ $("#clientDropdown").change(function () {
 
 $("#showBtn").click(function () {
 
-    LoadSiteInfo();
+    LoadPanelInfo();
+
+
+    setTimeout(function () {
+        ARMDISARMStatusSite();
+    }, 1000); // 1 second delay
 });
 
 
@@ -39,6 +49,8 @@ $("#ATMDropDown").change(function () {
         $("#siteDropDown") .val(srno).trigger("change.select2");
         $("#PanelDropDown").val(srno) .trigger("change.select2");
     }
+
+  
 });
 
 
@@ -54,6 +66,8 @@ $("#siteDropDown").change (function () {
         $("#ATMDropDown").val(srno).trigger("change.select2");
         $("#PanelDropDown") .val(srno).trigger("change.select2");
     }
+
+    
 });
 
 function LoadATMList() {
@@ -161,51 +175,23 @@ function LoadPanelList() {
 
 }
 
-function LoadDVRData(SrNo) {
+
+
+function LoadPanelInfo() {
+
+    var SRNO = $("#PanelDropDown").val();
+    var CLIENTSITE = $("#clientDropdown").val();
 
     $.ajax({
-        url: '/LiveView/GetDVRList',
+        url: '/PanelCommunication/GetPanelInfo',
         type: 'GET',
         data: {
-            SrNo: SrNo
+            SRNO: SRNO,
+            CLIENTSITE: CLIENTSITE
         },
         success: function (response) {
 
-            var ddl = $("#DVRIDDropDown");
-            ddl.empty();
-
-
-            $.each(response, function (i, item) {
-
-                ddl.append(
-                    $('<option>', {
-                        value: item.pddsrno,
-                        text: item.dvrname
-                    })
-                );
-
-            });
-        },
-        error: function () {
-            alert("Unable to load DVR list.");
-        }
-    });
-
-}
-
-function LoadSiteInfo() {
-
-    var SRNO = $("#DVRIDDropDown").val();
-
-    $.ajax({
-        url: '/PanelDashboard/GetSiteInfo',
-        type: 'GET',
-        data: {
-            PDDSRNO: SRNO
-        },
-        success: function (response) {
-
-           // console.log("Response:", response);
+           console.log("Response:", response);
 
             var SiteData = response[0];
 
@@ -233,4 +219,69 @@ function LoadSiteInfo() {
         }
     });
 }
+
+
+
+function ARMDISARMStatusSite() {
+
+    // Show loader when API call starts
+    $("#lblArmStatus")
+        .removeClass("status-success status-danger")
+        .html('<span class="status-loader"></span>');
+
+    $.ajax({
+        url: '/PanelDashboard/SiteSensorOprations',
+        type: 'POST',
+        cache: false,
+        data: {
+            PanelIP: $("#lblPanelIP").text().trim(),
+            PanelPort: $("#lblPanelPort").text().trim(),
+            SensorCommand: "ARMDISARMSTATUS",
+            PanelID: $("#lblPanelID").text().trim(),
+            PanelMacId: $("#lblPanelMacID").text().trim(),
+            PanelVersion: $("#lblPanelVersion").text().trim(),
+            PanelModel: $("#lblPanelModel").text().trim()
+        },
+        success: function (response) {
+
+            // Remove loader and show value
+            $("#lblArmStatus").empty();
+
+            if (response.success) {
+
+                $("#lblArmStatus")
+                    .text(response.message)
+                    .removeClass("status-success status-danger");
+
+                if (response.message === "ARM" || response.message === "PARTIAL ARM") {
+                    $("#lblArmStatus").addClass("status-success");
+                }
+                else {
+                    $("#lblArmStatus").addClass("status-danger");
+                }
+
+            }
+            else {
+
+                $("#lblArmStatus")
+                    .text("No Reply")
+                    .removeClass("status-success")
+                    .addClass("status-danger");
+            }
+
+        },
+        error: function () {
+
+            $("#lblArmStatus")
+                .text("Error")
+                .removeClass("status-success")
+                .addClass("status-danger");
+
+            console.log("Error While Loading ARM Status data");
+        }
+    });
+}
+
+
+
 

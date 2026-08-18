@@ -58,5 +58,48 @@ namespace ICMS.Controllers
 			return Json(data);
 		}
 
+
+		[HttpGet]
+		public JsonResult GetPanelInfo(int SRNO,string CLIENTSITE)
+		{
+			var data = new List<object>();
+
+			using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
+			{
+				using (SqlCommand cmd = new SqlCommand("LoadPanelInfo", con))
+				{
+					cmd.CommandType = CommandType.StoredProcedure;
+					cmd.Parameters.AddWithValue("@PanelSrNo", SRNO);
+					cmd.Parameters.AddWithValue("@Client_site", CLIENTSITE);
+
+					con.Open();
+
+					SqlDataReader rdr = cmd.ExecuteReader();
+
+					while (rdr.Read())
+					{
+						data.Add(new
+						{
+							ADDRESS = rdr["Address"].ToString(),
+							PANELID = rdr["Panel_ID"].ToString(),
+							PANELIP = rdr["Panel_IP"].ToString(),
+							PANELPORT = rdr["Panel Port"].ToString(),
+							PANELMAKE = rdr["PanelMake"].ToString(),
+							PANELMACID = rdr["PanelMacId1"].ToString(),
+							PANELMODEL = rdr["PanelModel"].ToString(),
+							PANELTYPE = rdr["Panel Type"].ToString(),
+							PANELVERSION = rdr["PanelVersion1"].ToString(),
+							PANELCURRENTIP = rdr["Panel_IP"].ToString(),
+							PANELALTERNATEIP = rdr["Alternate_Panel_IP"].ToString(),
+							PANELSTATUS = rdr["Panel_Status"].ToString()
+						});
+					}
+				}
+			}
+
+			return Json(data);
+		}
+
+
 	}
 }
