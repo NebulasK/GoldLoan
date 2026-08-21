@@ -5,14 +5,13 @@
 
 <head>
 
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <style>
 
         /* ================================
                    MAIN
-                ================================= */
+          ================================= */
 
         body {
             background: #070d18;
@@ -27,14 +26,14 @@
 
         /* ================================
                    HEADER
-                ================================= */
+          ================================= */
 
         .dashboard-header {
             display: flex;
             align-items: center;
             margin-bottom: 28px;
             padding: 18px 22px;
-            background: linear-gradient( 135deg, #111827, #0b1220 );
+            background: linear-gradient(135deg, #111827, #0b1220);
             border: 1px solid rgba(255,255,255,.08);
             border-radius: 15px;
             box-shadow: 0 8px 30px rgba(0,0,0,.25);
@@ -84,7 +83,7 @@
 
         /* ================================
                    SECTION
-                ================================= */
+         ================================= */
 
         .monitor-section {
             margin-bottom: 30px;
@@ -125,7 +124,7 @@
 
         /* ================================
                    SECTION COLORS
-                ================================= */
+          ================================= */
 
         .dvr-icon {
             color: #60a5fa;
@@ -148,7 +147,7 @@
 
         /* ================================
                    KPI GRID
-                ================================= */
+         ================================= */
 
         .kpi-grid {
             display: grid;
@@ -159,13 +158,13 @@
 
         /* ================================
                    MONITOR CARD
-                ================================= */
+          ================================= */
 
         .monitor-card {
             position: relative;
-            min-height: 175px;
-            padding: 20px;
-            padding-bottom: 48px;
+            min-height: 50px;
+            padding: 3px;
+            padding-bottom: 10px;
             background: linear-gradient( 145deg, rgba(255,255,255,.075), rgba(255,255,255,.025) );
             border: 1px solid rgba(255,255,255,.08);
             border-radius: 15px;
@@ -181,8 +180,43 @@
 
 
         /* ================================
+                   CARD HEADER
+                   ICON + LABEL SAME ROW
+         ================================= */
+
+        .card-header-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            font-size: 19px;
+            flex-shrink: 0;
+        }
+
+        .green-icon {
+            color: #4ade80;
+            background: rgba(34,197,94,.14);
+            border: 1px solid rgba(34,197,94,.18);
+        }
+
+        .red-icon {
+            color: #f87171;
+            background: rgba(239,68,68,.14);
+            border: 1px solid rgba(239,68,68,.18);
+        }
+
+
+        /* ================================
                    TOTAL SITE CARD
-                ================================= */
+         ================================= */
 
         .total-card-title {
             display: flex;
@@ -192,15 +226,13 @@
         }
 
         .total-card-icon {
-            width: 38px;
-            height: 38px;
+            width: 40px;
+            height: 40px;
             display: flex;
             align-items: center;
             justify-content: center;
-            border-radius: 9px;
-            color: #60a5fa;
-            background: rgba(59,130,246,.14);
-            font-size: 18px;
+            border-radius: 10px;
+            font-size: 19px;
             flex-shrink: 0;
         }
 
@@ -213,56 +245,29 @@
 
         .total-card .card-value {
             margin-top: 15px;
-            margin-left: 48px;
+            margin-left: 50px;
             font-size: 30px;
             font-weight: 700;
         }
 
 
         /* ================================
-                   ONLINE / OFFLINE CARD TOP
-                ================================= */
+                   ONLINE / OFFLINE LABEL
+        ================================= */
 
-        .card-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .card-icon {
-            width: 45px;
-            height: 45px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 11px;
-            font-size: 20px;
-        }
-
-        .green-icon {
-            color: #4ade80;
-            background: rgba(34,197,94,.14);
-        }
-
-        .red-icon {
-            color: #f87171;
-            background: rgba(239,68,68,.14);
+        .status-card-label {
+            color: #cbd5e1;
+            font-size: 14px;
+            font-weight: 600;
         }
 
 
         /* ================================
-                   CARD TEXT
-                ================================= */
-
-        .card-label {
-            margin-top: 18px;
-            color: #94a3b8;
-            font-size: 13px;
-            font-weight: 500;
-        }
+                   CARD VALUE
+        ================================= */
 
         .card-value {
-            margin-top: 3px;
+            margin-top: 15px;
             font-size: 30px;
             font-weight: 700;
             line-height: 1.2;
@@ -283,8 +288,7 @@
 
         /* ================================
                    MORE INFO
-                   CENTERED
-                ================================= */
+         ================================= */
 
         .more-info {
             position: absolute;
@@ -308,7 +312,7 @@
 
         /* ================================
                    CARD GLOW
-                ================================= */
+         ================================= */
 
         .monitor-card::after {
             content: "";
@@ -337,7 +341,7 @@
 
         /* ================================
                    RESPONSIVE
-                ================================= */
+         ================================= */
 
         @@media (max-width: 992px) {
 
@@ -440,8 +444,6 @@
 
     </div>
 
-
-
     <!-- =====================================
          DVR MONITORING
     ====================================== -->
@@ -455,7 +457,7 @@
             </div>
 
             <h5>
-                DVR Monitoring
+                DVR
             </h5>
 
             <div class="section-line"></div>
@@ -466,18 +468,18 @@
         <div class="kpi-grid">
 
 
-            <!-- DVR SITES -->
+            <!-- DVR TOTAL SITES -->
 
             <div class="monitor-card total-card">
 
                 <div class="total-card-title">
 
-                    <div class="total-card-icon">
+                    <div class="total-card-icon dvr-icon">
                         <i class="bi bi-camera-video-fill"></i>
                     </div>
 
                     <div class="card-label">
-                        DVR Sites
+                        Total Sites
                     </div>
 
                 </div>
@@ -494,16 +496,16 @@
 
             <div class="monitor-card online-card">
 
-                <div class="card-top">
+                <div class="card-header-row">
 
                     <div class="card-icon green-icon">
                         <i class="bi bi-camera-video-fill"></i>
                     </div>
 
-                </div>
+                    <div class="status-card-label">
+                        DVR Online
+                    </div>
 
-                <div class="card-label">
-                    DVR Online
                 </div>
 
                 <div class="card-value value-green"
@@ -527,16 +529,16 @@
 
             <div class="monitor-card offline-card">
 
-                <div class="card-top">
+                <div class="card-header-row">
 
                     <div class="card-icon red-icon">
                         <i class="bi bi-camera-video-off-fill"></i>
                     </div>
 
-                </div>
+                    <div class="status-card-label">
+                        DVR Offline
+                    </div>
 
-                <div class="card-label">
-                    DVR Offline
                 </div>
 
                 <div class="card-value value-red"
@@ -574,7 +576,7 @@
             </div>
 
             <h5>
-                Fire Panel Monitoring
+                Fire Panel
             </h5>
 
             <div class="section-line"></div>
@@ -585,19 +587,17 @@
         <div class="kpi-grid">
 
 
-            <!-- FIRE PANEL SITES -->
+            <!-- FIRE TOTAL SITES -->
 
             <div class="monitor-card total-card">
 
                 <div class="total-card-title">
 
-                    <div class="total-card-icon">
+                    <div class="total-card-icon fire-icon">
                         <i class="bi bi-fire"></i>
                     </div>
 
-                    <div class="card-label">
-                        Fire Panel Sites
-                    </div>
+                    <div class="card-label"> Total Sites </div>
 
                 </div>
 
@@ -613,16 +613,16 @@
 
             <div class="monitor-card online-card">
 
-                <div class="card-top">
+                <div class="card-header-row">
 
                     <div class="card-icon green-icon">
                         <i class="bi bi-shield-check"></i>
                     </div>
 
-                </div>
+                    <div class="status-card-label">
+                        Fire Online
+                    </div>
 
-                <div class="card-label">
-                    Fire Online
                 </div>
 
                 <div class="card-value value-green"
@@ -646,16 +646,16 @@
 
             <div class="monitor-card offline-card">
 
-                <div class="card-top">
+                <div class="card-header-row">
 
                     <div class="card-icon red-icon">
                         <i class="bi bi-shield-x"></i>
                     </div>
 
-                </div>
+                    <div class="status-card-label">
+                        Fire Offline
+                    </div>
 
-                <div class="card-label">
-                    Fire Offline
                 </div>
 
                 <div class="card-value value-red"
@@ -681,7 +681,7 @@
 
 
     <!-- =====================================
-         ACCESS CONTROL MONITORING
+         ACCESS CONTROL
     ====================================== -->
 
     <div class="monitor-section">
@@ -693,7 +693,7 @@
             </div>
 
             <h5>
-                Access Control Monitoring
+                Access Control Panel
             </h5>
 
             <div class="section-line"></div>
@@ -704,18 +704,18 @@
         <div class="kpi-grid">
 
 
-            <!-- ACCESS CONTROL SITES -->
+            <!-- ACCESS TOTAL SITES -->
 
             <div class="monitor-card total-card">
 
                 <div class="total-card-title">
 
-                    <div class="total-card-icon">
+                    <div class="total-card-icon access-icon">
                         <i class="bi bi-shield-lock-fill"></i>
                     </div>
 
                     <div class="card-label">
-                        Access Control Sites
+                        Total Sites
                     </div>
 
                 </div>
@@ -732,16 +732,16 @@
 
             <div class="monitor-card online-card">
 
-                <div class="card-top">
+                <div class="card-header-row">
 
                     <div class="card-icon green-icon">
                         <i class="bi bi-lock-fill"></i>
                     </div>
 
-                </div>
+                    <div class="status-card-label">
+                        Access Control Online
+                    </div>
 
-                <div class="card-label">
-                    Access Control Online
                 </div>
 
                 <div class="card-value value-green"
@@ -765,16 +765,16 @@
 
             <div class="monitor-card offline-card">
 
-                <div class="card-top">
+                <div class="card-header-row">
 
                     <div class="card-icon red-icon">
                         <i class="bi bi-unlock-fill"></i>
                     </div>
 
-                </div>
+                    <div class="status-card-label">
+                        Access Control Offline
+                    </div>
 
-                <div class="card-label">
-                    Access Control Offline
                 </div>
 
                 <div class="card-value value-red"
