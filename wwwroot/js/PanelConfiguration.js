@@ -8,7 +8,6 @@ $(document).ready(function () {
 
 // New Button
 $("#PanelConfigurationAddBtn").click(function () {
-    debugger
     sessionStorage.removeItem("EditUserCode");
     window.location.href = "/PanelConfiguration/PanelConfigurationAddEdit?t=" + new Date().getTime();
 });

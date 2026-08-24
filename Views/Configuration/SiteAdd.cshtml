@@ -14,13 +14,6 @@
 
     <style>
 
-            body {
-                margin: 0;
-                background: #0b1220;
-                color: white;
-                overflow-x: hidden;
-            }
-
             .page-wrapper {
                 width: 100%;
                 padding: 20px;
@@ -49,6 +42,107 @@
                     border-color: #3b82f6;
                     box-shadow: none;
                 }
+
+            .pagination .page-link {
+                background: #111827;
+                color: white;
+                border: 1px solid rgba(255,255,255,0.1);
+            }
+
+            .pagination .page-item.active .page-link {
+                background: #3b82f6;
+                border-color: #3b82f6;
+            }
+
+            .btn-dark-green {
+                background-color: #16a34a;
+                color: white;
+                border: none;
+            }
+
+                .btn-dark-green:hover {
+                    background-color: #15803d;
+                    : white;
+                }
+
+            .card-box {
+                background: rgba(255,255,255,0.05);
+                border: 1px solid rgba(255,255,255,0.1);
+                border-radius: 10px;
+                padding: 20px;
+                text-align: center;
+            }
+
+            /* Loader Overlay */
+            .loader-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(15, 23, 42, 0.75); /* dark transparent */
+                backdrop-filter: blur(4px);
+                display: none;
+                justify-content: center;
+                align-items: center;
+                z-index: 99999;
+            }
+
+            /* Loader Box */
+            .loader-box {
+                text-align: center;
+            }
+
+            /* Spinner */
+            .loader-spinner {
+                width: 60px;
+                height: 60px;
+                border: 5px solid rgba(255,255,255,0.15);
+                border-top: 5px solid #3b82f6;
+                border-radius: 50%;
+                animation: spin 0.8s linear infinite;
+                margin: auto;
+            }
+
+            /* Text */
+            .loader-text {
+                color: white;
+                margin-top: 12px;
+                font-size: 14px;
+                font-weight: 500;
+                letter-spacing: 0.5px;
+            }
+
+
+            .page-blur {
+                filter: blur(6px);
+                transition: filter 0.2s ease-in-out;
+                pointer-events: none;
+                user-select: none;
+            }
+
+
+            /* Dashboard Blocks */
+
+            .dashboard-block {
+                background: rgba(255,255,255,0.05);
+                border: 1px solid rgba(255,255,255,0.1);
+                border-radius: 10px;
+                overflow: hidden;
+                height: 100%;
+            }
+
+            .dashboard-body {
+                padding: 18px;
+            }
+
+            body {
+                margin: 0;
+                background: #0b1220;
+                color: white;
+                overflow-x: hidden;
+            }
+
 
             /* CARDS */
 
@@ -110,8 +204,8 @@
                 }
 
             /* ===============================
-                                         KPI SUMMARY (CLEAN VERSION)
-                                       ================================ */
+              KPI SUMMARY (CLEAN VERSION)
+             ================================ */
 
             /* KPI CONTAINER */
 
@@ -221,14 +315,6 @@
                 border-radius: 4px;
             }
 
-            .card-box {
-                background: rgba(255,255,255,0.05);
-                border: 1px solid rgba(255,255,255,0.1);
-                border-radius: 10px;
-                padding: 20px;
-                text-align: center;
-            }
-
             table.dataTable thead {
                 background: #0f172a;
             }
@@ -290,7 +376,6 @@
                 text-align: left !important;
             }
 
-
             table.dataTable {
                 border-collapse: collapse;
             }
@@ -307,50 +392,6 @@
                     table.dataTable td:last-child {
                         border-right: none;
                     }
-
-            /* Loader Overlay */
-
-            .loader-overlay {
-                position: fixed;
-                top: 0;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                background: rgba(15, 23, 42, 0.75); /* dark transparent */
-                backdrop-filter: blur(4px);
-                display: none;
-                justify-content: center;
-                align-items: center;
-                z-index: 99999;
-            }
-
-            /* Loader Box */
-
-            .loader-box {
-                text-align: center;
-            }
-
-            /* Spinner */
-
-            .loader-spinner {
-                width: 60px;
-                height: 60px;
-                border: 5px solid rgba(255,255,255,0.15);
-                border-top: 5px solid #3b82f6;
-                border-radius: 50%;
-                animation: spin 0.8s linear infinite;
-                margin: auto;
-            }
-
-            /* Text */
-
-            .loader-text {
-                color: white;
-                margin-top: 12px;
-                font-size: 14px;
-                font-weight: 500;
-                letter-spacing: 0.5px;
-            }
 
             @@keyframes spin {
                 100% {
@@ -372,113 +413,1662 @@
                 border-radius: 10px;
             }
 
-            /* for disable dropdown */
-
-            #clientDropdown, #panelModelDropdown, #panelTypeDropdown:disabled {
-                background-color: #111827 !important;
-                color: #ffffff !important;
-                opacity: 1 !important;
-                border-color: #374151 !important;
+            #livechekbox {
+                display: flex !important;
+                align-items: center;
+                gap: 15px;
+                flex-wrap: nowrap;
+                width: 100%;
             }
 
+                #livechekbox .checkbox-inline {
+                    display: inline-block !important;
+                    margin: 0 !important;
+                    padding: 0 !important;
+                    font-size: 15px !important;
+                    line-height: 15px;
+                }
+
+                    #livechekbox .checkbox-inline label {
+                        display: inline-flex;
+                        align-items: center;
+                        margin: 0;
+                        padding: 0;
+                        font-size: 15px;
+                        font-weight: normal;
+                        color: white;
+                    }
+
+                    #livechekbox .checkbox-inline input[type="checkbox"] {
+                        width: 11px;
+                        height: 11px;
+                        margin: 0 2px 0 0;
+                        padding: 0;
+                    }
+
+            .info-item {
+                display: flex;
+                align-items: flex-start;
+                gap: 15px;
+                height: 100%;
+                position: relative;
+            }
+
+                .info-item::after {
+                    content: "";
+                    position: absolute;
+                    right: -15px;
+                    top: 10%;
+                    width: 1px;
+                    height: 80%;
+                    background: rgba(255,255,255,0.20);
+                }
+
+            /* Remove line from the last item */
+            .row > div:last-child .info-item::after {
+                display: none;
+            }
+
+            .info-icon {
+                width: 40px;
+                height: 40px;
+                border-radius: 14px;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                font-size: 24px;
+                flex-shrink: 0;
+            }
+
+            .blue-card {
+                background: rgba(37,99,235,.18);
+                color: #3B82F6;
+            }
+
+            .info-title {
+                color: white;
+                font-size: 1.20rem;
+                margin-bottom: 4px;
+            }
+
+            .form-control:-webkit-autofill,
+            .form-control:-webkit-autofill:hover,
+            .form-control:-webkit-autofill:focus,
+            .form-control:-webkit-autofill:active {
+                -webkit-box-shadow: 0 0 0 1000px #111827 inset !important;
+                -webkit-text-fill-color: #fff !important;
+                caret-color: #fff !important;
+                transition: background-color 9999s ease-in-out 0s;
+            }
+
+            /* =====================================================
+                               MAIN PANEL
+             ===================================================== */
+
+            .camera-panel {
+                width: 100%;
+                max-width: 1500px;
+                margin: 0 auto;
+                background: #111827 !important;
+                border: 1px solid #25384d;
+                border-radius: 8px;
+                padding: 16px;
+            }
+
+            /* =====================================================
+                                 TOP BAR
+             ===================================================== */
+
+            .top-bar {
+                display: flex;
+                align-items: center;
+                justify-content: flex-end;
+                margin-bottom: 14px;
+            }
+
+            /* =====================================================
+                               SEARCH
+             ===================================================== */
+
+            .search-box {
+                width: 300px;
+            }
+
+                .search-box input {
+                    width: 100%;
+                    height: 38px;
+                    padding: 0 12px;
+                    background: #101f31;
+                    border: 1px solid #2b4056;
+                    border-radius: 5px;
+                    outline: none;
+                    color: #ffffff;
+                    font-size: 13px;
+                }
+
+                    .search-box input::placeholder {
+                        color: #71859a;
+                    }
+
+                    .search-box input:focus {
+                        border-color: #2585ed;
+                        background: #112339;
+                    }
+
+            /* =====================================================
+                            TOP ACTIONS
+             ===================================================== */
+
+            .top-actions {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+            /* =====================================================
+                              SELECTED COUNTER
+            ===================================================== */
+
+            .selected-counter {
+                height: 38px;
+                padding: 0 12px;
+                display: flex;
+                align-items: center;
+                gap: 7px;
+                background: #13243a;
+                border: 1px solid #293e55;
+                border-radius: 5px;
+                color: #dce6ef;
+                font-size: 13px;
+            }
+
+            .counter-dot {
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+                background: #43d96a;
+            }
+
+            /* =====================================================
+                               CLEAR BUTTON
+             ===================================================== */
+
+            .clear-btn {
+                height: 38px;
+                padding: 0 18px;
+                background: transparent;
+                border: 1px solid #c84b55;
+                border-radius: 5px;
+                color: #ff6970;
+                font-size: 13px;
+                cursor: pointer;
+            }
+
+                .clear-btn:hover {
+                    background: rgba( 200, 75, 85, 0.12 );
+                }
+
+            /* =====================================================
+                             CAMERA GRID
+             ===================================================== */
+
+            .camera-grid {
+                width: 100%;
+                display: grid;
+                grid-template-columns: repeat( 8, minmax(0, 1fr) );
+                gap: 8px;
+            }
+
+            /* =====================================================
+                              CAMERA ITEM
+            ===================================================== */
+
+            .camera-item {
+                height: 48px;
+                padding: 0 10px;
+                display: flex;
+                align-items: center;
+                background: #111827;
+                border: 1px solid #283b50;
+                border-radius: 4px;
+                cursor: pointer;
+                transition: background 0.15s ease, border-color 0.15s ease;
+            }
+
+                /* HOVER */
+
+                .camera-item:hover {
+                    background: #12243a;
+                    border-color: #397ebd;
+                }
+
+                /* SELECTED */
+
+                .camera-item.selected {
+                    background: #102a45;
+                    border-color: #2687ef;
+                }
+
+            /* =====================================================
+                            CHECKBOX
+             ===================================================== */
+
+            .camera-checkbox {
+                width: 17px;
+                height: 17px;
+                flex-shrink: 0;
+                margin-right: 9px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: transparent;
+                border: 1px solid #43576d;
+                border-radius: 3px;
+            }
+
+            /* SELECTED CHECKBOX */
+
+            .camera-item.selected
+            .camera-checkbox {
+                background: #2587ee;
+                border-color: #2587ee;
+            }
+
+            /* CHECK MARK */
+
+            .camera-checkbox::after {
+                content: "✓";
+                display: none;
+                color: #ffffff;
+                font-size: 11px;
+                font-weight: bold;
+            }
+
+            .camera-item.selected
+            .camera-checkbox::after {
+                display: block;
+            }
+
+            /* =====================================================
+                         CAMERA INFORMATION
+             ===================================================== */
+
+            .camera-info {
+                width: 100%;
+                min-width: 0;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 5px;
+            }
+
+            /* CAMERA NUMBER */
+
+            .camera-name {
+                color: #edf3f8;
+                font-size: 13px;
+                font-weight: 500;
+                white-space: nowrap;
+            }
+
+            /* =====================================================
+                              STATUS
+            ===================================================== */
+
+            .camera-status {
+                display: flex;
+                align-items: center;
+                gap: 4px;
+                font-size: 11px;
+                white-space: nowrap;
+            }
+
+            /* STATUS DOT */
+
+            .status-dot {
+                width: 6px;
+                height: 6px;
+                flex-shrink: 0;
+                border-radius: 50%;
+            }
+
+            /* ONLINE */
+
+            .status-online {
+                background: #43d96a;
+                box-shadow: 0 0 5px rgba( 67, 217, 106, 0.35 );
+            }
+
+            .status-online-text {
+                color: #50dc77;
+            }
+
+            /* OFFLINE */
+
+            .status-offline {
+                background: #75879a;
+            }
+
+            .status-offline-text {
+                color: #8496a8;
+            }
+
+
+            /* =====================================================
+                             BOTTOM BAR
+            ===================================================== */
+
+            .bottom-bar {
+                margin-top: 14px;
+                padding-top: 13px;
+                border-top: 1px solid #24374c;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+
+            /* SELECTION TEXT */
+
+            .selection-info {
+                color: #8194a8;
+                font-size: 12px;
+            }
+
+            /* BOTTOM ACTIONS */
+
+            .bottom-actions {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+
+            /* =====================================================
+                             CANCEL
+             ===================================================== */
+
+            .cancel-btn {
+                height: 38px;
+                min-width: 90px;
+                padding: 0 16px;
+                background: transparent;
+                border: 1px solid #35495e;
+                border-radius: 5px;
+                color: #ffffff;
+                font-size: 13px;
+                cursor: pointer;
+            }
+
+                .cancel-btn:hover {
+                    background: #14263a;
+                }
+
+
+            /* =====================================================
+                                 APPLY
+             ===================================================== */
+
+            .apply-btn {
+                height: 38px;
+                min-width: 155px;
+                padding: 0 18px;
+                background: #2585ed;
+                border: 1px solid #2585ed;
+                border-radius: 5px;
+                color: #ffffff;
+                font-size: 13px;
+                font-weight: 500;
+                cursor: pointer;
+            }
+
+                .apply-btn:hover {
+                    background: #1677dc;
+                }
+
+            /* =====================================================
+                                NO RESULTS
+             ===================================================== */
+
+            .no-results {
+                grid-column: 1 / -1;
+                height: 80px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: #71859b;
+                font-size: 13px;
+            }
+
+
+            /* =====================================================
+                                  RESPONSIVE
+             ===================================================== */
+
+            @@media (max-width: 1100px) {
+
+                .camera-grid {
+                    grid-template-columns: repeat( 4, minmax(0, 1fr) );
+                }
+            }
+
+            @@media (max-width: 800px) {
+
+                body {
+                    padding: 10px;
+                }
+
+                .top-bar {
+                    flex-direction: column;
+                    align-items: stretch;
+                    justify-content: flex-end;
+                    gap: 10px;
+                }
+
+                .search-box {
+                    width: 100%;
+                }
+
+                .top-actions {
+                    justify-content: flex-end;
+                }
+
+                .camera-grid {
+                    grid-template-columns: repeat( 2, minmax(0, 1fr) );
+                }
+
+                .bottom-bar {
+                    flex-direction: column;
+                    align-items: stretch;
+                    gap: 10px;
+                }
+
+                .bottom-actions {
+                    justify-content: flex-end;
+                }
+            }
+
+            @@media (max-width: 500px) {
+
+                .camera-panel {
+                    padding: 10px;
+                }
+
+                .top-actions {
+                    flex-direction: column;
+                    align-items: stretch;
+                }
+
+                .selected-counter {
+                    justify-content: center;
+                }
+
+                .clear-btn {
+                    width: 100%;
+                }
+
+                .camera-grid {
+                    grid-template-columns: 1fr;
+                }
+
+                .bottom-actions {
+                    flex-direction: column;
+                    align-items: stretch;
+                }
+
+                .cancel-btn,
+                .apply-btn {
+                    width: 100%;
+                }
+            }
+
+            /* =====================================================
+                                    Password
+             ===================================================== */
+
+            .password-box {
+                display: flex !important;
+                flex-direction: row !important;
+                flex-wrap: nowrap !important;
+                width: 100%;
+                height: 38px;
+                margin: 0;
+                padding: 0
+            }
+
+                .password-box #txtPassword {
+                    flex: 1 1 auto !important;
+                    width: auto !important;
+                    min-width: 0;
+                    height: 38px !important;
+                    margin: 0 !important;
+                    padding: 6px 10px;
+                    border: 1px solid rgba(255,255,255,0.2);
+                    border-right: none !important;
+                    border-radius: 4px 0 0 4px !important;
+                    box-sizing: border-box;
+                    background-color: #111827;
+                }
+
+                .password-box #togglePassword {
+                    flex: 0 0 38px !important;
+                    width: 38px !important;
+                    min-width: 38px !important;
+                    height: 38px !important;
+                    margin: 0 !important;
+                    padding: 0 !important;
+                    display: flex !important;
+                    align-items: center !important;
+                    justify-content: center !important;
+                    background: inherit !important;
+                    border: 1px solid rgba(255,255,255,0.2);
+                    border-radius: 0 4px 4px 0 !important;
+                    color: #4385bb;
+                    cursor: pointer;
+                    box-sizing: border-box
+                }
+
+                    .password-box #togglePassword i {
+                        font-size: 13px;
+                        line-height: 1
+                    }
     </style>
 </head>
 
-<div class="d-flex align-items-center mb-4" style="padding-top:20px">
-    <i class=bi bi-building-check text-primary fs-4 me-2"></i>
-    <h5 class="mb-0">Site</h5>
-</div>
 
-<hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+<div id="mainContent">
+    <div class="page-wrapper">
+        <div class="d-flex align-items-center mb-4">
+            <i class="bi bi-tablet-landscape-fill text-primary fs-4 me-2"></i>
+            <h5 class="mb-0">Site Configuration</h5>
+        </div>
 
-<!-- CLIENT DROPDOWN -->
+        <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+        <div class="row" style="margin-bottom: 20px;">
+            <div class="col-lg-12">
+                <div class="dashboard-block">
+                    <div class="dashboard-body">
+                        <div class="info-item">
+                            <div class="info-icon blue-card">
+                                <i class="ti ti-building-community"></i>
+                            </div>
+                            <div>
+                                <div class="info-title">
+                                    Site Information
+                                </div>
+                            </div>
+                        </div>
+                        <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+                        <div class="row mb-3">
+                            <div class="col-md-2">
+                                <label class="text-white fw-semibold mb-1">
+                                    Select Client
+                                </label>
+                                <select class="form-select dark-select" id="ddlClient">
+                                    <option value="All">All</option>
+                                    @foreach (var item in ViewBag.ClientList)
+                                    {
+                                        <option value="@item.ClientCode">
+                                            @item.ClientName
+                                        </option>
+                                    }
+                                </select>
+                            </div>
 
-<div class="row mb-3">
-    <div class="col-md-3">
-        <label class="text-white fw-semibold mb-1">
-            <i class="ti ti-user-square fs-5 me-1"></i> Select Client
-        </label>
-        <select class="form-select dark-select" id="clientDropdown">
-            <option value="All">All</option>
-            @foreach (var item in ViewBag.ClientList)
-            {
-                <option value="@item.ClientCode">
-                    @item.ClientName
-                </option>
-            }
-        </select>
-    </div>
+                            <!-- STATUS -->
+                            <div class="col-md-2">
 
-    <!-- STATUS -->
-    <div class="col-md-3">
+                                <label class="text-white fw-semibold mb-1">
+                                    Select Status
+                                </label>
 
-        <label class="text-white fw-semibold mb-1">
-            <i class="ti ti-brand-redux fs-5 me-1"></i> Select Status
-        </label>
+                                <select class="form-select dark-input" id="cmbStatus">
+                                    <option>Select</option>
+                                    <option>Test</option>
+                                    <option>Qc</option>
+                                    <option selected>Live</option>
+                                    <option>Dismantle</option>
+                                    <option>Service</option>
+                                    <option>Low Priority</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Branch Code</label>
+                                    <input type="text" class="form-control dark-input" id="txtBranchCode" placeholder="Enter Branch Code" />
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Site Name</label>
+                                    <input type="text" class="form-control dark-input" id="txtSiteName" placeholder="Enter Site Name" />
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Branch Two Way Number</label>
+                                    <input type="text" class="form-control dark-input" id="txtBranchTWNo" placeholder="Enter Branch Two Way Number" />
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="text-white fw-semibold mb-1">
+                                    State
+                                </label>
+                                <select class="form-select dark-input" id="state">
+                                </select>
+                            </div>
+                            <div class="col-md-2" style="display:none">
+                                <label class="text-white fw-semibold mb-1">
+                                    State Code
+                                </label>
+                                <select class="form-select dark-input" id="stateCode">
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">City</label>
+                                    <input type="text" class="form-control dark-input" id="txtCity" placeholder="Enter City" />
+                                </div>
+                            </div>
+                            <div class="col-md-10">
+                                <div class="form-group">
+                                    <label class="text-light">Address</label>
+                                    <input type="text" class="form-control dark-input" id="txtAddress" placeholder="Enter Address" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Zone</label>
+                                    <input type="text" class="form-control dark-input" id="txtZone" placeholder="Enter Zone" />
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Latitude</label>
+                                    <input type="text" class="form-control dark-input" id="txtLatitude" placeholder="Enter Latitude" />
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Longitude</label>
+                                    <input type="text" class="form-control dark-input" id="txtLongitude" placeholder="Enter Longitude" />
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Email</label>
+                                    <input type="text" class="form-control dark-input" id="txtEmail" placeholder="Enter Email" />
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Contact Person</label>
+                                    <input type="text" class="form-control dark-input" id="txtContactPerson" placeholder="Enter Contact Person" />
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Contact No</label>
+                                    <input type="text" class="form-control dark-input" id="txtContactNo" placeholder="Enter Contact No" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Ambulance No.</label>
+                                    <input type="text" class="form-control dark-input" id="txtAmbulanceNo" placeholder="Enter Ambulance No." />
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Police No.</label>
+                                    <input type="text" class="form-control dark-input" id="txtPoliceNo" placeholder="Enter Police No." />
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Fire No.</label>
+                                    <input type="text" class="form-control dark-input" id="txtFireNo" placeholder="Enter Fire No." />
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-white fw-semibold mb-1">
+                                        Service Engineer
+                                    </label>
+                                    <select class="form-select dark-input" id="ServiceEngineer">
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Customer Live Date</label>
+                                    <input type="date" class="form-control dark-input" id="txtCustomerLiveDate" placeholder="Enter Customer Live Date" />
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">ATM Two Way Number</label>
+                                    <input type="text" class="form-control dark-input" id="txtATMTWNo" placeholder="Enter ATM Two Way Number" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mb-3">                        
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">ATM 1 ID</label>
+                                    <input type="text" class="form-control dark-input" id="txtATM1ID" placeholder="Enter ATM 1 ID" />
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">ATM 2 ID</label>
+                                    <input type="text" class="form-control dark-input" id="txtATM2ID" placeholder="Enter ATM 2 ID" />
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">ATM 5 ID</label>
+                                    <input type="text" class="form-control dark-input" id="txtATM5ID" placeholder="Enter ATM 5 ID" />
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Project Name</label>
+                                    <input type="text" class="form-control dark-input" id="txtProjectName" placeholder="Enter Project Name" />
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Project Lead</label>
+                                    <input type="text" class="form-control dark-input" id="txtProjectLead" placeholder="Enter Project Lead" />
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Project Manager</label>
+                                    <input type="text" class="form-control dark-input" id="txtProjectManager" placeholder="Enter Project Manager" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Project Co-ordinator</label>
+                                    <input type="text" class="form-control dark-input" id="txtProjectCoordinator" placeholder="Enter Project Co-ordinator" />
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">MDN Number</label>
+                                    <input type="text" class="form-control dark-input" id="txtMDNNumber" placeholder="Enter MDN Number" />
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">CRA Company</label>
+                                    <input type="text" class="form-control dark-input" id="txtCRACompany" placeholder="Enter CRA Company" />
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">HK Company</label>
+                                    <input type="text" class="form-control dark-input" id="txtHKCompany" placeholder="Enter HK Company" />
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">MSP Company</label>
+                                    <input type="text" class="form-control dark-input" id="txtMSPCompany" placeholder="Enter MSP Company" />
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Installation Vendor</label>
+                                    <input type="text" class="form-control dark-input" id="txtInstallationVendor" placeholder="Enter Installation Vendor" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Router Name</label>
+                                    <input type="text" class="form-control dark-input" id="txtRouterName" placeholder="Enter Router Name" />
+                                </div>
+                            </div>
 
-        <select class="form-select dark-input" id="portalStatus">
-            <option>All</option>
-            <option>Test</option>
-            <option>Qc</option>
-            <option selected>Live</option>
-            <option>Dismantle</option>
-            <option>Service</option>
-            <option>Low Priority</option>
-        </select>
-    </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Router Serial Number</label>
+                                    <input type="text" class="form-control dark-input" id="txtRouterSerialNumber" placeholder="Enter Router Serial Number" />
+                                </div>
+                            </div>
 
-   
-</div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Router Connection Number</label>
+                                    <input type="text" class="form-control dark-input" id="txtRouterConnectionNumber" placeholder="Enter Router Connection Number" />
+                                </div>
+                            </div>
 
-<div class="page-wrapper">
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Router SIM Name</label>
+                                    <input type="text" class="form-control dark-input" id="txtRouterSIMName" placeholder="Enter Router SIM Name" />
+                                </div>
+                            </div>
 
-    <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Router SIM ICCID Number</label>
+                                    <input type="text" class="form-control dark-input" id="txtRouterSIMICCIDNumber" placeholder="Enter Router SIM ICCID Number" onkeypress="return isNumberKey(event)" />
+                                </div>
+                            </div>
 
-    <!-- FILTERS -->
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Site ID</label>
+                                    <input type="text" class="form-control dark-input" id="txtSiteID" placeholder="Enter Site ID" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Site ID 2</label>
+                                    <input type="text" class="form-control dark-input" id="txtSiteID2" placeholder="Enter Site ID 2" />
+                                </div>
+                            </div>
 
-    <div id="pageLoader" class="loader-overlay">
-        <div class="loader-box">
-            <div class="loader-spinner"></div>
-            <div class="loader-text">Loading data...</div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-white fw-semibold mb-1">
+                                        Type
+                                    </label>
+                                    <select class="form-select dark-input" id="type">
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-white fw-semibold mb-1">
+                                        Alarm Template
+                                    </label>
+                                    <select class="form-select dark-input" id="AlarmTemplate">
+                                        <option value="0">Select Alarm Template</option>
+                                        <option value="C">Clientwise</option>
+                                        <option value="P">Panelwise</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Pincode</label>
+                                    <input type="text" class="form-control dark-input" id="txtPincode" placeholder="Enter Pincode" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Remark</label>
+                                    <input type="text" class="form-control dark-input" id="txtRemark" placeholder="Enter Remark" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row" style="margin-bottom: 20px;">
+            <div class="col-lg-12">
+                <div class="dashboard-block">
+                    <div class="dashboard-body">
+                        <div class="info-item">
+                            <div class="info-icon blue-card">
+                                <i class="ti ti-layout-grid2"></i>
+                            </div>
+                            <div>
+                                <div class="info-title">
+                                    DVR / Panel Details
+                                </div>
+                            </div>
+                        </div>
+                        <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+                        <div class="row mb-3">
+                            <div class="col-md-2">
+                                <label class="text-white fw-semibold mb-1">
+                                    DVR Model
+                                </label>
+                                <select class="form-select dark-input" id="dVRModel">
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-white fw-semibold mb-1">
+                                        DVR Channels
+                                    </label>
+                                    <select class="form-select dark-input" id="dVRChannels">
+                                        <option>4</option>
+                                        <option>8</option>
+                                        <option>16</option>
+                                        <option>32</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">DVR IP</label>
+                                    <input type="text" class="form-control dark-input" id="txtDVRIP" placeholder="Enter DVR IP" />
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">DVR Port</label>
+                                    <input type="text" class="form-control dark-input" id="txtDVRPort" placeholder="Enter DVR Port" />
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">DVR User Name</label>
+                                    <input type="text" class="form-control dark-input" id="txtDVRUserName" placeholder="Enter DVR User Name" />
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">DVR Password</label>
+                                    <div class="password-box">
+                                        <input type="password" class="form-control dark-input" id="txtPassword" placeholder="Enter Password">
+                                        <button type="button" id="togglePassword" class="password-eye">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Alternate DVR IP</label>
+                                    <input type="text" class="form-control dark-input" id="txtAlternateDVRIP" placeholder="Enter Alternate DVR IP" />
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">DVR Serial Number</label>
+                                    <input type="text" class="form-control dark-input" id="txtDVRSerialNumber" placeholder="Enter DVR Serial Number" />
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Digital Channel</label>
+                                    <input type="text" class="form-control dark-input" id="txtDigitalChannel" placeholder="Enter Digital Channel" onkeypress="return isNumberKey(event)" />
+                                </div>
+                            </div>
+                            <div class="col-auto pt-4">
+                                <button class="btn btn-primary" id="subaddBtn" style="display:none;">
+                                    <i class="bi bi-building-add"></i> Same as DRV Details
+                                </button>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Panel ID</label>
+                                    <input type="text" class="form-control dark-input" id="txtPanelID" placeholder="Enter Panel ID" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Panel IP</label>
+                                    <input type="text" class="form-control dark-input" id="txtPanelIP" placeholder="Enter Panel IP" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Alternate Panel IP</label>
+                                    <input type="text" class="form-control dark-input" id="txtAlternatePanelIP" placeholder="Enter Alternate Panel IP" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Panel Port</label>
+                                    <input type="text" class="form-control dark-input" id="txtPanelPort" placeholder="Enter Panel Port" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-white fw-semibold mb-1">
+                                        Panel Type
+                                    </label>
+                                    <select class="form-select dark-input" id="panelType">
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Panel Manufacturer</label>
+                                    <input type="text" class="form-control dark-input" id="txtPanelManufacturer" placeholder="Enter Panel Manufacturer" />
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Panel Manufacturer ID</label>
+                                    <input type="text" class="form-control dark-input" id="txtPanelManufacturerID" placeholder="Enter Panel Manufacturer ID" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light"> Panel Model</label>
+                                    <input type="text" class="form-control dark-input" id="txtPanelModel" placeholder="Enter Panel Model" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Panel Current Version</label>
+                                    <input type="text" class="form-control dark-input" id="txtPanelCurrentVersion" placeholder="Enter Panel Current Version" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Door Facing</label>
+                                    <input type="text" class="form-control dark-input" id="txtDoorFacing" placeholder="Enter Door Facing" onkeypress="return isNumberKey(event)" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Active Channel</label>
+                                    <input type="text" class="form-control dark-input" id="txtActiveChannel" placeholder="Enter Active Channel" onkeypress="return isNumberKey(event)" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Client Circle</label>
+                                    <input type="text" class="form-control dark-input" id="txtClientCircle" placeholder="Enter Client Circle" />
+                                </div>
+                            </div>
+                        </div> 
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <!-- =====================================================
+                                         MAIN CAMERA PANEL
+                             ===================================================== -->
+                                <div class="camera-panel">
+                                    <!-- TOP BAR -->
+                                    <div class="top-bar">
+                                        <!-- COUNTER + CLEAR -->
+                                        <div class="top-actions">
+                                            <button type="button" id="clearAllBtn" class="clear-btn" style="right:0">Clear All</button>
+                                        </div>
+                                    </div>
+                                    <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+                                    <!-- =================================================
+                                                  CAMERA GRID
+                                    ================================================== -->
+                                    <div id="cameraGrid" class="camera-grid">
+                                        <!-- ================= ROW 1 ================= -->
+
+                                        <div class="camera-item" data-id="1">
+                                            <div class="camera-checkbox"></div>
+                                            <div class="camera-info">
+                                                <div class="camera-name">  01   </div>
+                                                <div class="camera-status">
+                                                    <span class="status-dot status-offline"></span>
+                                                    <span class="status-offline-text">   Offline     </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="camera-item" data-id="2">
+                                            <div class="camera-checkbox"></div>
+                                            <div class="camera-info">
+                                                <div class="camera-name"> 02   </div>
+                                                <div class="camera-status">
+                                                    <span class="status-dot status-offline"></span>
+                                                    <span class="status-offline-text"> Offline  </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="camera-item" data-id="3">
+                                            <div class="camera-checkbox"></div>
+                                            <div class="camera-info">
+                                                <div class="camera-name">  03 </div>
+                                                <div class="camera-status">
+                                                    <span class="status-dot status-offline"></span>
+                                                    <span class="status-offline-text">  Offline </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="camera-item" data-id="4">
+                                            <div class="camera-checkbox"></div>
+                                            <div class="camera-info">
+                                                <div class="camera-name"> 04 </div>
+                                                <div class="camera-status">
+                                                    <span class="status-dot status-offline"></span>
+                                                    <span class="status-offline-text">  Offline  </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="camera-item" data-id="5">
+                                            <div class="camera-checkbox"></div>
+                                            <div class="camera-info">
+                                                <div class="camera-name"> 05  </div>
+                                                <div class="camera-status">
+                                                    <span class="status-dot status-offline"></span>
+                                                    <span class="status-offline-text"> Offline </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="camera-item" data-id="6">
+                                            <div class="camera-checkbox"></div>
+                                            <div class="camera-info">
+                                                <div class="camera-name"> 06 </div>
+                                                <div class="camera-status">
+                                                    <span class="status-dot status-offline"></span>
+                                                    <span class="status-offline-text"> Offline </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="camera-item" data-id="7">
+                                            <div class="camera-checkbox"></div>
+                                            <div class="camera-info">
+                                                <div class="camera-name">  07 </div>
+                                                <div class="camera-status">
+                                                    <span class="status-dot status-offline"></span>
+                                                    <span class="status-offline-text"> Offline  </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="camera-item" data-id="8">
+                                            <div class="camera-checkbox"></div>
+                                            <div class="camera-info">
+                                                <div class="camera-name"> 08 </div>
+                                                <div class="camera-status">
+                                                    <span class="status-dot status-offline"></span>
+                                                    <span class="status-offline-text"> Offline </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- ================= ROW 2 ================= -->
+
+                                        <div class="camera-item" data-id="9">
+                                            <div class="camera-checkbox"></div>
+                                            <div class="camera-info">
+                                                <div class="camera-name">09</div>
+                                                <div class="camera-status">
+                                                    <span class="status-dot status-offline"></span>
+                                                    <span class="status-offline-text">  Offline </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="camera-item" data-id="10">
+                                            <div class="camera-checkbox"></div>
+                                            <div class="camera-info">
+                                                <div class="camera-name">10</div>
+                                                <div class="camera-status">
+                                                    <span class="status-dot status-offline"></span>
+                                                    <span class="status-offline-text"> Offline </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="camera-item" data-id="11">
+                                            <div class="camera-checkbox"></div>
+                                            <div class="camera-info">
+                                                <div class="camera-name">11</div>
+                                                <div class="camera-status">
+                                                    <span class="status-dot status-offline"></span>
+                                                    <span class="status-offline-text"> Offline </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="camera-item" data-id="12">
+                                            <div class="camera-checkbox"></div>
+                                            <div class="camera-info">
+                                                <div class="camera-name">12</div>
+                                                <div class="camera-status">
+                                                    <span class="status-dot status-offline"></span>
+                                                    <span class="status-offline-text">Offline</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="camera-item" data-id="13">
+                                            <div class="camera-checkbox"></div>
+                                            <div class="camera-info">
+                                                <div class="camera-name">13</div>
+                                                <div class="camera-status">
+                                                    <span class="status-dot status-offline"></span>
+                                                    <span class="status-offline-text"> Offline</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="camera-item" data-id="14">
+                                            <div class="camera-checkbox"></div>
+                                            <div class="camera-info">
+                                                <div class="camera-name">14</div>
+                                                <div class="camera-status">
+                                                    <span class="status-dot status-offline"></span>
+                                                    <span class="status-offline-text">Offline </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="camera-item" data-id="15">
+                                            <div class="camera-checkbox"></div>
+                                            <div class="camera-info">
+                                                <div class="camera-name">15</div>
+                                                <div class="camera-status">
+                                                    <span class="status-dot status-offline"></span>
+                                                    <span class="status-offline-text"> Offline</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="camera-item" data-id="16">
+                                            <div class="camera-checkbox"></div>
+                                            <div class="camera-info">
+                                                <div class="camera-name">16</div>
+                                                <div class="camera-status">
+                                                    <span class="status-dot status-offline"></span>
+                                                    <span class="status-offline-text"> Offline </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- ================= ROW 3 ================= -->
+
+                                        <div class="camera-item" data-id="17">
+                                            <div class="camera-checkbox"></div>
+                                            <div class="camera-info">
+                                                <div class="camera-name">17</div>
+                                                <div class="camera-status">
+                                                    <span class="status-dot status-offline"></span>
+                                                    <span class="status-offline-text"> Offline </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="camera-item" data-id="18">
+                                            <div class="camera-checkbox"></div>
+                                            <div class="camera-info">
+                                                <div class="camera-name">18</div>
+                                                <div class="camera-status">
+                                                    <span class="status-dot status-offline"></span>
+                                                    <span class="status-offline-text"> Offline </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="camera-item" data-id="19">
+                                            <div class="camera-checkbox"></div>
+                                            <div class="camera-info">
+                                                <div class="camera-name">19</div>
+                                                <div class="camera-status">
+                                                    <span class="status-dot status-offline"></span>
+                                                    <span class="status-offline-text"> Offline </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="camera-item" data-id="20">
+                                            <div class="camera-checkbox"></div>
+                                            <div class="camera-info">
+                                                <div class="camera-name">20</div>
+                                                <div class="camera-status">
+                                                    <span class="status-dot status-offline"></span>
+                                                    <span class="status-offline-text"> Offline </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="camera-item" data-id="21">
+                                            <div class="camera-checkbox"></div>
+                                            <div class="camera-info">
+                                                <div class="camera-name">21</div>
+                                                <div class="camera-status">
+                                                    <span class="status-dot status-offline"></span>
+                                                    <span class="status-offline-text"> Offline </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="camera-item" data-id="22">
+                                            <div class="camera-checkbox"></div>
+                                            <div class="camera-info">
+                                                <div class="camera-name">22</div>
+                                                <div class="camera-status">
+                                                    <span class="status-dot status-offline"></span>
+                                                    <span class="status-offline-text"> Offline </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="camera-item" data-id="23">
+                                            <div class="camera-checkbox"></div>
+                                            <div class="camera-info">
+                                                <div class="camera-name">23</div>
+                                                <div class="camera-status">
+                                                    <span class="status-dot status-offline"></span>
+                                                    <span class="status-offline-text"> Offline </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="camera-item" data-id="24">
+                                            <div class="camera-checkbox"></div>
+                                            <div class="camera-info">
+                                                <div class="camera-name">24</div>
+                                                <div class="camera-status">
+                                                    <span class="status-dot status-offline"></span>
+                                                    <span class="status-offline-text"> Offline   </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- ================= ROW 4 ================= -->
+
+                                        <div class="camera-item" data-id="25">
+                                            <div class="camera-checkbox"></div>
+                                            <div class="camera-info">
+                                                <div class="camera-name">25</div>
+                                                <div class="camera-status">
+                                                    <span class="status-dot status-offline"></span>
+                                                    <span class="status-offline-text"> Offline </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="camera-item" data-id="26">
+                                            <div class="camera-checkbox"></div>
+                                            <div class="camera-info">
+                                                <div class="camera-name">26</div>
+                                                <div class="camera-status">
+                                                    <span class="status-dot status-offline"></span>
+                                                    <span class="status-offline-text"> Offline </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+
+                                        <div class="camera-item" data-id="27">
+                                            <div class="camera-checkbox"></div>
+                                            <div class="camera-info">
+                                                <div class="camera-name">27</div>
+                                                <div class="camera-status">
+                                                    <span class="status-dot status-offline"></span>
+                                                    <span class="status-offline-text"> Offline</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="camera-item" data-id="28">
+                                            <div class="camera-checkbox"></div>
+                                            <div class="camera-info">
+                                                <div class="camera-name">28</div>
+                                                <div class="camera-status">
+                                                    <span class="status-dot status-offline"></span>
+                                                    <span class="status-offline-text"> Offline  </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="camera-item" data-id="29">
+                                            <div class="camera-checkbox"></div>
+                                            <div class="camera-info">
+                                                <div class="camera-name">29</div>
+                                                <div class="camera-status">
+                                                    <span class="status-dot status-offline"></span>
+                                                    <span class="status-offline-text"> Offline </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="camera-item" data-id="30">
+                                            <div class="camera-checkbox"></div>
+                                            <div class="camera-info">
+                                                <div class="camera-name">30</div>
+                                                <div class="camera-status">
+                                                    <span class="status-dot status-offline"></span>
+                                                    <span class="status-offline-text"> Offline </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="camera-item" data-id="31">
+                                            <div class="camera-checkbox"></div>
+                                            <div class="camera-info">
+                                                <div class="camera-name">31</div>
+                                                <div class="camera-status">
+                                                    <span class="status-dot status-offline"></span>
+                                                    <span class="status-offline-text"> Offline </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="camera-item" data-id="32">
+                                            <div class="camera-checkbox"></div>
+                                            <div class="camera-info">
+                                                <div class="camera-name">32</div>
+                                                <div class="camera-status">
+                                                    <span class="status-dot status-offline"></span>
+                                                    <span class="status-offline-text"> Offline  </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row" style="margin-bottom: 20px;">
+            <div class="col-lg-12">
+                <div class="dashboard-block">
+                    <div class="dashboard-body">
+
+                        <div class="info-item">
+                            <div class="info-icon blue-card">
+                                    <i class="ti ti-harddrives"></i>
+                            </div>
+                            <div>
+                                <div class="info-title">
+                                    DVR Details
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+
+                        <div class="row mb-3">
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">DVR Name</label>
+                                    <input type="text" class="form-control dark-input" id="txtDVRNamechild" placeholder="Enter DVR Name" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-white fw-semibold mb-1">
+                                        DVR Model
+                                    </label>
+                                    <select class="form-select dark-input" id="dVRModelchild">
+                                    </select>
+
+                                </div>
+                            </div>
+
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">DVR IP</label>
+                                    <input type="text" class="form-control dark-input" id="txtDVRIPchild" placeholder="Enter DVR IP" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">DVR Port</label>
+                                    <input type="text" class="form-control dark-input" id="txtDVRPortchild" placeholder="Enter DVR Port" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">DVR User Name</label>
+                                    <input type="text" class="form-control dark-input" id="txtDVRUserNamechild" placeholder="Enter DVR User Name" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">DVR Password</label>
+                                    <div class="password-box">
+                                        <input type="password" class="form-control dark-input" id="txtPasswordchild" placeholder="Enter Password">
+                                        <button type="button" id="togglePassword" class="password-eye">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-white fw-semibold mb-1">
+                                       DVR Channels
+                                    </label>
+                                    <select class="form-select dark-input" id="dVRChannelschild">
+                                        <option>4</option>
+                                        <option>8</option>
+                                        <option>16</option>
+                                        <option>32</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Alternate DVR IP</label>
+                                    <input type="text" class="form-control dark-input" id="txtAlternateDVRIPchild" placeholder="Enter Alternate DVR IP" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="text-light">Digital Channel</label>
+                                    <input type="text" class="form-control dark-input" id="txtDigitalChannelchild" placeholder="Enter Digital Channel" onkeypress="return isNumberKey(event)" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label class="text-light">Live Camera(Comma separated string)</label>
+                                    <input type="text" class="form-control dark-input" id="txtLiveCamerachild" placeholder="Enter Live Camera" />
+                                </div>
+                            </div>
+
+                            <div class="col-auto pt-4">
+                                <button class="btn btn-primary" id="addBtn">
+                                    <i class="bi bi-building-add"></i> Add
+                                </button>
+                                <button type="button" class="btn btn-success" id="updateBtn" style="display:none;">
+                                    <i class="bi bi-pencil-square"></i> Update
+                                </button>
+                            </div>
+                        </div>
+                        <div class="page-wrapper">
+
+                            <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+
+                            <!-- FILTERS -->
+
+                            <div id="pageLoader" class="loader-overlay">
+                                <div class="loader-box">
+                                    <div class="loader-spinner"></div>
+                                    <div class="loader-text">Loading data...</div>
+                                </div>
+                            </div>
+
+                            <!-- TABLE -->
+                            <div class="card-box">
+                                <div class="table-responsive" id="LoadDVRData">
+                                    <table id="dvrTable" class="table table-dark table-striped table-hover w-100 ">
+                                        <thead>
+                                            <tr>
+                                                <th>Edit</th>
+                                                <th>Delete</th>
+                                                <th>DVR Name</th>
+                                                <th>DVR Model</th>
+                                                <th>DVR IP</th>
+                                                <th>DVR Port</th>
+                                                <th>User Name</th>
+                                                <th>Password</th>
+                                                <th>No Of Camera</th>
+                                                <th>Alternate DVR</th>
+                                                <th>Digital Ch</th>
+                                                <th>Live Camera</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="dvrTableBody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="row mt-4">
+                                    <div class="col-12 d-flex justify-content-center gap-3">
+                                        <button class="btn btn-success px-4" id="saveBtn">
+                                            <i class="bi bi-save"></i> Save
+                                        </button>
+
+                                        <button class="btn btn-danger px-4" id="cancelBtn">
+                                            <i class="bi bi-x-lg"></i> Cancel
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
-
-    <!-- EXCEL BUTTON -->
-
-    <div class="row mb-3">
-        <div class="col-md-1 ms-auto">
-            <button id="excelBtn" class="btn btn-dark-green w-95"> <i class="bi bi-file-earmark-excel-fill"></i>Excel</button>
-        </div>
-    </div>
-
-    <!-- TABLE -->
-    <div class="card-box">
-        <div class="table-responsive" id="ZoneConfigScroll">
-
-            <table id="ZoneConfigTable" class="table table-dark table-striped table-hover w-100 datatable">
-
-                <thead>
-                    <tr>
-                        <th>Alarm Code</th>
-                        <th>Alarm Name </th>
-                        <th>Description</th>
-                        <th>Camera No</th>
-                        <th>Alarm Type</th>
-                        <th>Is Critical</th>
-                        <th>Is Motion</th>
-                        <th>Notify Email</th>
-                        <th>Edit</th>
-                    </tr>
-                </thead>
-                <tbody> </tbody>
-            </table>
-        </div>
-    </div>
 </div>
-
 
 @section Scripts {
 
-    <script src="~/js/Site.js"></script>
+    <script src="~/js/SiteAddEdit.js"></script>
 
 }

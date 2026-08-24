@@ -874,7 +874,6 @@ function CMEMasterAdd() {
 }
 
 $(document).on("click", ".moreInfo", function () {
-    debugger
     // Get which card was clicked
     let type = $(this).data("type");
 

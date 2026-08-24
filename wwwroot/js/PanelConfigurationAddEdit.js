@@ -33,7 +33,6 @@ $(document).ready(function () {
         $("#saveBtn").html('<i class="bi bi-save"></i> Save');
     }
 
-    debugger
     if (editUserCode == "" || editUserCode == null) {
         // Enable fields
         $("#clientDropdown").prop("disabled", false);
