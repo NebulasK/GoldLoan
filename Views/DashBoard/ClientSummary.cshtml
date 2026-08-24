@@ -246,16 +246,17 @@ ORANGE ICON
     /* =========================================================
            MORE INFO
      ========================================================= */
-
     .more-info {
         position: relative;
         z-index: 3;
-        display: inline-flex;
+        display: flex;
         align-items: center;
-        gap: 4px;
+        justify-content: center;
+        gap: 5px;
+        width: 100%;
         color: #60a5fa;
-        font-size: 9px;
-        font-weight: 600;
+        font-size: 15px;
+        font-weight: 700;
         line-height: 1;
         text-decoration: none;
         transition: color .2s ease, gap .2s ease;
@@ -263,21 +264,24 @@ ORANGE ICON
 
         .more-info:hover {
             color: #93c5fd;
-            gap: 7px;
+            gap: 8px;
         }
 
     /* =========================================================
            TOTAL SITES
-        ========================================================= */
+     ========================================================= */
 
     .total-sites-link {
         position: relative;
         z-index: 3;
-        display: inline-flex;
+        display: flex;
         align-items: center;
+        justify-content: center;
+        width: 100%;
+        margin-top: auto;
         color: #60a5fa;
-        font-size: 9px;
-        font-weight: 600;
+        font-size: 15px;
+        font-weight: 700;
         line-height: 1;
         text-decoration: none;
     }
@@ -285,7 +289,6 @@ ORANGE ICON
         .total-sites-link:hover {
             color: #93c5fd;
         }
-
  /* =========================================================
            CLIENT DIVIDER
  ========================================================= */
@@ -520,7 +523,7 @@ ORANGE ICON
 
                     <h3 class="summary-count count-green" id="dvrOnline_@item.ClientCode"> 0 </h3>
                     <a href="#" id="dvrOnlineMoreInfo_@item.ClientCode" class="more-info">
-                        More info
+                        More Info
                     <i class="bi bi-arrow-right"></i> </a>
                 </div>
 
@@ -540,7 +543,7 @@ ORANGE ICON
                     </div>
                     <h3 class="summary-count count-red" id="dvrOffline_@item.ClientCode">0 </h3>
                     <a href="#" id="dvrOfflineMoreInfo_@item.ClientCode" class="more-info">
-                        More info
+                        More Info
                      <i class="bi bi-arrow-right"></i> </a>
                 </div>
 
@@ -560,7 +563,7 @@ ORANGE ICON
                     </div>
                     <h3 class="summary-count count-green" id="panelOnline_@item.ClientCode"> 0 </h3>
                     <a href="#" id="panelOnlineMoreInfo_@item.ClientCode"class="more-info">
-                        More info
+                        More Info
                         <i class="bi bi-arrow-right"></i>
                     </a>
                 </div>
@@ -580,7 +583,7 @@ ORANGE ICON
 
                     <h3 class="summary-count count-red" id="panelOffline_@item.ClientCode"> 0 </h3>
                     <a href="#" id="panelOfflineMoreInfo_@item.ClientCode" class="more-info">
-                        More info
+                        More Info
                         <i class="bi bi-arrow-right"></i></a>
                 </div>
 
@@ -599,7 +602,7 @@ ORANGE ICON
 
                     <h3 class="summary-count count-red" id="hddFail_@item.ClientCode"> 0 </h3>
                     <a href="#" id="hddFailMoreInfo_@item.ClientCode" class="more-info">
-                        More info
+                        More Info
                     <i class="bi bi-arrow-right"></i>
                     </a>
                 </div>
