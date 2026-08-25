@@ -190,7 +190,7 @@ namespace ICMS.Controllers
         {
             var data = new List<object>();
 
-            string query = @"select *,(case when alarm_Type='V' then 'Video Required' else 'Notification' end) as strAlarmType,(case when Is_Critical=1 then 'Yes' else 'No' end) as strIsCritical  ,(case when Is_Motion=1 then 'Yes' else 'No' end) as strIsMotion,(case when Send_Mail=1 then 'Yes' else 'No' end) as strSendMail  from AlarmMasterDetailPanel where Client_Site  =@clientCode  and  PanelModel = @panelModel and  PanelType =  @panelType   and  PanelID = @PanelID";
+            string query = @"select *,(case when alarm_Type='V' then 'Video Required' else 'Notification' end) as strAlarmType,(case when Is_Critical=1 then 'Yes' else 'No' end) as strIsCritical  ,(case when Is_Motion=1 then 'Yes' else 'No' end) as strIsMotion,(case when Send_Mail=1 then 'Yes' else 'No' end) as strSendMail  from AlarmMasterDetailPanel where Client_Site  =@ClientSite   and  PanelModel = @PanelModel and  PanelType =  @PanelType   and  PanelID =  @PanelID";
 
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
             {

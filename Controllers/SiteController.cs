@@ -713,7 +713,7 @@ namespace ICMS.Controllers
 
                     row["DVR_Name"] = dvr.GetProperty("DVR_Name").GetString() ?? "";
 
-                    row["NoOfCamera"] = dvr.GetProperty("NoOfCamera").GetString();
+                    row["NoOfCamera"] = dvr.GetProperty("NoOfCamera").GetInt32();
 
                     row["Selected_Cameras"] = dvr.GetProperty("Selected_Cameras").GetString() ?? "";
 
@@ -951,24 +951,21 @@ namespace ICMS.Controllers
         {
             try
             {
-                // ============================================
-                // PANEL ID
-                // ============================================
 
-                int id = data.GetProperty("id").GetInt32();
 
                 // ============================================
                 // HEADER OBJECT
                 // ============================================
 
-                JsonElement header = data.GetProperty("header");
+                JsonElement header = data.GetProperty("Panels");
 
                 // ============================================
                 // DETAIL ARRAY
                 // ============================================
 
-                JsonElement details = data.GetProperty("details");
+                JsonElement details = data.GetProperty("DVRDetails");
 
+              
                 // ============================================
                 // CREATE TVP DATATABLE
                 // ============================================
@@ -976,25 +973,15 @@ namespace ICMS.Controllers
                 DataTable dtDVRDetails = new DataTable();
 
                 dtDVRDetails.Columns.Add("DVR_IP", typeof(string));
-
                 dtDVRDetails.Columns.Add("DVR_Port", typeof(string));
-
                 dtDVRDetails.Columns.Add("UserName", typeof(string));
-
                 dtDVRDetails.Columns.Add("Password", typeof(string));
-
                 dtDVRDetails.Columns.Add("DVR_Model", typeof(string));
-
                 dtDVRDetails.Columns.Add("DVR_Name", typeof(string));
-
-                dtDVRDetails.Columns.Add("NoOfCamera", typeof(string));
-
+                dtDVRDetails.Columns.Add("NoOfCamera", typeof(int));
                 dtDVRDetails.Columns.Add("Selected_Cameras", typeof(string));
-
                 dtDVRDetails.Columns.Add("Alternate_DVRIP", typeof(string));
-
-                dtDVRDetails.Columns.Add("Digital_CH", typeof(string));
-
+                dtDVRDetails.Columns.Add("Digital_CH", typeof(int));
                 dtDVRDetails.Columns.Add("Live_Cameras", typeof(string));
 
                 // ============================================
@@ -1024,7 +1011,7 @@ namespace ICMS.Controllers
 
                     row["Alternate_DVRIP"] = dvr.GetProperty("Alternate_DVRIP").GetString() ?? "";
 
-                    row["Digital_CH"] = dvr.GetProperty("Digital_CH").GetString() ?? "";
+                    row["Digital_CH"] = dvr.GetProperty("Digital_CH").GetInt32();
 
                     row["Live_Cameras"] = dvr.GetProperty("Live_Cameras").GetString() ?? "";
 
@@ -1046,9 +1033,7 @@ namespace ICMS.Controllers
                         // PANEL ID
                         // ========================================
 
-                        cmd.Parameters.AddWithValue("@id", id);
-
-
+                        cmd.Parameters.AddWithValue("@id", header.GetProperty("id").GetInt32());
                         // ========================================
                         // HEADER PARAMETERS
                         // ========================================
@@ -1204,7 +1189,6 @@ namespace ICMS.Controllers
                         cmd.Parameters.AddWithValue("@SiteID2", header.GetProperty("SiteID2").GetString() ?? "");
 
                         cmd.Parameters.AddWithValue("@ServiceEngineerID", header.GetProperty("ServiceEngineerID").GetString() ?? "");
-
 
                         // ========================================
                         // TVP

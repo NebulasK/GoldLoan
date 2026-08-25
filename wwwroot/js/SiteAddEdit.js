@@ -1338,25 +1338,28 @@ function Save() {
         selected.push(this.value);
     });
 
-    var str = "";
 
-    if (selected.length > 0) {
-        str = selected.join(",");
-    }
+    var selectedCameras = [];
+    $("#cameraGrid .camera-item").each(function () {
+        if ($(this).hasClass("selected")) {
+            selectedCameras.push($(this).data("id"));
+        }
+    });
+    var selectedCameraValue = selectedCameras.join(",");
 
     // =====================================================
     // MAIN PANEL OBJECT
     // =====================================================
 
     var obj1 = {
-        clientside: $("#ddlClient option:selected").text(),
+        clientside: $("#ddlClient").val(),
         clientid: $("#ddlClient").val(),
         undermaintaince: $("#cmbStatus").val(),
         sitename: $("#txtSiteName").val(),
         BranchCode: $("#txtBranchCode").val(),
         address: $("#txtAddress").val(),
         ddlstate: $("#state option:selected").text(),
-        stateid: $("#stateCode").val(),
+        stateid: $("#state").val(),
         Zone: $("#txtZone").val(),
         city: $("#txtCity").val(),
         twowaynumber: $("#txtBranchTWNo").val(),
@@ -1380,10 +1383,10 @@ function Save() {
         FireBrigadeNo: $("#txtFireNo").val(),
         AmbulanceNo: $("#txtAmbulanceNo").val(),
         EmailID: $("#txtEmail").val(),
-        selectedcamera: str,
+        selectedcamera: strval,
         sitenamelocation: $("#txtSiteName").val(),
         twowaynumber2: $("#txtATMTWNo").val(),
-        str: str,
+        str: selectedCameraValue,
         ProjectName: $("#txtProjectName").val(),
         ClientCircle: $("#txtClientCircle").val(),
         Pincode: $("#txtPincode").val(),
@@ -1459,57 +1462,90 @@ function Save() {
         obj1.CustomerLiveDate = "1900-01-01";
     }
 
-    console.log("CustomerLiveDate:", obj1.CustomerLiveDate);
-
-    var selectedCameras = [];
-    $("#cameraGrid .camera-item").each(function () {
-        if ($(this).hasClass("selected")) {
-            selectedCameras.push($(this).data("id"));
-        }
-    });
-    var selectedCameraValue = selectedCameras.join(",");
-
     // =====================================================
     // CREATE DVR ARRAY
     // =====================================================
-    var ListPanelDetail = [];
-    $.each(dvrList, function (index, dvr) {
-        var PanelDetail = {
-            SrNo: 0,
-            PanelSrNo: 0,
-            DVR_IP: dvr.dvrIP,
-            DVR_Port: dvr.dvrPort,
-            UserName: dvr.dvrUser,
-            Password: dvr.dvrPassword,
-            DVR_Model: dvr.dvrModelText,
-            DVR_Name: dvr.dvrName,
-            NoOfCamera: parseInt(dvr.dvrChannels) || 0,
-            Alternate_DVRIP: dvr.alternateDVRIP,
-            Digital_CH: parseInt(dvr.digitalChannel) || 0,
-            Live_Cameras: dvr.liveCamera,
-            Selected_Cameras: selectedCameraValue
-        };
+    if (editUserCode != null) {
+        var ListPanelDetail = [];
+        $.each(dvrList, function (index, dvr) {
+            var PanelDetail = {
+                SrNo: dvr.srno,
+                PanelSrNo: dvr.panelsrno,
+                DVR_IP: dvr.dvrip,
+                DVR_Port: dvr.dvrport,
+                UserName: dvr.username,
+                Password: dvr.password,
+                DVR_Model: dvr.dvrmodel,
+                DVR_Name: dvr.dvrname,
+                NoOfCamera: parseInt(dvr.noofcamera) || 0,
+                Alternate_DVRIP: dvr.alternatedvrip,
+                Digital_CH: parseInt(dvr.digitalch) || 0,
+                Live_Cameras: dvr.livecameras,
+                Selected_Cameras: dvr.selectedcameras
+            };
 
-        // =================================================
-        // GENERATE SELECTED CAMERAS
-        // =================================================
+            // =================================================
+            // GENERATE SELECTED CAMERAS
+            // =================================================
 
-        var strSelectedCam = "";
-        for (var i = 1; i <= PanelDetail.NoOfCamera; i++) {
-            strSelectedCam += i + ",";
-        }
+            var strSelectedCam = "";
+            for (var i = 1; i <= PanelDetail.NoOfCamera; i++) {
+                strSelectedCam += i + ",";
+            }
 
-        if (strSelectedCam.length > 0) {
-            strSelectedCam = strSelectedCam.substring(0, strSelectedCam.length - 1);
-        }
+            if (strSelectedCam.length > 0) {
+                strSelectedCam = strSelectedCam.substring(0, strSelectedCam.length - 1);
+            }
 
-        PanelDetail.Selected_Cameras = strSelectedCam;
+            PanelDetail.Selected_Cameras = strSelectedCam;
 
-        // =================================================
-        // ADD DVR TO ARRAY
-        // =================================================
-        ListPanelDetail.push(PanelDetail);
-    });
+            // =================================================
+            // ADD DVR TO ARRAY
+            // =================================================
+            ListPanelDetail.push(PanelDetail);
+        });
+
+    } else {
+        var ListPanelDetail = [];
+        $.each(dvrList, function (index, dvr) {
+            var PanelDetail = {
+                SrNo: 0,
+                PanelSrNo: 0,
+                DVR_IP: dvr.dvrIP,
+                DVR_Port: dvr.dvrPort,
+                UserName: dvr.dvrUser,
+                Password: dvr.dvrPassword,
+                DVR_Model: dvr.dvrModelText,
+                DVR_Name: dvr.dvrName,
+                NoOfCamera: parseInt(dvr.dvrChannels) || 0,
+                Alternate_DVRIP: dvr.alternateDVRIP,
+                Digital_CH: parseInt(dvr.digitalChannel) || 0,
+                Live_Cameras: dvr.liveCamera,
+                Selected_Cameras: selectedCameraValue
+            };
+
+            // =================================================
+            // GENERATE SELECTED CAMERAS
+            // =================================================
+
+            var strSelectedCam = "";
+            for (var i = 1; i <= PanelDetail.NoOfCamera; i++) {
+                strSelectedCam += i + ",";
+            }
+
+            if (strSelectedCam.length > 0) {
+                strSelectedCam = strSelectedCam.substring(0, strSelectedCam.length - 1);
+            }
+
+            PanelDetail.Selected_Cameras = strSelectedCam;
+
+            // =================================================
+            // ADD DVR TO ARRAY
+            // =================================================
+            ListPanelDetail.push(PanelDetail);
+        });
+
+    }
 
     // =====================================================
     // CHECK DVR ARRAY
@@ -1535,7 +1571,7 @@ function Save() {
 
     var apiString;
     if (editUserCode != null) {
-        obj1.id = editUserCode;
+        obj1.id = Number(editUserCode);
         apiString = "/Site/UpdatePanel"
     } else {
         apiString = "/Site/InsertPanel"
@@ -1606,8 +1642,8 @@ function UniqueDVRDataAll() {
 
 function UniqueDVRDataCheckDB() {
     for (var i = 0; i < dvrList.length; i++) {
-        var ip = dvrList[i].dvrIP;
-        var port = dvrList[i].dvrPort;
+        var ip = dvrList[i].dvrIP ?? dvrList[i].dvrip ?? "";;
+        var port = dvrList[i].dvrPort ?? dvrList[i].dvrport ?? "";
         DvrIPPortCheck = 0;
         CheckDVRIP_PORT_IsUnique(ip, port);
         if (DvrIPPortCheck == 1) {
@@ -1686,7 +1722,7 @@ function getloadforupdate() {
         },
         success: function (response) {
 
-            var dvrData = response.dvrDetails;
+            dvrList = response.dvrDetails;
             var siteData = response.siteDetails[0];
 
             $("#ddlClient").val(siteData.clientid);
@@ -1756,7 +1792,7 @@ function getloadforupdate() {
 
             tbody.empty();
 
-            if (!dvrData || dvrData.length === 0) {
+            if (!dvrList || dvrList.length === 0) {
                 tbody.append(`
                     <tr>
                         <td colspan="12" class="text-center">
@@ -1768,7 +1804,7 @@ function getloadforupdate() {
                 return;
             }
 
-            $.each(dvrData, function (index, dvr) {
+            $.each(dvrList, function (index, dvr) {
 
                 var row = `
                     <tr>                                 
