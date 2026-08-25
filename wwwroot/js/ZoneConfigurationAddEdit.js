@@ -8,7 +8,6 @@ let editingSrNo = null;
 // DOCUMENT READY
 // ======================================================
 $(document).ready(function () {
-    debugger
     const params = new URLSearchParams(window.location.search);
 
     const srNo = params.get("id");
@@ -32,7 +31,6 @@ $(document).ready(function () {
         $("#saveBtn").html('<i class="bi bi-save"></i> Save');
     }
 
-    debugger
     if (editUserCode == "" || editUserCode == null) {
         // Enable fields
         $("#clientDropdown").prop("disabled", false);
@@ -120,7 +118,7 @@ $("#showBtn").click(function () {
 
     $("#divChildElement").css("display", "none");
 
-    LoadShowList(clientCode,  panelModel, panelType );
+    LoadShowList(clientCode, panelModel, panelType);
 
 });
 
@@ -211,7 +209,7 @@ function LoadShowList(clientCode, panelModel, panelType) {
         },
         cache: false,
         headers: {
-            "Cache-Control":"no-cache, no-store, must-revalidate",
+            "Cache-Control": "no-cache, no-store, must-revalidate",
             "Pragma": "no-cache",
             "Expires": "0"
         },
@@ -255,7 +253,7 @@ function LoadShowList(clientCode, panelModel, panelType) {
                     getYesNoText(item.sendmail),
 
                     // Edit
-                    '<button type="button" ' + 'class="btn btn-sm btn-primary" ' + 'onclick="Update(' +  item.srno + ')">' + '<b>Edit</b>' + '</button>'
+                    '<button type="button" ' + 'class="btn btn-sm btn-primary" ' + 'onclick="Update(' + item.srno + ')">' + '<b>Edit</b>' + '</button>'
                 ];
             });
 
@@ -389,126 +387,55 @@ function Update(srno) {
     // ==================================================
     // ALARM CODE
     // ==================================================
-    $(cells[0]).html(
-        '<input type="text" ' +
-        'class="form-control form-control-sm editAlarmCode" ' +
-        'value="' + escapeHtml(item.alarmcode) + '">'
-    );
+    $(cells[0]).html('<input type="text" ' + 'class="form-control form-control-sm editAlarmCode" ' + 'value="' + escapeHtml(item.alarmcode) + '">');
 
 
     // ==================================================
     // ALARM NAME
     // ==================================================
-    $(cells[1]).html(
-        '<input type="text" ' +
-        'class="form-control form-control-sm editAlarmName" ' +
-        'value="' + escapeHtml(item.alarmname) + '">'
-    );
+    $(cells[1]).html('<input type="text" ' + 'class="form-control form-control-sm editAlarmName" ' + 'value="' + escapeHtml(item.alarmname) + '">');
 
 
     // ==================================================
     // DESCRIPTION
     // ==================================================
-    $(cells[2]).html(
-        '<input type="text" ' +
-        'class="form-control form-control-sm editAlarmDesc" ' +
-        'value="' + escapeHtml(item.alarmdesc) + '">'
-    );
+    $(cells[2]).html('<input type="text" ' + 'class="form-control form-control-sm editAlarmDesc" ' + 'value="' + escapeHtml(item.alarmdesc) + '">');
 
 
     // ==================================================
     // CAMERA NUMBER
     // ==================================================
-    $(cells[3]).html(
-        '<input type="text" ' +
-        'class="form-control form-control-sm editCameraNumber" ' +
-        'value="' + escapeHtml(item.cameranumber) + '">'
-    );
+    $(cells[3]).html('<input type="text" ' + 'class="form-control form-control-sm editCameraNumber" ' + 'value="' + escapeHtml(item.cameranumber) + '">');
 
 
     // ==================================================
     // ALARM TYPE DROPDOWN
     // ==================================================
-    $(cells[4]).html(
-
-        '<select class="form-select form-select-sm editAlarmType">' +
-
-        '<option value="V" ' +
-        (item.alarmtype == "V" ? "selected" : "") +
-        '>Video Required</option>' +
-
-        '<option value="N" ' +
-        (item.alarmtype == "N" ? "selected" : "") +
-        '>Notification</option>' +
-
-        '</select>'
-
-    );
+    $(cells[4]).html('<select class="form-select form-select-sm editAlarmType">' + '<option value="V" ' + (item.alarmtype == "V" ? "selected" : "") + '>Video Required</option>' + '<option value="N" ' + (item.alarmtype == "N" ? "selected" : "") + '>Notification</option>' + '</select>');
 
 
     // ==================================================
     // IS CRITICAL DROPDOWN
     // ==================================================
-    $(cells[5]).html(
-
-        '<select class="form-select form-select-sm editIsCritical">' +
-
-        '<option value="1" ' +
-        (item.iscritical == 1 ? "selected" : "") +
-        '>Yes</option>' +
-
-        '<option value="0" ' +
-        (item.iscritical == 0 ? "selected" : "") +
-        '>No</option>' +
-
-        '</select>'
-
-    );
+    $(cells[5]).html('<select class="form-select form-select-sm editIsCritical">' + '<option value="1" ' + (item.iscritical == 1 ? "selected" : "") + '>Yes</option>' + '<option value="0" ' + (item.iscritical == 0 ? "selected" : "") + '>No</option>' + '</select>');
 
 
     // ==================================================
     // IS MOTION DROPDOWN
     // ==================================================
-    $(cells[6]).html(
-
-        '<select class="form-select form-select-sm editIsMotion">' +
-
-        '<option value="1" ' +
-        (item.ismotion == 1 ? "selected" : "") +
-        '>Yes</option>' +
-
-        '<option value="0" ' +
-        (item.ismotion == 0 ? "selected" : "") +
-        '>No</option>' +
-
-        '</select>'
-
-    );
+    $(cells[6]).html('<select class="form-select form-select-sm editIsMotion">' + '<option value="1" ' + (item.ismotion == 1 ? "selected" : "") + '>Yes</option>' + '<option value="0" ' + (item.ismotion == 0 ? "selected" : "") + '>No</option>' + '</select>');
 
 
     // ==================================================
     // SEND MAIL DROPDOWN
     // ==================================================
-    $(cells[7]).html(
-
-        '<select class="form-select form-select-sm editSendMail">' +
-
-        '<option value="1" ' + (item.sendmail == 1 ? "selected" : "") +'>Yes</option>' +
-
-        '<option value="0" ' + (item.sendmail == 0 ? "selected" : "") + '>No</option>' +
-
-        '</select>'
-
-    );
+    $(cells[7]).html('<select class="form-select form-select-sm editSendMail">' + '<option value="1" ' + (item.sendmail == 1 ? "selected" : "") + '>Yes</option>' + '<option value="0" ' + (item.sendmail == 0 ? "selected" : "") + '>No</option>' + '</select>');
 
 
     // ==================================================
     // ACTION BUTTON
     // ==================================================
-    $(cells[8]).html(
-
-        '<button type="button" ' + 'class="btn btn-sm btn-success me-1" ' + 'onclick="SaveRow(' + srno + ')">' + '<b>Update</b>' + '</button>' 
-    );
+    $(cells[8]).html('<button type="button" ' + 'class="btn btn-sm btn-success me-1" ' + 'onclick="SaveRow(' + srno + ')">' + '<b>Update</b>' + '</button>');
 
 }
 
@@ -599,7 +526,7 @@ function SaveRow(srno) {
 
         data: {
             srno: srno,
-            editUserCode: srno,
+            editUserCode: editUserCode,
             AlarmCode: alarmCode,
             AlarmName: alarmName,
             Description: alarmDesc,
@@ -622,7 +549,7 @@ function SaveRow(srno) {
                 alert(res.message);
 
                 // Reload table
-                let clientCode =  $("#clientDropdown").val();
+                let clientCode = $("#clientDropdown").val();
 
                 let panelModel = $("#panelModelDropdown option:selected").text();
 
@@ -875,7 +802,7 @@ function AddEditZoneConfiguration() {
             isCritical: $("#isCriticalDropdown").val(),
             isMotion: $("#isMotionDropdown").val(),
             notifyEmail: $("#notifyEmailDropdown").val(),
-            editUserCode:editUserCode
+            editUserCode: editUserCode
         },
 
 

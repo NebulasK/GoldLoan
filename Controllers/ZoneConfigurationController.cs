@@ -196,12 +196,13 @@ namespace ICMS.Controllers
         }
 
         [HttpPost]
-        public IActionResult AddEditZoneConfiguration(string client, string panelModel, string panelType, string AlarmCode, string AlarmName, string Description, string CameraNo, string alarmType, string isCritical, string isMotion, string notifyEmail, int editUserCode)
+        public IActionResult AddEditZoneConfiguration(string client, string panelModel, string panelType, string AlarmCode, string AlarmName, string Description, string CameraNo, string alarmType, string isCritical, string isMotion, string notifyEmail, int editUserCode, int srno)
         {
             try
             {
                 int Header = 0;
-                string query = @"select  Alarm_Code from AlarmMasterDetail where Alarm_Code=@AlarmCode and Client_Site = @client and PanelModel =  @panelModel and PanelType =@panelType";
+                
+                string query = editUserCode == 0? @"select Alarm_Code from AlarmMasterDetail where Alarm_Code=@AlarmCode and Client_Site = @client and PanelModel =  @panelModel and PanelType =@panelType" : @"select Alarm_Code from AlarmMasterDetail where SrNo<> @srno and Alarm_Code = @AlarmCode and Client_Site = @client and PanelModel = @panelModel and PanelType = @panelType";
                 string query1 = @"select  Client_Site from AlarmMasterHeader where  Client_Site =@client and PanelModel =  @panelModel  and PanelType =@panelType";
 
                 using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
@@ -214,6 +215,8 @@ namespace ICMS.Controllers
                         cmd.Parameters.AddWithValue("@client", client);
                         cmd.Parameters.AddWithValue("@panelModel", panelModel);
                         cmd.Parameters.AddWithValue("@panelType", panelType);
+                        cmd.Parameters.AddWithValue("@srno", srno);
+
 
                         SqlDataReader rdr = cmd.ExecuteReader();
 
@@ -314,7 +317,7 @@ namespace ICMS.Controllers
                     Is_Critical = @isCritical,
                     Is_Motion = @isMotion,
                     Send_Mail = @notifyEmail
-                WHERE SrNo = @editUserCode";
+                WHERE SrNo = @srno";
 
                         using (SqlCommand cmd = new SqlCommand(operation, con))
                         {
@@ -326,7 +329,7 @@ namespace ICMS.Controllers
                             cmd.Parameters.AddWithValue("@isCritical", isCritical);
                             cmd.Parameters.AddWithValue("@isMotion", isMotion);
                             cmd.Parameters.AddWithValue("@notifyEmail", notifyEmail);
-                            cmd.Parameters.AddWithValue("@editUserCode", editUserCode);
+                            cmd.Parameters.AddWithValue("@srno", srno);
 
                             int rowsAffected = cmd.ExecuteNonQuery();
 
