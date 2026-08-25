@@ -23,5 +23,38 @@ namespace ICMS.Controllers
 			return View("~/Views/Dashboard/NuvamaDashboard.cshtml");
 		}
 
+
+		[HttpGet]
+		public JsonResult GetNuvamaDashboardCount(string clientCode)
+		{
+			string conStr = _configuration.GetConnectionString("CAMSConnection");
+
+			using (SqlConnection con = new SqlConnection(conStr))
+			using (SqlCommand cmd = new SqlCommand("NuvamaDashBoard_Block_Count", con))
+			{
+				cmd.CommandType = CommandType.StoredProcedure;
+				cmd.Parameters.AddWithValue("@Client_site", clientCode);
+
+				con.Open();
+
+				var result = cmd.ExecuteScalar()?.ToString();
+
+				var data = result.Split('|');
+
+				return Json(new
+				{
+					totalSites = data[0],
+					dvrOnline = data[1],
+					dvrOffline = data[2],
+					totalFireSites = data[3],
+					fireOnline = data[4],
+					fireOffline = data[5],
+					totalAccessSites = data[6],
+					accessOnline = data[7],
+					accessOffline = data[8]
+				});
+			}
+		}
+
 	}
 }
