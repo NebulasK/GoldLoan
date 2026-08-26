@@ -1,5 +1,5 @@
 ﻿@{
-    ViewData["Title"] = "Nuvama Dashboard";
+    ViewData["Title"] = "NuvamaDashboard";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
@@ -418,29 +418,10 @@
     ====================================== -->
 
     <div class="dashboard-header">
-
-        <div class="client-dashboard-title">
-
-            <h2 class="dashboard-title">
-                Nuvama Dashboard
-            </h2>
-
-            <span class="client-label">
-                CLIENT
-            </span>
-
-            <select id="clientDropdown"
-                    class="form-select dark-select"
-                    disabled>
-
-                <option value="Nuvama" selected>
-                    Nuvama
-                </option>
-
-            </select>
-
-        </div>
-
+    <h5 class="mb-0"> Nuvama Dashboard</h5>
+    <span class="client-label">CLIENT</span>
+     <select id="clientDropdown"class="form-select dark-select"disabled>
+    <option value="Nuvama" selected>Nuvama</option></select></div>
     </div>
 
     <!-- =====================================
@@ -448,121 +429,51 @@
     ====================================== -->
 
     <div class="monitor-section">
-
         <div class="section-heading">
-
             <div class="section-icon dvr-icon">
                 <i class="bi bi-camera-video-fill"></i>
             </div>
-
-            <h5>
-                DVR
-            </h5>
-
+            <h5>DVR</h5>
             <div class="section-line"></div>
-
         </div>
 
-
         <div class="kpi-grid">
-
-
             <!-- DVR TOTAL SITES -->
 
             <div class="monitor-card total-card">
-
                 <div class="total-card-title">
-
                     <div class="total-card-icon dvr-icon">
                         <i class="bi bi-camera-video-fill"></i>
                     </div>
-
-                    <div class="card-label">
-                        Total Sites
-                    </div>
-
+                    <div class="card-label"> Total Sites </div>
                 </div>
-
-                <div class="card-value value-blue"
-                     id="totalSites">
-                    0
-                </div>
-
-                <a href="#"
-                   id="totalSitesMoreInfo"
-                   class="more-info">
-
-                    More info
-                    <i class="bi bi-arrow-right"></i>
-
-                </a>
-
-
+                <div class="card-value value-blue" id="totalSites"> 0 </div>
+                <a href="#" id="totalSitesMoreInfo" class="more-info">More info<i class="bi bi-arrow-right"></i> </a>
             </div>
 
 
             <!-- DVR ONLINE -->
 
             <div class="monitor-card online-card">
-
                 <div class="card-header-row">
-
-                    <div class="card-icon green-icon">
-                        <i class="bi bi-camera-video-fill"></i>
-                    </div>
-
-                    <div class="status-card-label">
-                        DVR Online
-                    </div>
-
-                </div>
-
-                <div class="card-value value-green"
-                     id="dvrOnline">
-                    0
-                </div>
-
-                <a href="#"
-                   id="dvrOnlineMoreInfo"
-                   class="more-info">
-
-                    More info
-                    <i class="bi bi-arrow-right"></i>
-
-                </a>
-
+                    <div class="card-icon green-icon"><i class="bi bi-camera-video-fill"></i></div>
+                    <div class="status-card-label">DVR Online</div> </div>
+                <div class="card-value value-green"id="dvrOnline"> 0</div>
+                <a href="#" id="dvrOnlineMoreInfo"class="more-info"> More info <i class="bi bi-arrow-right"></i></a>
             </div>
 
 
             <!-- DVR OFFLINE -->
 
             <div class="monitor-card offline-card">
-
                 <div class="card-header-row">
+                    <div class="card-icon red-icon"><i class="bi bi-camera-video-off-fill"></i></div>
 
-                    <div class="card-icon red-icon">
-                        <i class="bi bi-camera-video-off-fill"></i>
-                    </div>
+                    <div class="status-card-label">DVR Offline</div> </div>
 
-                    <div class="status-card-label">
-                        DVR Offline
-                    </div>
+                <div class="card-value value-red" id="dvrOffline"> 0 </div>
 
-                </div>
-
-                <div class="card-value value-red"
-                     id="dvrOffline">
-                    0
-                </div>
-
-                <a href="#"
-                   id="dvrOfflineMoreInfo"
-                   class="more-info">
-
-                    More info
-                    <i class="bi bi-arrow-right"></i>
-
-                </a>
+                <a href="#" id="dvrOfflineMoreInfo" class="more-info">More info <i class="bi bi-arrow-right"></i></a>
 
             </div>
 
@@ -580,17 +491,8 @@
 
         <div class="section-heading">
 
-            <div class="section-icon fire-icon">
-                <i class="bi bi-fire"></i>
-            </div>
-
-            <h5>
-                Fire Panel
-            </h5>
-
-            <div class="section-line"></div>
-
-        </div>
+            <div class="section-icon fire-icon"> <i class="bi bi-fire"></i></div>
+            <h5> Fire Panel</h5> <div class="section-line"></div></div>
 
 
         <div class="kpi-grid">
@@ -610,19 +512,9 @@
 
                 </div>
 
-                <div class="card-value value-blue"
-                     id="totalFireSites">
-                    0
-                </div>
+                <div class="card-value value-blue" id="totalFireSites"> 0 </div>
 
-                <a href="#"
-                   id="totalFireSitesMoreInfo"
-                   class="more-info">
-
-                    More info
-                    <i class="bi bi-arrow-right"></i>
-
-                </a>
+                <a href="#" id="totalFireSitesMoreInfo" class="more-info">More info <i class="bi bi-arrow-right"></i> </a>
 
             </div>
 
@@ -637,25 +529,12 @@
                         <i class="bi bi-shield-check"></i>
                     </div>
 
-                    <div class="status-card-label">
-                        Fire Online
-                    </div>
-
+                    <div class="status-card-label">Fire Online</div>
                 </div>
 
-                <div class="card-value value-green"
-                     id="fireOnline">
-                    0
-                </div>
+                <div class="card-value value-green" id="fireOnline"> 0 </div>
 
-                <a href="#"
-                   id="fireOnlineMoreInfo"
-                   class="more-info">
-
-                    More info
-                    <i class="bi bi-arrow-right"></i>
-
-                </a>
+                <a href="#" id="fireOnlineMoreInfo" class="more-info">More info<i class="bi bi-arrow-right"></i></a>
 
             </div>
 
@@ -676,19 +555,9 @@
 
                 </div>
 
-                <div class="card-value value-red"
-                     id="fireOffline">
-                    0
-                </div>
+                <div class="card-value value-red"  id="fireOffline"> 0 </div>
 
-                <a href="#"
-                   id="fireOfflineMoreInfo"
-                   class="more-info">
-
-                    More info
-                    <i class="bi bi-arrow-right"></i>
-
-                </a>
+                <a href="#" id="fireOfflineMoreInfo"class="more-info"> More info <i class="bi bi-arrow-right"></i></a>
 
             </div>
 
@@ -738,19 +607,8 @@
 
                 </div>
 
-                <div class="card-value value-blue"
-                     id="totalAccessSites">
-                    0
-                </div>
-
-                <a href="#"
-                   id="totalAccessSitesMoreInfo"
-                   class="more-info">
-
-                    More info
-                    <i class="bi bi-arrow-right"></i>
-
-                </a>
+                <div class="card-value value-blue" id="totalAccessSites"> 0 </div>
+                <a href="#" id="totalAccessSitesMoreInfo" class="more-info"> More info <i class="bi bi-arrow-right"></i></a>
 
             </div>
 
@@ -776,14 +634,7 @@
                     0
                 </div>
 
-                <a href="#"
-                   id="accessOnlineMoreInfo"
-                   class="more-info">
-
-                    More info
-                    <i class="bi bi-arrow-right"></i>
-
-                </a>
+                <a href="#" id="accessOnlineMoreInfo" class="more-info"> More info <i class="bi bi-arrow-right"></i></a>
 
             </div>
 
@@ -804,17 +655,9 @@
 
                 </div>
 
-                <div class="card-value value-red"
-                     id="accessOffline">
-                    0
-                </div>
+                <div class="card-value value-red" id="accessOffline"> 0 </div>
 
-                <a href="#"
-                   id="accessOfflineMoreInfo"
-                   class="more-info">
-
-                    More info
-                    <i class="bi bi-arrow-right"></i>
+                <a href="#" id="accessOfflineMoreInfo" class="more-info">  More info <i class="bi bi-arrow-right"></i>
 
                 </a>
 

@@ -49,20 +49,6 @@ function loadNuvamaDashboardCount() {
     });
 }
 
-$("#dvrOnlineMoreInfo").click(function (e) {
-
-    e.preventDefault();
-
-    sessionStorage.removeItem("MoreInfoClientName");
-    sessionStorage.removeItem("MoreInfoStatus");
-
-    sessionStorage.setItem("MoreInfoClientName", $("#clientDropdown").val());
-    sessionStorage.setItem("MoreInfoStatus", "1");
-
-    window.location.href = "/Dashboard/DVRMoreInfo?t=" + new Date().getTime();
-
-});
-
 $("#dvrOfflineMoreInfo").click(function (e) {
 
     e.preventDefault();
@@ -73,7 +59,46 @@ $("#dvrOfflineMoreInfo").click(function (e) {
     sessionStorage.setItem("MoreInfoClientName", $("#clientDropdown").val());
     sessionStorage.setItem("MoreInfoStatus", "0");
 
-    window.location.href = "/Dashboard/DVRMoreInfo?t=" + new Date().getTime();
+    window.location.href = "/NuvamaDashboard/NuvamaMoreInfo?t=" + new Date().getTime();
+
+});
+
+$("#dvrOnlineMoreInfo").click(function (e) {
+
+    e.preventDefault();
+
+    sessionStorage.removeItem("MoreInfoClientName");
+    sessionStorage.removeItem("MoreInfoStatus");
+
+    sessionStorage.setItem("MoreInfoClientName", $("#clientDropdown").val());
+    sessionStorage.setItem("MoreInfoStatus", "1");
+
+    window.location.href = "/NuvamaDashboard/NuvamaMoreInfo?t=" + new Date().getTime();
+
+});
+
+$("#totalSitesMoreInfo").click(function (e) {
+    e.preventDefault();
+
+    sessionStorage.removeItem("MoreInfoClientName");
+    sessionStorage.removeItem("MoreInfoStatus");
+
+    sessionStorage.setItem("MoreInfoClientName", $("#clientDropdown").val());
+    sessionStorage.setItem("MoreInfoStatus", "3");
+    window.location.href = "/NuvamaDashboard/NuvamaMoreInfo?t=" + new Date().getTime();
+});
+
+
+$("#fireOfflineMoreInfo").click(function (e) {
+    e.preventDefault();
+
+    sessionStorage.removeItem("MoreInfoClientName");
+    sessionStorage.removeItem("MoreInfoStatus");
+
+    sessionStorage.setItem("MoreInfoClientName", $("#clientDropdown").val());
+    sessionStorage.setItem("MoreInfoStatus", "0");
+
+    window.location.href = "/NuvamaDashboard/FireMoreInfo?t=" + new Date().getTime();
 
 });
 
@@ -86,61 +111,7 @@ $("#fireOnlineMoreInfo").click(function (e) {
     sessionStorage.setItem("MoreInfoClientName", $("#clientDropdown").val());
     sessionStorage.setItem("MoreInfoStatus", "1");
 
-    window.location.href = "/NuvamaDashboard/fireOnlineMoreInfo?t=" + new Date().getTime();
-
-});
-
-$("#fireOfflineMoreInfo").click(function (e) {
-    e.preventDefault();
-
-    sessionStorage.removeItem("MoreInfoClientName");
-    sessionStorage.removeItem("MoreInfoStatus");
-
-    sessionStorage.setItem("MoreInfoClientName", $("#clientDropdown").val());
-    sessionStorage.setItem("MoreInfoStatus", "0");
-
-    window.location.href = "/NuvamaDashboard/fireOfflineMoreInfo?t=" + new Date().getTime();
-
-});
-
-
-
-$("#accessOnlineMoreInfo").click(function (e) {
-    e.preventDefault();
-
-    sessionStorage.removeItem("MoreInfoClientName");
-    sessionStorage.removeItem("MoreInfoStatus");
-
-    sessionStorage.setItem("MoreInfoClientName", $("#clientDropdown").val());
-    sessionStorage.setItem("MoreInfoStatus", "1");
-
-    window.location.href = "/NuvamaDashboard/accessOnlineMoreInfo?t=" + new Date().getTime();
-
-});
-
-$("#accessOfflineMoreInfo").click(function (e) {
-    e.preventDefault();
-
-    sessionStorage.removeItem("MoreInfoClientName");
-    sessionStorage.removeItem("MoreInfoStatus");
-
-    sessionStorage.setItem("MoreInfoClientName", $("#clientDropdown").val());
-    sessionStorage.setItem("MoreInfoStatus", "0");
-
-    window.location.href = "/NuvamaDashboard/accessOfflineMoreInfo?t=" + new Date().getTime();
-
-});
-
-$("#totalSitesMoreInfo").click(function (e) {
-    e.preventDefault();
-
-    sessionStorage.removeItem("MoreInfoClientName");
-    sessionStorage.removeItem("MoreInfoStatus");
-
-    sessionStorage.setItem("MoreInfoClientName", $("#clientDropdown").val());
-    sessionStorage.setItem("MoreInfoStatus", "1");
-
-    window.location.href = "/NuvamaDashboard/totalSitesMoreInfo?t=" + new Date().getTime();
+    window.location.href = "/NuvamaDashboard/FireMoreInfo?t=" + new Date().getTime();
 
 });
 
@@ -151,9 +122,35 @@ $("#totalFireSitesMoreInfo").click(function (e) {
     sessionStorage.removeItem("MoreInfoStatus");
 
     sessionStorage.setItem("MoreInfoClientName", $("#clientDropdown").val());
+    sessionStorage.setItem("MoreInfoStatus", "3");
+
+    window.location.href = "/NuvamaDashboard/FireMoreInfo?t=" + new Date().getTime();
+});
+
+
+$("#accessOfflineMoreInfo").click(function (e) {
+    e.preventDefault();
+
+    sessionStorage.removeItem("MoreInfoClientName");
+    sessionStorage.removeItem("MoreInfoStatus");
+
+    sessionStorage.setItem("MoreInfoClientName", $("#clientDropdown").val());
     sessionStorage.setItem("MoreInfoStatus", "0");
 
-    window.location.href = "/NuvamaDashboard/totalFireSitesMoreInfo?t=" + new Date().getTime();
+    window.location.href = "/NuvamaDashboard/AccessControlMoreInfo?t=" + new Date().getTime();
+
+});
+
+$("#accessOnlineMoreInfo").click(function (e) {
+    e.preventDefault();
+
+    sessionStorage.removeItem("MoreInfoClientName");
+    sessionStorage.removeItem("MoreInfoStatus");
+
+    sessionStorage.setItem("MoreInfoClientName", $("#clientDropdown").val());
+    sessionStorage.setItem("MoreInfoStatus", "1");
+
+    window.location.href = "/NuvamaDashboard/AccessControlMoreInfo?t=" + new Date().getTime();
 
 });
 
@@ -164,9 +161,9 @@ $("#totalAccessSitesMoreInfo").click(function (e) {
     sessionStorage.removeItem("MoreInfoStatus");
 
     sessionStorage.setItem("MoreInfoClientName", $("#clientDropdown").val());
-    sessionStorage.setItem("MoreInfoStatus", "1");
+    sessionStorage.setItem("MoreInfoStatus", "3");
 
-    window.location.href = "/NuvamaDashboard/totalAccessSitesMoreInfo?t=" + new Date().getTime();
+    window.location.href = "/NuvamaDashboard/AccessControlMoreInfo?t=" + new Date().getTime();
 
 });
 
