@@ -531,42 +531,242 @@
         }
     }
 
-    .dark-modal {
-        background: #111827;
-        border: 1px solid rgba(255,255,255,0.08);
-        border-radius: 14px;
+    /* ===============================
+            KPI SUMMARY (CLEAN VERSION)
+         ================================ */
+
+    /* KPI CONTAINER */
+    .kpi-values {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+
+    /* KPI BOX */
+    .kpi-box {
+        flex: 1;
+        text-align: center;
+        padding: 10px;
+        border-radius: 12px;
+        font-weight: 600;
+        color: #fff;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+    }
+
+        /* ACTIVE (BLUE) */
+        .kpi-box.blue {
+            background: rgba(59,130,246,0.15);
+            border: 1px solid rgba(59,130,246,0.4);
+            box-shadow: 0 0 10px rgba(59,130,246,0.2);
+        }
+
+        /* CLOSED (GREEN) */
+        .kpi-box.green {
+            background: rgba(34,197,94,0.15);
+            border: 1px solid rgba(34,197,94,0.4);
+            box-shadow: 0 0 10px rgba(34,197,94,0.2);
+        }
+
+        /* LABEL INSIDE BOX */
+        .kpi-box .label {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        /* VALUE INSIDE BOX */
+        .kpi-box .value {
+            font-size: 20px;
+            margin-top: 4px;
+            font-weight: 700;
+        }
+
+
+
+    /* DataTables dark fix */
+    .dataTables_wrapper {
         color: white;
     }
 
-    .dark-modal-header {
-        background: #0f172a;
-        border-bottom: 1px solid rgba(255,255,255,0.08);
+        .dataTables_wrapper .dataTables_filter {
+            float: right !important;
+            text-align: right !important;
+            margin-bottom: 10px;
+        }
+
+    table.dataTable {
+        color: white !important;
     }
 
-    .page-blur {
-        filter: blur(6px);
-        transition: filter 0.2s ease-in-out;
-        pointer-events: none;
-        user-select: none;
-    }
-
-    .camera-image-frame {
-        background: rgba(255,255,255,0.03);
-        padding: 10px;
-        border-radius: 14px;
-        border: 1px solid rgba(255,255,255,0.08);
-    }
-
-    .modal-content.dark-modal {
+    .pagination .page-link {
         background: #111827;
-        border: 1px solid rgba(255,255,255,0.08);
-        border-radius: 14px;
-        overflow: hidden;
+        color: white;
+        border: 1px solid rgba(255,255,255,0.1);
     }
 
-    .dark-modal-header {
+    .pagination .page-item.active .page-link {
+        background: #3b82f6;
+        border-color: #3b82f6;
+    }
+
+    .btn-dark-green {
+        background-color: #16a34a;
+        color: white;
+        border: none;
+    }
+
+        .btn-dark-green:hover {
+            background-color: #15803d;
+            color: white;
+        }
+
+    .dataTables_length label {
+        display: flex !important;
+        align-items: center;
+        gap: 8px;
+        color: white;
+        white-space: nowrap; /* ✅ prevents breaking/wrapping */
+    }
+
+    .dataTables_length select {
+        width: auto !important; /* ✅ IMPORTANT */
+        display: inline-block !important;
+        background: #111827 !important;
+        color: white !important;
+        border: 1px solid rgba(255,255,255,0.2) !important;
+        padding: 4px 8px;
+        border-radius: 4px;
+    }
+
+    .card-box {
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 10px;
+        padding: 20px;
+        text-align: center;
+    }
+
+    table.dataTable thead {
         background: #0f172a;
-        border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+        table.dataTable thead th {
+            color: #ffffff;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+            padding-right: 20px;
+        }
+
+        /* Sorting arrows */
+        table.dataTable thead .sorting:after {
+            content: "⇅";
+            color: #64748b;
+            font-size: 10px;
+            margin-left: 6px;
+        }
+
+        table.dataTable thead .sorting_asc:after {
+            content: "▲";
+            color: #3b82f6;
+            margin-left: 6px;
+        }
+
+        table.dataTable thead .sorting_desc:after {
+            content: "▼";
+            color: #3b82f6;
+            margin-left: 6px;
+        }
+
+        table.dataTable thead th {
+            background: #111827 !important;
+            color: #ffffff !important;
+            border-bottom: 2px solid #3b82f6 !important;
+            font-weight: 600;
+            padding: 12px 10px;
+        }
+
+    /* subtle row separation */
+    table.dataTable tbody tr {
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    table.dataTable th,
+    table.dataTable td {
+        white-space: nowrap;
+    }
+
+        table.dataTable th:nth-child(1),
+        table.dataTable td:nth-child(1) {
+            min-width: 220px;
+        }
+
+    table.dataTable th,
+    table.dataTable td {
+        text-align: left !important;
+    }
+
+
+    table.dataTable {
+        border-collapse: collapse;
+    }
+
+        table.dataTable th,
+        table.dataTable td {
+            text-align: left !important;
+            padding: 10px;
+            border-right: 1px solid rgba(255,255,255,0.08);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+            table.dataTable th:last-child,
+            table.dataTable td:last-child {
+                border-right: none;
+            }
+
+    /* Loader Overlay */
+    .loader-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(15, 23, 42, 0.75); /* dark transparent */
+        backdrop-filter: blur(4px);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 99999;
+    }
+
+    /* Loader Box */
+    .loader-box {
+        text-align: center;
+    }
+
+    /* Spinner */
+    .loader-spinner {
+        width: 60px;
+        height: 60px;
+        border: 5px solid rgba(255,255,255,0.15);
+        border-top: 5px solid #3b82f6;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        margin: auto;
+    }
+
+    /* Text */
+    .loader-text {
+        color: white;
+        margin-top: 12px;
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+    }
+
+    @@keyframes spin {
+        100% {
+            transform: rotate(360deg);
+        }
     }
 
     .dark-input {
@@ -642,13 +842,71 @@
         font-size: 14px;
     }
 
+	/*.ai-status-icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 24px;
+		height: 24px;
+		font-size: 24px;
+		line-height: 1;
+	}
+
+		.ai-status-icon.normal {
+			color: #22c55e;
+			text-shadow: 0 0 8px #22c55e;
+		}
+
+		.ai-status-icon.warning {
+			color: #f59e0b;
+			text-shadow: 0 0 8px #f59e0b;
+		}*/
+
+	.ai-status-icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 24px;
+		height: 24px;
+		font-size: 24px;
+		line-height: 1;
+	}
+
+		.ai-status-icon.normal {
+			color: #22c55e; /* GREEN */
+			text-shadow: 0 0 8px #22c55e;
+		}
+
+		.ai-status-icon.danger {
+			color: #ef4444; /* RED */
+			text-shadow: 0 0 8px #ef4444;
+		}
+
+	.ai-status-dot {
+		display: inline-block;
+		width: 14px;
+		height: 14px;
+		border-radius: 50%;
+		vertical-align: middle;
+	}
+
+	.ai-status-green {
+		background-color: #22c55e;
+		box-shadow: 0 0 8px #22c55e;
+	}
+
+	.ai-status-red {
+		background-color: #ef4444;
+		box-shadow: 0 0 8px #ef4444;
+	}
+
+
+
 </style>
 
-
 <div class="page-wrapper">
-
     <div class="d-flex align-items-center mb-4">
-        <i class="bi bi-bounding-box text-primary fs-4 me-2"></i>
+        <i class="ti ti-crop-portrait text-primary fs-4 me-2"></i>
         <h5 class="mb-0">AI Health</h5>
     </div>
 
@@ -663,15 +921,90 @@
             <select class="form-select dark-input" id="clientDropdown">
                 @foreach (var item in ViewBag.ClientList)
                 {
-                    <option value="@item.ClientCode">
-                        @item.ClientName
-                    </option>
+                <option value="@item.ClientCode">
+                    @item.ClientName
+                </option>
                 }
             </select>
         </div>
 
+    </div>
 </div>
+
+<div class="row g-3 mt-3">
+
+    <div class="col-md">
+        <div class="card-box">
+            <i class="ti ti-device-speaker" style="font-size: 25px; color: #22c55e; "></i>
+            <h6>Device Online</h6>
+            <h3 id="deviceonline">0</h3>
+        </div>
+    </div>
+
+    <div class="col-md">
+        <div class="card-box">
+            <i class="ti ti-device-speaker-off" style="font-size: 25px; color: #ef4444;"></i>
+            <h6>Device Offline</h6>
+            <h3 class="ok" id="deviceoffline">0</h3>
+        </div>
+    </div>
 </div>
+
+<div class="page-wrapper">
+
+    <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+
+    <div class="d-flex align-items-center mb-4">
+        <i class="ti ti-device-speaker" style="font-size: 25px; color: #22c55e; "></i>
+        <h5 class="mb-0">Device Health Details-Online</h5>
+    </div>
+
+
+
+    <!-- FILTERS -->
+
+    <div id="pageLoader" class="loader-overlay">
+        <div class="loader-box">
+            <div class="loader-spinner"></div>
+            <div class="loader-text">Loading data...</div>
+        </div>
+    </div>
+
+
+    <div class="row mb-3">
+        <div class="col-md-1 ms-auto">
+            <button id="excelBtn" class="btn btn-dark-green w-95"> <i class="bi bi-file-earmark-excel-fill"></i>Excel</button>
+        </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="card-box">
+        <div class="table-responsive">
+
+            <table id="AIHealthOnlineTable" class="table table-dark table-striped table-hover w-100 datatable">
+
+                <thead>
+                    <tr>
+                        <th>Sr.No</th>
+                        <th>Site Name</th>
+                        <th>Device IP</th>
+                        <th>AI Status</th>
+                        <th>Status</th>
+                        <th>Last Communication</th>
+                        <th>Alternate DVRIP</th>
+                        <th>Current DVRIP</th>
+                        <th>Branch Code</th>
+                        <th>State</th>
+                        <th>Zone</th>
+                        <th>ATM ID</th>
+                    </tr>
+                </thead>
+                <tbody> </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
 
 
 <script src="~/lib/jquery/dist/jquery.min.js"></script>
