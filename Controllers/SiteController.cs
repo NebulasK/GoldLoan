@@ -524,8 +524,7 @@ namespace ICMS.Controllers
 
             string query = @"GetSiteDetails";
 
-            using (SqlConnection con = new SqlConnection(
-                _configuration.GetConnectionString("CAMSConnection")))
+            using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
             {
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
@@ -880,7 +879,7 @@ namespace ICMS.Controllers
                         // ========================================
 
                         cmd.Parameters.AddWithValue("@Antenna", header.GetProperty("Antenna").GetString() ?? "");
-                        
+
                         cmd.Parameters.AddWithValue("@Subscription", header.GetProperty("Subscription").GetString() ?? "");
 
                         cmd.Parameters.AddWithValue("@TypeATMBranch", header.GetProperty("TypeATMBRANCH").GetString() ?? "");
@@ -965,7 +964,7 @@ namespace ICMS.Controllers
 
                 JsonElement details = data.GetProperty("DVRDetails");
 
-              
+
                 // ============================================
                 // CREATE TVP DATATABLE
                 // ============================================

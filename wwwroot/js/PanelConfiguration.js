@@ -61,7 +61,7 @@ function loadTable() {
                 item.entrydatE1,
                 item.clientsite,
                 item.paneL_MODEL,
-                item.paneltype,
+                item.name,
                 item.panelid,
                 item.branchcode,
                 item.sitename
