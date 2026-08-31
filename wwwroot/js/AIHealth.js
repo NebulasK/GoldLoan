@@ -1,20 +1,15 @@
-﻿let siteNetworktPieChart = null;
+﻿let onlineTable = null;
+let offlineTable = null;
+let tableData = [];
 
 $(document).ready(function () {
-    let savedClient = sessionStorage.getItem("selectedClient");
 
-    if (savedClient) {
-        $("#clientDropdown").val(savedClient);
-    }
-
-    // Initialize DataTable only once
-    aiHealthOnlineTable = $('#AIHealthOnlineTable').DataTable({
-        // Put your DataTable options here
-    });
+    onlineTable = $('#AIHealthOnlineTable').DataTable();
+    offlineTable = $('#AIHealthOfflineTable').DataTable();
 
     loadAIHealthData();
-   // loadAIHealthOnlineData();
-
+    loadAIHealthOnlineData();
+    loadAIHealthOfflineData();
 });
 
 $("#clientDropdown").change(function () {
@@ -22,6 +17,7 @@ $("#clientDropdown").change(function () {
     sessionStorage.setItem("selectedClient", $(this).val());
     loadAIHealthData();
     loadAIHealthOnlineData();
+    loadAIHealthOfflineData();
 
 });
 
@@ -48,13 +44,20 @@ function loadAIHealthData() {
 }
 
 function loadAIHealthOnlineData() {
-    let table = $('#AIHealthOnlineTable').DataTable();
+    let table = onlineTable;
+
+    if (!table) {
+        console.error("Online DataTable is not initialized.");
+        return;
+    }
+
+
     $.ajax({
         url: '/AIHealth/GetAIHealthOnlineDeviceData?t=' + new Date().getTime(),
         type: 'GET',
         cache: false,
-        data:
-        {
+
+        data: {
             clientCode: $("#clientDropdown").val()
         },
 
@@ -66,90 +69,177 @@ function loadAIHealthOnlineData() {
 
         beforeSend: function () {
             $("#pageLoader").css("display", "flex");
+
             table.clear().draw();
             table.search('').draw();
         },
 
         success: function (response) {
 
-            tableData = response; // Save for Excel export
+            tableData = response;
 
-            console.log(response);
+            if (!response || response.length === 0)
+            {
+                table.clear().draw();
+                return;
+            }
+
+            // Convert response into DataTable rows
+            let rows = response.map(function (item)
+            {
+                let aiStatus = (item.aistatus || "").trim().toUpperCase();
+                let statusHtml = "";
+                if (aiStatus === "NORMAL" || aiStatus === "WARNING")
+                {
+                    // Green dot
+                    statusHtml = `<span class="ai-status-dot ai-status-green"></span>`;
+                } else
+                {
+                    // Red dot
+                    statusHtml = ` <span class="ai-status-dot ai-status-red"></span>`;
+                }
+                return [
+                    item.srno,
+                    item.location,
+                    item.deviceip,
+                    statusHtml,
+                    aiStatus,
+                    item.lastc,
+                    item.adip,
+                    item.cdip,
+                    item.bcode,
+                    item.state,
+                    item.zone,
+                    item.atmid
+                ];
+            });
+
+            table.clear();
+            table.rows.add(rows);
+            table.draw(false);
+        },
+
+        error: function (xhr, status, error)
+        {
+            alert("Error loading data");
+        },
+
+        complete: function () {
+            $("#pageLoader").hide();
+        }
+    });
+}
+
+$("#excelOnlineBtn").click(function () {
+
+    if (!tableData || tableData.length === 0) {
+        alert("No data available.");
+        return;
+    }
+
+    const btn = $(this);
+
+    // Save original HTML
+    const originalHtml = btn.html();
+
+    // Show loading state
+    btn.prop("disabled", true);
+    btn.html(`
+        <span class="spinner-border spinner-border-sm me-1"></span>
+        Downloading...
+    `);
+    setTimeout(() => {
+
+        const excelData = tableData.map(item => ({
+            "Sr. No": String(item.srno ?? ""),
+            "Site name": String(item.location ?? ""),
+            "Device IP": String(item.deviceip ?? ""),
+            "Last Communication": String(item.lastc ?? ""),
+            "Alternate DVRIP": String(item.adip ?? ""),
+            "Current DVRIP": String(item.cdip ?? ""),
+            "Branch Code": String(item.bcode ?? ""),
+            "State": String(item.state ?? ""),
+            "Zone": String(item.zone ?? ""),
+            "ATM ID": String(item.atmid ?? "")
+        }));
+
+        const worksheet = XLSX.utils.json_to_sheet(excelData);
+
+        Object.keys(worksheet).forEach(cell => {
+
+            if (cell.startsWith('!'))
+                return;
+
+            worksheet[cell].t = 's';
+        });
+
+        const workbook = XLSX.utils.book_new();
+
+        XLSX.utils.book_append_sheet(
+            workbook,
+            worksheet,
+            "Device Online Data"
+        );
+
+        XLSX.writeFile(
+            workbook,
+            `DeviceOnlineData_${new Date().toISOString().split('T')[0]}.xlsx`
+        );
+
+        // Restore button
+        btn.prop("disabled", false);
+        btn.html(originalHtml);
+
+    }, 300);
+});
+
+
+function loadAIHealthOfflineData() {
+
+    let table = offlineTable;
+
+    if (!table) {
+        console.error("Offline DataTable is not initialized.");
+        return;
+    }
+
+
+    $.ajax({
+        url: '/AIHealth/GetAIHealthOfflineDeviceData?t=' + new Date().getTime(),
+        type: 'GET',
+        cache: false,
+
+        data: {
+            clientCode: $("#clientDropdown").val()
+        },
+
+        headers: {
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+            'Pragma': 'no-cache',
+            'Expires': '0'
+        },
+
+        beforeSend: function () {
+            $("#pageLoader").css("display", "flex");
+
+            table.clear().draw();
+            table.search('').draw();
+        },
+
+        success: function (response)
+        {
+
+            tableData = response;
 
             if (!response || response.length === 0) {
                 table.clear().draw();
                 return;
             }
 
-
-            //let rows = response.map(function (item)  {
-
-                //// Get AI Status
-                //let aiStatus = item.aistatus || "";
-                //aiStatus = aiStatus.trim();
-
-                //// Status Image
-                //let statusHtml = "";
-
-                //let aiStatus = (item.aistatus || "").trim();
-
-                //let statusHtml = "";
-
-                //let status = aiStatus.toUpperCase();
-
-                //// NORMAL
-                //if (aiStatus.toUpperCase() === "NORMAL")
-                //{ statusHtml = '<img src="/image/Green.png" ' + 'alt="Normal" ' + 'title="Normal" ' + 'style="width:20px;height:20px;" />'; }
-
-                //// WARNING
-                //else if (aiStatus.toUpperCase() === "WARNING")
-                //{statusHtml ='<img src="/image/Green.png" ' + 'alt="Warning" ' + 'title="Warning" ' + 'style="width:20px;height:20px;" />';}
-
-                //// OTHER STATUS
-                //else { statusHtml = '<span class="status-badge status-gray">' + (aiStatus || "N/A") + '</span>'; }
-
-                // NORMAL
-                //if (status === "NORMAL")
-                //{
-
-                //    statusHtml = `<span class="ai-status-icon normal" title="Normal" aria-label="Normal"> ● </span>`;
-
-                //}
-
-                //// WARNING
-                //else if (status === "WARNING") {statusHtml = ` <span class="ai-status-icon warning" title="Warning" aria-label="Warning"> ● </span>`;}
-
-                //// OTHER
-                //else {statusHtml = `<span class="status-badge status-gray"> ${aiStatus || "N/A"} </span>`;}
-
-            let rows = response.map(item => {
-
-                let aiStatus = (item.aistatus || "").trim();
-                let statusHtml = "";
-
-                if (aiStatus.toUpperCase() === "NORMAL") {
-
-                    statusHtml = `
-            <span class="ai-status-dot ai-status-green"
-                  title="Normal"></span>
-        `;
-
-                }
-                else if (aiStatus.toUpperCase() === "WARNING") {
-
-                    statusHtml = `
-            <span class="ai-status-dot ai-status-red"
-                  title="Warning"></span>
-        `;
-
-                }
-                else {
-
-                    statusHtml = `
-            <span class="ai-status-dot ai-status-red"
-                  title="${aiStatus || "N/A"}"></span>
-        `;
-                }
+            let rows = response.map(item =>{
+            let aiStatus = (item.aistatus || "").trim();
+            // OFFLINE: // NORMAL, WARNING, N/A and any other status = RED
+            let statusHtml = `<span class="ai-status-dot ai-status-red" title="${aiStatus || "N/A"}" aria-label="${aiStatus || "N/A"}"></span> `;
 
                 return [
                     item.srno,
@@ -167,14 +257,13 @@ function loadAIHealthOnlineData() {
                 ];
             });
 
-
-
             table.clear();
             table.rows.add(rows);
             table.draw(false);
         },
 
-        error: function () {
+        error: function (xhr, status, error)
+        {
             alert("Error loading data");
         },
 
@@ -183,6 +272,71 @@ function loadAIHealthOnlineData() {
         }
     });
 }
+
+$("#excelOfflineBtn").click(function () {
+
+    if (!tableData || tableData.length === 0) {
+        alert("No data available.");
+        return;
+    }
+
+    const btn = $(this);
+
+    // Save original HTML
+    const originalHtml = btn.html();
+
+    // Show loading state
+    btn.prop("disabled", true);
+    btn.html(`
+        <span class="spinner-border spinner-border-sm me-1"></span>
+        Downloading...
+    `);
+    setTimeout(() => {
+
+        const excelData = tableData.map(item => ({
+            "Sr. No": String(item.srno ?? ""),
+            "Site name": String(item.location ?? ""),
+            "Device IP": String(item.deviceip ?? ""),
+            "Last Communication": String(item.lastc ?? ""),
+            "Alternate DVRIP": String(item.adip ?? ""),
+            "Current DVRIP": String(item.cdip ?? ""),
+            "Branch Code": String(item.bcode ?? ""),
+            "State": String(item.state ?? ""),
+            "Zone": String(item.zone ?? ""),
+            "ATM ID": String(item.atmid ?? "")
+        }));
+
+        const worksheet = XLSX.utils.json_to_sheet(excelData);
+
+        Object.keys(worksheet).forEach(cell => {
+
+            if (cell.startsWith('!'))
+                return;
+
+            worksheet[cell].t = 's';
+        });
+
+        const workbook = XLSX.utils.book_new();
+
+        XLSX.utils.book_append_sheet(
+            workbook,
+            worksheet,
+            "Device Offline Data"
+        );
+
+        XLSX.writeFile(
+            workbook,
+            `DeviceOfflineData_${new Date().toISOString().split('T')[0]}.xlsx`
+        );
+
+        // Restore button
+        btn.prop("disabled", false);
+        btn.html(originalHtml);
+
+    }, 300);
+});
+
+
 
 
 
