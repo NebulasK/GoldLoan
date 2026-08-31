@@ -356,8 +356,8 @@ function Move() {
         data: {
             PanelSrNo: editUserCode,
             Old_Status: currentStatus,
-            New_Status = $('#cmbStatus').val(),
-            Remark = $('#txtRemark').val()
+            New_Status : $('#cmbStatus').val(),
+            Remark : $('#txtRemark').val()
         },
         success: function (res) {
             if (res.success) {
