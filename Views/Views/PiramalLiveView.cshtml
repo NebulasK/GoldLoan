@@ -1,5 +1,4 @@
-﻿
-@{
+﻿@{
     ViewData["Title"] = "Views|PiramalLiveView";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
@@ -7,6 +6,7 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@latest/tabler-icons.min.css">
+
 <style>
 
     .page-wrapper {
@@ -35,7 +35,7 @@
         flex: 0 0 220px;
     }
 
-    .filter-item label {
+        .filter-item label {
             display: block;
             color: #ffffff;
             font-weight: 600;
@@ -100,10 +100,9 @@
         letter-spacing: 0.5px;
     }
 
-    @@keyframes spin {
-        100% {
-            transform: rotate(360deg);
-        }
+    @@keyframes spin 
+    {
+        100% {transform: rotate(360deg);}
     }
 
     .dark-modal {
@@ -132,70 +131,8 @@
         background-image: none;
     }
 
-    .page-blur {
-        filter: blur(6px);
-        transition: filter 0.2s ease-in-out;
-        pointer-events: none;
-        user-select: none;
-    }
-
-    .camera-image-frame {
-        background: rgba(255,255,255,0.03);
-        padding: 10px;
-        border-radius: 14px;
-        border: 1px solid rgba(255,255,255,0.08);
-    }
-
-    .auto-play-pill {
-        border-radius: 10px !important;
-        font-weight: 500;
-        transition: all 0.2s ease-in-out;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        line-height: 1;
-        padding: 8px 12px;
-    }
-
-   .auto-play-pill i 
-   {
-            font-size: 16px;
-            line-height: 1;
-            display: flex;
-            align-items: center;
-   }
-
-        .auto-play-pill:hover 
-        {
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
-        }
-
-    .dropdown-wrapper {
-        position: relative;
-    }
-
-    .dropdown-loader {
-        position: absolute;
-        right: 35px;
-        top: 50%;
-        transform: translateY(-50%);
-        display: none;
-        align-items: center;
-        justify-content: center;
-        z-index: 10;
-    }
-
-        .dropdown-loader .spinner-border {
-            width: 16px;
-            height: 16px;
-            border-width: 2px;
-            color: #3b82f6;
-        }
-
     .dashboard-card {
-        background: linear-gradient( 180deg, #111827, #0f172a );
+        background: linear-gradient(180deg, #111827, #0f172a);
         border: 1px solid rgba(255,255,255,.08);
         border-radius: 16px;
         padding: 18px;
@@ -203,120 +140,12 @@
         box-shadow: 0 8px 25px rgba(0,0,0,.25);
     }
 
-    .info-item {
-        display: flex;
-        align-items: flex-start;
-        gap: 15px;
-        height: 100%;
-        position: relative;
-    }
-
-        .info-item::after {
-            content: "";
-            position: absolute;
-            right: -15px;
-            top: 10%;
-            width: 1px;
-            height: 80%;
-            background: rgba(255,255,255,0.20);
-        }
-
-        .info-item:last-child::after {
-            display: none;
-        }
-
-    .info-icon {
-        width: 40px;
-        height: 40px;
-        border-radius: 14px;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        font-size: 24px;
-        flex-shrink: 0;
-    }
-
-    .info-title {
-        color: #94A3B8;
-        font-size: 13px;
-        margin-bottom: 4px;
-    }
-
-    .info-value {
-        color: #ffffff;
-        font-size: 14px;
-        font-weight: 450;
-        line-height: 1.4;
-    }
-
-    .blue-card {
-        background: rgba(37,99,235,.18);
-        color: #3B82F6;
-    }
-
-    .purple-card {
-        background: rgba(147,51,234,.18);
-        color: #A855F7;
-    }
-
-    .orange-card {
-        background: rgba(249,115,22,.18);
-        color: #F97316;
-    }
-
-    .green-card {
-        background: rgba(16,185,129,.18);
-        color: #10B981;
-    }
-
-    .cyan-card {
-        background: rgba(6,182,212,.18);
-        color: #06B6D4;
-    }
-
-    .yellow-card {
-        background: rgba(234,179,8,.18);
-        color: #EAB308;
-    }
-
-    .status-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 13px;
-        font-weight: 600;
-    }
-
-        .status-badge::before {
-            content: "";
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            flex-shrink: 0;
-        }
-
-    .status-active {
-        color: #4ADE80;
-    }
-
-        .status-active::before {
-            background-color: #4ADE80;
-        }
-
-    .status-inactive {
-        color: #EF4444;
-    }
-
-        .status-inactive::before {
-            background-color: #EF4444;
-        }
-
-
     .live-status-card {
-        background: linear-gradient( 180deg, #111827, #0f172a );
+        background: linear-gradient(180deg, #111827, #0f172a);
         border: 1px solid rgba(255,255,255,.08);
         border-radius: 14px;
         padding: 15px 20px;
+        margin-top: 20px;
         margin-bottom: 20px;
     }
 
@@ -338,7 +167,6 @@
         color: #F87171;
         font-size: 16px;
         font-weight: 600;
-        text-shadow: 0 0 6px rgba(248,113,113,.45), 0 0 12px rgba(248,113,113,.25);
     }
 
     #liveTimer {
@@ -348,7 +176,8 @@
     }
 
     @@keyframes liveGlow {
-         0% {
+
+        0% {
             opacity: .8;
             text-shadow: 0 0 6px rgba(74,222,128,.3);
         }
@@ -428,14 +257,15 @@
         color: #64748B;
         font-size: 14px;
         overflow: hidden;
+        position: relative;
     }
 
     .camera-preview {
         width: 100%;
         height: 100%;
         object-fit: fill;
+        display: block;
     }
-
     .camera-footer {
         padding: 12px;
         text-align: center;
@@ -467,7 +297,6 @@
             font-size: 16px;
         }
 
-
     .camera-expanded {
         grid-column: 1 / -1;
         max-width: 900px;
@@ -479,6 +308,17 @@
             height: 500px;
         }
 
+    .camera-loading {
+        color: #94A3B8;
+        text-align: center;
+        padding: 20px;
+    }
+
+        .camera-loading i {
+            font-size: 30px;
+            display: block;
+            margin-bottom: 8px;
+        }
 
     @@media (max-width: 1200px) {
 
@@ -487,14 +327,12 @@
         }
     }
 
-
     @@media (max-width: 992px) {
 
         .camera-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
-
 
     @@media (max-width: 768px) {
 
@@ -518,7 +356,6 @@
         }
     }
 
-
     @@media (max-width: 576px) {
 
         .camera-expanded {
@@ -533,37 +370,62 @@
 </style>
 
 <div id="mainContent">
- <div class="page-wrapper">
-     <div class="d-flex align-items-center mb-4">
+
+    <div class="page-wrapper">
+
+        <!-- PAGE TITLE -->
+
+        <div class="d-flex align-items-center mb-4">
 
             <i class="bi bi-binoculars text-primary fs-4 me-2"></i>
+
             <h4 class="mb-0"> Piramal Live View </h4>
-     </div>
 
-        <hr style=" border: none; height: 1px;background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
-
-        <div id="pageLoader" class="loader-overlay">
-
-            <div class="loader-box">
-                <div class="loader-spinner"></div>
-                <div class="loader-text">
-                    Loading data...
-                </div>
-            </div>
         </div>
 
-        <div class="filter-row mb-3">
-            <div class="filter-item">
-                <label for="clientDropdown">
-                    <i class="ti ti-user-square fs-5 me-1"></i> Select Client </label>
-                <select id="clientDropdown" class="form-select dark-input">
-                    <option value="Piramal_MFI" selected> Piramal_MFI</option>
-                </select>
+        <hr style=" border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0; ">
+
+        <!-- PAGE LOADER -->
+
+@*         <div id="pageLoader" class="loader-overlay">
+
+            <div class="loader-box">
+
+                <div class="loader-spinner"></div>
+
+               <div class="loader-text">
+                    Loading data...
+                </div> 
+
             </div>
 
+        </div> *@
+
+        <div class="filter-row mb-3">
+
             <div class="filter-item">
+
+                <label for="clientDropdown">
+
+                    <i class="ti ti-user-square fs-5 me-1"></i>Select Client
+
+                </label>
+
+                <select id="clientDropdown" class="form-select dark-input">
+                    <option value="Piramal_MFI" selected>Piramal_MFI</option>
+                </select>
+
+            </div>
+
+
+            <!-- CAMERA -->
+
+            <div class="filter-item">
+
                 <label for="cameradropdown">
+
                     <i class="bi bi-camera fs-5 me-1"></i>Select Camera
+
                 </label>
 
                 <select id="cameradropdown" class="form-select dark-input">
@@ -572,34 +434,46 @@
                     <option value="2">2</option>
                     <option value="3">3</option>
                     <option value="4">4</option>
+
                 </select>
+
             </div>
 
-            <div class="col-md-1 pt-4">
-                <button class="btn btn-primary w-100" id="showBtn">
-                    <i class="bi bi-search"></i> Show
+            <div class="pt-4">
+
+                <button class="btn btn-primary" id="showBtn" type="button">
+
+                    <i class="bi bi-search"></i>Show
+
                 </button>
+
             </div>
 
-            <div class="col-md-1 pt-4">
-                <button id="clearBtn" class="btn btn-danger w-100">
-                    <i class="bi bi-x-lg"></i> Clear
+            <div class="pt-4">
+
+                <button class="btn btn-danger" id="clearBtn"  type="button">
+                    <i class="bi bi-x-lg"></i>
+                    Clear
                 </button>
             </div>
 
         </div>
-        @* <div id="cameraGrid" class="camera-grid"> </div> *@
+
+        <div id="liveStatusContainer">
+        </div>
+        <div id="cameraGrid" class="camera-grid"> </div>
+        <hr style=" border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 20px 0;">
     </div>
-
-    <div id="liveStatusContainer"></div>
-
-    <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
 
 </div>
 
 
-@section Scripts {
-
+@section Scripts 
+{
     <script src="~/js/PiramalLiveView.js"></script>
 
 }
+
+
+
+

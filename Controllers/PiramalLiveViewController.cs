@@ -1,11 +1,8 @@
-﻿using ICMS.Services;
+﻿
+using ICMS.Services;
 using Microsoft.AspNetCore.Mvc;
-using System;
 using System.Data;
 using System.Data.SqlClient;
-using System.Net;
-using System.Reflection.Metadata;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace ICMS.Controllers
 {
@@ -14,222 +11,139 @@ namespace ICMS.Controllers
 		private readonly ClientService _clientService;
 		private readonly IConfiguration _configuration;
 		private readonly IWebHostEnvironment _environment;
-		public PiramalLiveViewController(ClientService clientService, IConfiguration configuration, IWebHostEnvironment environment)
+
+
+		public PiramalLiveViewController(ClientService clientService,IConfiguration configuration,IWebHostEnvironment environment)
 		{
 			_clientService = clientService;
 			_configuration = configuration;
 			_environment = environment;
-			_environment = environment;
 		}
 		public IActionResult PiramalLiveView()
 		{
-			ViewBag.ClientList = _clientService.GetClients();
+			ViewBag.ClientList =_clientService.GetClients();
 			return View("~/Views/Views/PiramalLiveView.cshtml");
 		}
 
-		
 		[HttpGet]
-		public IActionResult CreateNebFilePiramal(string Client_site, string Camera)
+		public IActionResult CreateNebFilePiramal(string Client_site,string Camera)
 		{
-			string PiramalTicketPath = _configuration["NebFiles:PiramalTicketPath"];
-
+				string PiramalTicketPath =_configuration["NebFiles:PiramalTicketPath"];
 			try
 			{
+
+				if (string.IsNullOrWhiteSpace(Client_site))
+				{
+					return BadRequest("Client_site is required.");
+				}
+
+				if (string.IsNullOrWhiteSpace(Camera))
+				{
+					return BadRequest("Camera is required.");
+				}
+
+				if (string.IsNullOrWhiteSpace(PiramalTicketPath))
+				{
+					return StatusCode(500,"NebFiles:PiramalTicketPath is missing in appsettings.json");
+				}
+
 				string dvrList = "";
 
 				DataSet ds = new DataSet();
 
-				using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
+				using (SqlConnection con =new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
 				{
-					string query = @"SELECT  DVR_IP + '_' + CONVERT(nvarchar(50), DVR_PORT) AS DVR_IP,(SELECT STRING_AGG(DVR_IP + '_' + CONVERT(nvarchar(50), DVR_PORT),  '|' ) FROM Panels WHERE CLIENT_SITE = @ClientSite ) AS DVR_List FROM Panels WHERE CLIENT_SITE = @ClientSite";
-
-					SqlDataAdapter da = new SqlDataAdapter(query, con);
-
-					da.SelectCommand.Parameters.AddWithValue("@ClientSite", Client_site);
-
+					string query = @"SELECT DVR_IP  + '_' + CONVERT(nvarchar(50), DVR_PORT) AS DVR_IP, (SELECT STRING_AGG(DVR_IP + '_' + CONVERT(nvarchar(50), DVR_PORT),'|') FROM Panels WHERE CLIENT_SITE = @ClientSite) AS DVR_List				FROM Panels WHERE CLIENT_SITE = @ClientSite";
+					SqlDataAdapter da = new SqlDataAdapter(query,con);
+					da.SelectCommand.Parameters.AddWithValue("@ClientSite",Client_site);
 					da.Fill(ds);
 				}
 
-				if (ds.Tables[0].Rows.Count > 0)
+				if (
+					ds.Tables.Count > 0 &&
+					ds.Tables[0].Rows.Count > 0
+				)
+
 				{
-					dvrList = ds.Tables[0].Rows[0]["DVR_List"].ToString();
-
+					dvrList =ds.Tables[0].Rows[0]["DVR_List"].ToString();
 					foreach (DataRow row in ds.Tables[0].Rows)
-					{
-						string dvrIp = row["DVR_IP"].ToString();
-
-						string filePath = Path.Combine(
-							PiramalTicketPath,$"{dvrIp}_{Camera}.neb"
-						);
-
-						if (!System.IO.File.Exists(filePath))
+				{
+						string dvrIp =row["DVR_IP"].ToString();
+						string filePath =Path.Combine(PiramalTicketPath,$"{dvrIp}_{Camera}.neb");
+						using (System.IO.File.Create(filePath))
 						{
-								using (System.IO.File.Create(filePath))
-							{
-							}
+
 						}
 					}
 				}
 
-				return Ok(ds.Tables[0].Rows.Count + "$" + dvrList
-				);
+				return Ok(ds.Tables[0].Rows.Count+ "$" + dvrList);
 			}
-			catch (Exception ex)
+				catch (Exception ex)
 			{
-				return StatusCode(500, ex.Message);
+				Console.WriteLine("CreateNebFilePiramal Error: "+ ex.ToString());
+				return StatusCode(500,ex.Message);
 			}
 		}
 
-
-
-		//[HttpGet]
-		//public IActionResult GetImage(string DVRIP, string DVRPORT, string CAMNO)
-		//{
-		//	try
-		//	{
-		//		string folderPath = _configuration["NebFiles:ImagePath"];
-
-		//		string fileName = $"{DVRIP}_{DVRPORT}_{CAMNO}.jpg";
-
-		//		string imagePath = Path.Combine(folderPath, fileName);
-
-		//		if (!System.IO.File.Exists(imagePath))
-		//		{
-		//			fileName = "not_init.jpg";
-		//			imagePath = Path.Combine(folderPath, fileName);
-		//			var streamNoimg = new FileStream(imagePath, FileMode.Open, FileAccess.Read);
-		//			return File(streamNoimg, "image/jpeg");
-		//		}
-
-		//		var stream = new FileStream(imagePath, FileMode.Open, FileAccess.Read);
-
-		//		return File(stream, "image/jpeg");
-		//	}
-		//	catch (Exception ex)
-		//	{
-		//		return BadRequest(ex.Message);
-		//	}
-		//}
-
-		//[HttpGet]
-		//public IActionResult GetImage(string DVRIP, string DVRPORT, string CAMNO)
-		//{
-		//	try
-		//	{
-		//		string folderPath = _configuration["NebFiles:PiramalImagePath"];
-
-		//		string fileName = $"{DVRIP}_{DVRPORT}_{CAMNO}.jpg";
-
-		//		string imagePath = Path.Combine(folderPath, fileName);
-
-		//		if (!System.IO.File.Exists(imagePath))
-		//		{
-		//			fileName = "not_init.jpg";
-
-		//			imagePath = Path.Combine(folderPath, fileName);
-
-		//			var streamNoimg = new FileStream(
-		//				imagePath,
-		//				FileMode.Open,
-		//				FileAccess.Read
-		//			);
-
-		//			return File(streamNoimg, "image/jpeg");
-		//		}
-
-		//		var stream = new FileStream(
-		//			imagePath,
-		//			FileMode.Open,
-		//			FileAccess.Read
-		//		);
-
-		//		return File(stream, "image/jpeg");
-		//	}
-		//	catch (Exception ex)
-		//	{
-		//		return BadRequest(ex.Message);
-		//	}
-		//}
-
-
-		//[HttpGet]
-		//public IActionResult GetImage(string DVRIP, string DVRPORT, string CAMNO)
-		//{
-		//	try
-		//	{
-		//		string folderPath = _configuration["NebFiles:PiramalImagePath"];
-
-		//		string fileName = $"{DVRIP}_{DVRPORT}_{CAMNO}.jpg";
-
-		//		string imagePath = Path.Combine(folderPath, fileName);
-
-		//		if (!System.IO.File.Exists(imagePath))
-		//		{
-		//			fileName = "not_init.jpg";
-		//			imagePath = Path.Combine(folderPath, fileName);
-
-		//			var streamNoimg = new FileStream(
-		//				imagePath,
-		//				FileMode.Open,
-		//				FileAccess.Read
-		//			);
-
-		//			return File(streamNoimg, "image/jpeg");
-		//		}
-
-		//		var stream = new FileStream(
-		//			imagePath,
-		//			FileMode.Open,
-		//			FileAccess.Read
-		//		);
-
-		//		return File(stream, "image/jpeg");
-		//	}
-		//	catch (Exception ex)
-		//	{
-		//		return BadRequest(ex.Message);
-		//	}
-		//}
-
-
 		[HttpGet]
-		public IActionResult GetImage(string DVRIP, string DVRPORT, string CAMNO)
+		public IActionResult GetImage(string DVRIP,string DVRPORT,string CAMNO)
+
 		{
 			try
 			{
-				string folderPath = _configuration["NebFiles:PiramalImagePath"];
 
-				string fileName = $"{DVRIP}_{DVRPORT}_{CAMNO}.jpg";
+				string folderPath =_configuration["NebFiles:PiramalImagePath"];
+				if (string.IsNullOrWhiteSpace(folderPath))
 
-				string imagePath = Path.Combine(folderPath, fileName);
-
-				if (!System.IO.File.Exists(imagePath))
 				{
-					string noImagePath = Path.Combine(folderPath, "not_init.jpg");
-
-					Console.WriteLine("Image not found.");
-					Console.WriteLine("Using : " + noImagePath);
-
-					if (!System.IO.File.Exists(noImagePath))
-					{
-						return NotFound("not_init.jpg not found: " + noImagePath);
-					}
-
-					var streamNoimg = new FileStream(noImagePath,FileMode.Open,FileAccess.Read);
-
-					return File(streamNoimg, "image/jpeg");
+					return StatusCode(500,"NebFiles:PiramalImagePath is missing in appsettings.json");
 				}
 
-				var stream = new FileStream(imagePath,FileMode.Open,FileAccess.Read);
+				if (string.IsNullOrWhiteSpace(DVRIP))
+				{
+					return BadRequest("DVRIP is required.");
+				}
 
-				return File(stream, "image/jpg");
+				if (string.IsNullOrWhiteSpace(DVRPORT))
+				{
+					return BadRequest("DVRPORT is required.");
+				}
+
+				if (string.IsNullOrWhiteSpace(CAMNO))
+
+				{
+					return BadRequest("CAMNO is required.");
+				}
+
+				string fileName = $"{DVRIP}_{DVRPORT}_{CAMNO}.jpg";
+				string PiramalImagePath =Path.Combine(folderPath,fileName);
+				Console.WriteLine("PiramalImagePath : "+ folderPath);
+				Console.WriteLine("FileName  : "+ fileName);
+				Console.WriteLine("FullPath  : "+ PiramalImagePath);
+
+				if (System.IO.File.Exists(PiramalImagePath))
+
+				{
+					return PhysicalFile(PiramalImagePath,"image/jpeg");
+				}
+
+				string noPiramalImagePath =Path.Combine(folderPath,"not_init.jpg");
+
+				if (System.IO.File.Exists(noPiramalImagePath))
+
+				{
+					return PhysicalFile(noPiramalImagePath,"image/jpeg");
+				}
+
+				return NotFound("Camera image not found: "+ PiramalImagePath);
 			}
 			catch (Exception ex)
 			{
-				return BadRequest(ex.Message);
+				Console.WriteLine("GetImage Error: " + ex.ToString());
+				return StatusCode(500,ex.Message);
 			}
 		}
-
-
 	}
 }
+

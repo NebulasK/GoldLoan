@@ -1,343 +1,533 @@
-﻿let ClientName;
-let branchData = []
-var LIVECAM;
+﻿
+let ClientName = "";
+let LIVECAM = null;
 let liveTimerInterval = null;
+let imageRefreshTimer = null;
+let imageRefreshInterval = null;
 let expandedCard = null;
 let MIP = [];
 let CameraNo = 0;
 let DDCamNo = "";
 let IPData = "";
-let imageRefreshInterval = null;
+let currentClient = "";
+let currentCamera = "";
+const LIVE_VIEW_DURATION_MINUTES = 3;
+const IMAGE_REFRESH_INTERVAL = 2000;
 
+$(document).ready(function ()
+{
 
-
-
-$(document).ready(function () {
-   // CreateNebFilePiramal();
+    $("#clientDropdown").val("Piramal_MFI");
+    $("#cameradropdown").val("1");
+    ClearLiveView(false);
 });
 
-$("#clientDropdown").change(function () {
+    $("#clientDropdown").on("change", function ()
+{
 
-    sessionStorage.setItem("selectedClient", $(this).val());
-    CreateNebFilePiramal();
+    currentClient = $(this).val();
+    // Stop previous live view
+    StopAllTimers();
+    // Clear camera grid
+    $("#cameraGrid").empty();
+    // Clear status
+    $("#liveStatusContainer").empty();
+        // Reset variables
+        LIVECAM = null;
+        MIP = [];
+        CameraNo = 0;
+        DDCamNo = "";
+        IPData = "";
+        expandedCard = null;
+});
+
+$("#cameradropdown").on("change", function ()
+{
+    currentCamera = $(this).val();
+});
+
+$("#showBtn").on("click", function ()
+{
+    const client = $("#clientDropdown").val();
+    const camera = $("#cameradropdown").val();
+
+        if (!client)
+    {
+        showMessage("Please select client.", "warning");
+        return;
+    }
+
+    if (!camera)
+    {
+        showMessage("Please select camera.","warning");
+        return;
+    }
+
+    currentClient = client;
+    currentCamera = camera;
+    StopAllTimers();
+    expandedCard = null;
+    $("#cameraGrid").empty();
+    $("#liveStatusContainer").empty();
+
+    loadCamera(client,camera);
 
 });
 
-$("#showBtn").click(function () {
-
-    CreateNebFilePiramal();
-    TimeDuration(1);
-    setTimeout(function () {
-        RenderCameraGrid(LIVECAM);
-    }, 1000)
-    setTimeout(function () {
-        StartImageRefresh();
-    }, 1000)
-
+// CLEAR BUTTON
+$("#clearBtn").on("click", function ()
+{
+    ClearLiveView(true);
 });
 
-$("#clearBtn").click(function () {
-    ClearLiveView();
-});
+// LOAD CAMERA
+function loadCamera(client, camera)
+{
+    showLoader();
+    $.ajax({
 
-function TimeDuration(liveDuration) {
+            url: "/PiramalLiveView/CreateNebFilePiramal",
+            type: "GET",
+            data:
+            {
+                Client_site: client,
+                Camera: camera
+            },
+        cache: false,
+        success: function (response)
+        {
+            if (!response)
+            {
+                hideLoader();
+                showMessage("No DVR data found.","warning");
+                return;
+            }
 
-    clearInterval(liveTimerInterval);
+            const responseText = response.toString();
+            const parts =responseText.split("$");
+            if (parts.length < 2)
+            {
+                hideLoader();
+                showMessage( "Invalid DVR response.","danger");
+                return;
+            }
 
-    let remainingSeconds = parseInt(liveDuration || 0) * 60;
+            CameraNo = parseInt( parts[0], 10) || 0;
+            IPData =parts[1] || "";
+            IPData =IPData.trim();
 
-    const container = document.getElementById("liveStatusContainer");
+            if (IPData !== "")
+            {
+                MIP = IPData.split("|").map(function (x)
 
-    container.innerHTML = `<span class="live-status-running"> <i class="ti ti-player-play-filled me-2"></i>
-            Live View will stop after
-            <span id="liveTimer">00:00:00</span>
-        </span>
-    `;
+                {
+                    return x.trim();
+                })
+                .filter(function (x)
+                {
+                    return x !== "";
 
-    const timerElement = document.getElementById("liveTimer");
+                });
 
-    function UpdateTimer() {
+            }
+            else
+            {
 
-        let hours = Math.floor(remainingSeconds / 3600);
-        let minutes = Math.floor((remainingSeconds % 3600) / 60);
-        let seconds = remainingSeconds % 60;
+                MIP = [];
 
-        timerElement.textContent =
-            `${String(hours).padStart(2, '0')}:` +
-            `${String(minutes).padStart(2, '0')}:` +
-            `${String(seconds).padStart(2, '0')}`;
+            }
+
+            DDCamNo =camera;
+                if (MIP.length === 0)
+            {
+                hideLoader();
+                showMessage("No DVR found for selected client.", "warning");
+                return;
+            }
+            createCameraDashboard();
+            hideLoader();
+        },
+
+        error: function (xhr, status,error)
+        {
+            hideLoader();
+            console.error("CreateNebFilePiramal Error:", xhr.responseText || error);
+            showMessage( "Error while creating NEB file.", "danger");
+
+        }
+    });
+}
+
+function createCameraDashboard()
+{
+    const container = $("#cameraGrid");
+    container.empty();
+    if (!MIP || MIP.length === 0)
+    {
+        return;
+    }
+    let html = "";
+    $.each(MIP, function (index, dvrData)
+
+    {
+            const split =dvrData.split("_");
+            const dvrIp =split[0] || "";
+            const dvrPort =split[1] || "";
+            const cardIndex =index + 1;
+
+            html += ` <div class="camera-card" data-dvr-ip="${escapeHtml(dvrIp)}" data-dvr-port="${escapeHtml(dvrPort)}">
+                        <div class="camera-header">
+                        <div class="camera-actions">
+                            <span class="camera-live"><i class="ti ti-circle-filled"></i> LIVE </span>
+                            <button type="button" class="camera-action-btn" title="Snapshot" onclick="DownloadSnapshot(${cardIndex})" >
+                             <i class="ti ti-camera"></i>
+                            </button>
+                            <button
+                                type="button" class="camera-action-btn" title="Expand" onclick="ToggleCamera(this)">
+                                <i class="ti ti-maximize"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="camera-image">
+                        <img id="cameraImage${cardIndex}" class="camera-preview" src="" alt="Camera ${escapeHtml(DDCamNo)}">
+                    </div>
+
+                    <div class="camera-footer">
+                        Camera ${escapeHtml(DDCamNo)}
+                        <br>
+                    </div>
+                </div>
+            `;
+        }
+    );
+
+    container.html(html);
+    RefreshImages();
+    StartImageRefresh();
+    TimeDuration(LIVE_VIEW_DURATION_MINUTES);
+}
+
+function GetCameraImageUrl(DVRIP,DVRPORT,CAMNO)
+{
+    return "/PiramalLiveView/GetImage" + "?DVRIP=" + encodeURIComponent(DVRIP) + "&DVRPORT="  + encodeURIComponent(DVRPORT) + "&CAMNO=" + encodeURIComponent(CAMNO) + "&t="  + Date.now();
+}
+
+function RefreshImages()
+{
+    if (!MIP || MIP.length === 0)
+    {
+
+        return;
+    }
+
+    $.each( MIP,function ( index, dvrData)
+    {
+            const split = dvrData.split("_");
+            const DVRIP = split[0] || "";
+            const DVRPORT = split[1] || "";
+            if (!DVRIP || !DVRPORT)
+            {
+                return;
+            }
+            const imageUrl =GetCameraImageUrl(DVRIP,DVRPORT,DDCamNo);
+            $("#cameraImage" + (index + 1)).attr("src",imageUrl);
+
+     }
+    );
+}
+function StartImageRefresh()
+{
+    // Stop previous refresh
+    clearRefreshTimer();
+
+    if (!MIP || MIP.length === 0)
+    {
+        return;
+    }
+
+    RefreshImages();
+
+    imageRefreshTimer = setInterval(function ()
+    {
+        if (liveTimerInterval === null)
+        {
+            return;
+        }
+        RefreshImages();
+    },
+            IMAGE_REFRESH_INTERVAL);
+}
+
+function clearRefreshTimer()
+{
+    if (imageRefreshTimer !== null)
+    {
+        clearInterval(imageRefreshTimer);
+        imageRefreshTimer = null;
+    }
+
+    if (imageRefreshInterval !== null)
+    {
+        clearInterval(imageRefreshInterval);
+        imageRefreshInterval = null;
+    }
+}
+
+function TimeDuration(liveDuration)
+{
+
+    if (liveTimerInterval !== null)
+    {
+        clearInterval( liveTimerInterval );
+        liveTimerInterval = null;
+    }
+
+    const durationMinutes =parseInt(liveDuration,10) || 0;
+    let remainingSeconds = durationMinutes * 60;
+    const container =document.getElementById("liveStatusContainer");
+    if (!container)
+    {
+
+        return;
+    }
+
+    container.innerHTML = `<div class="live-status-card">
+                           <span class="live-status-running">
+                           <i class="ti ti-player-play-filled"></i> Live View will stop after <span id="liveTimer"> 00:00:00</span></span>
+                           </div>`;
+
+    const timerElement =document.getElementById("liveTimer");
+    if (!timerElement)
+    {
+
+        return;
+    }
+
+    function UpdateTimer()
+    {
+        const hours = Math.floor(remainingSeconds / 3600);
+        const minutes = Math.floor((remainingSeconds % 3600) / 60);
+        const seconds = remainingSeconds % 60;
+        timerElement.textContent = String(hours).padStart(2,"0") + ":" + String(minutes).padStart( 2,"0") + ":" + String(seconds).padStart( 2,"0");
+
     }
 
     UpdateTimer();
 
-    liveTimerInterval = setInterval(function () {
-
-        remainingSeconds--;
-
-        if (remainingSeconds < 0) {
-
+    liveTimerInterval =setInterval(
+    function ()
+    {
+       remainingSeconds--;
+       if (remainingSeconds <= 0)
+       {
+           remainingSeconds = 0;
+            UpdateTimer();
             clearInterval(liveTimerInterval);
-            clearInterval(imageRefreshInterval);
+            liveTimerInterval = null;
+            clearRefreshTimer();
+                    container.innerHTML = `
 
-            container.innerHTML = `
-                <span class="live-status-stopped">
-                    <i class="ti ti-player-stop-filled me-2"></i>
-                    Live View stopped
-                </span>
-            `;
+                        <div class="live-status-card">
 
-            return;
-        }
+                            <span class="live-status-stopped">
+
+                                <i class="ti ti-player-stop-filled"></i>Live View stopped </span>
+
+                        </div>`;
+
+                    return;
+         }
 
         UpdateTimer();
-
-    }, 1000);
-
-}
-function CreateNebFilePiramal()
-{
-
-    var Client_site = $("#clientDropdown").val();
-    var Camera = $("#cameradropdown").val();
-
-    DDCamNo = Camera;
-
-    $.ajax({
-        url: "/PiramalLiveView/CreateNebFilePiramal",
-        type: "GET",
-        dataType: "text",
-        data: {
-            Client_site: Client_site,
-            Camera: Camera
-        },
-        cache: false,
-
-        success: function (response)
-        {
-
-            console.log("Response:", response);
-
-            if (!response)
-            {
-                console.log("Empty response");
-                return;
-            }
-
-            var data = response.split("$");
-
-            CameraNo = data[0];
-
-            var dvrList = data[1];
-
-            if (!dvrList) {
-                console.log("DVR list empty");
-                return;
-            }
-
-            MIP = dvrList.split("|");
-
-            console.log("CameraNo:", CameraNo);
-            console.log("MIP:", MIP);
-            console.log("Selected Camera:", DDCamNo);
-
-            StartImageRefresh();
-        },
-
-        error: function (xhr) {
-
-            console.log("Error:", xhr.responseText);
-
-            alert("Error While Creating Neb File!");
-        }
-    });
-}
-
-
-function RenderCameraGrid(liveCameraList)
-{
-    const container = $("#cameraContainer");
-
-    container.empty();
-
-    if (!liveCameraList)
-        return;
-
-    let cameras = liveCameraList.split(',').map(x => x.trim()).filter(x => x != "");
-
-    let html = `<div class="camera-grid">`;
-
-    $.each(cameras, function (index, camNo) {html += `<div class="camera-card">
-
-                    <div class="camera-header">
-
-                        <span class="camera-live">
-                            <i class="ti ti-circle-filled"></i> LIVE
-                        </span>
-
-                        <div class="camera-actions">
-
-                            <button class="camera-action-btn"
-                                    title="Snapshot"
-                                    onclick="DownloadSnapshot('${camNo}')">
-                                <i class="ti ti-camera"></i>
-                            </button>
-
-                            <button class="camera-action-btn"
-                                    title="Expand"
-                                    onclick="ToggleCamera(this)">
-                                <i class="ti ti-maximize"></i>
-                            </button>
-
-                        </div>
-
-
-                    </div>
-
-                    <div class="camera-image">
-                        <img id="cameraImage${camNo}"
-                             class="camera-preview"
-                             src=""
-                             alt="Camera ${camNo}">
-                    </div>
-
-                    <div class="camera-footer">
-
-                        Camera ${camNo}
-
-                    </div>
-
-                </div>`;
-
-    });
-
-    html += "</div>";
-
-    container.html(html);
+     },
+          1000);
 
 }
 
 function ToggleCamera(button)
 {
-    const card = button.closest(".camera-card");
-    const grid = document.querySelector(".camera-grid");
-    const cards = grid.querySelectorAll(".camera-card");
-    const icon = button.querySelector("i");
+    const card =button.closest(".camera-card");
+    if (!card)
+    {
 
-    // Restore
+        return;
+    }
+    const grid = document.querySelector( "#cameraGrid");
+    if (!grid)
+    {
+
+        return;
+    }
+
+    const cards =grid.querySelectorAll( ".camera-card" );
+    const icon =button.querySelector( "i");
+
     if (card.classList.contains("camera-expanded"))
     {
-        cards.forEach(c => c.style.display = "block");
-
+        cards.forEach(function (c) {c.style.display = "block";}
+    );
         card.classList.remove("camera-expanded");
+        if (icon)
+        {
+            icon.className = "ti ti-maximize";
 
-        icon.className = "ti ti-maximize";
-
-        button.title = "Expand";
-
-        expandedCard = null;
-
+        }
+        button.title ="Expand";
+        expandedCard =null;
         return;
     }
 
-    // Hide every other camera
-    cards.forEach(c =>
-    {
-
-        if (c !== card) c.style.display = "none";
-
-    });
-
-    card.classList.add("camera-expanded");
-
-    icon.className = "ti ti-minimize";
-
-    button.title = "Restore";
-
-    expandedCard = card;
-}
-
-function StartImageRefresh() {
-
-    clearInterval(imageRefreshInterval);
-
-    function RefreshImages() {
-
-        if (!MIP || MIP.length === 0)
+            cards.forEach(function (c)
         {
-            return;
+            if (c !== card) { c.style.display ="none";
+
         }
 
-            MIP.forEach(function (ip_port, index)
-        {
+        }
+    );
 
-            var parts = ip_port.split("_");
+    card.classList.add("camera-expanded" );
 
-            var DVRIP = parts[0];
-            var DVRPORT = parts[1];
-
-            var imagePath = "/PiramalLiveView/GetImage" + "?DVRIP=" + encodeURIComponent(DVRIP) +  "&DVRPORT=" + encodeURIComponent(DVRPORT) + "&CAMNO=" + encodeURIComponent(DDCamNo) + "&t=" + new Date().getTime();
-
-            console.log("Image Path:", imagePath);
-
-            $("#theImg" + (index + 1)).attr("src", imagePath);
-        });
+    if (icon)
+    {
+        icon.className ="ti ti-minimize";
     }
 
-    RefreshImages();
-
-    imageRefreshInterval = setInterval(RefreshImages, 1000);
+    button.title = "Restore";
+    expandedCard =card;
 }
 
+function DownloadSnapshot(cardIndex)
+{
 
-function DownloadSnapshot(camNo) {
+    if (!MIP || !MIP[cardIndex - 1])
+    {
 
-    const split = $("#DVRIDDropDown").val().split('_');
-
-    const DVRIP = split[0];
-    const DVRPORT = split[1];
-
-    const img = document.getElementById("cameraImage" + camNo);
-
-    if (!img || !img.src)
         return;
+    }
+    const dvrData =MIP[cardIndex - 1];
+    const split = dvrData.split("_");
+    const DVRIP =split[0] || "";
+    const DVRPORT =split[1] || "";
+
+
+    if (!DVRIP ||!DVRPORT )
+    {
+
+        return;
+    }
+    const img = document.getElementById("cameraImage" + cardIndex );
+    if ( !img ||!img.src )
+    {
+
+        return;
+    }
 
     const link = document.createElement("a");
-
-    link.href = img.src;
-
-    link.download = `${DVRIP}_${DVRPORT}_Camera${camNo}.jpg`;
-
+    link.href =img.src;
+    link.download =`${DVRIP}_${DVRPORT}_Camera${DDCamNo}.jpg`;
     document.body.appendChild(link);
-
     link.click();
-
     document.body.removeChild(link);
 }
 
-function ClearLiveView() {
+function ClearLiveView(showStoppedMessage = true)
+{
 
-    clearInterval(liveTimerInterval);
-    clearInterval(imageRefreshInterval);
+    StopAllTimers();
 
-    expandedCard = null;
     LIVECAM = null;
+    MIP = [];
+    CameraNo = 0;
+    DDCamNo = "";
+    IPData = "";
+    expandedCard = null;
+    currentClient = "";
+    currentCamera = "";
 
-    $("#lblSiteName").text("-");
-    $("#lblBranchCode").text("-");
-    $("#lblAddress").text("-");
-    $("#lblCameraCount").text("-");
+    // Clear camera grid
 
-    $("#statusID")
-        .removeClass("status-active status-inactive")
-        .text("-");
+    $("#cameraGrid").empty();
 
-    $("#liveStatusContainer").html(`
-        <span class="text-secondary">
-            <i class="ti ti-player-pause"></i>
-            Live View Stopped By User
-        </span>
-    `);
+    // Clear timer/status
 
-    $("#cameraContainer").empty();
+    if (showStoppedMessage)
+    {
+
+        $("#liveStatusContainer").html(`
+
+            <div class="live-status-card">
+
+                <span class="live-status-stopped">
+
+                    <i class="ti ti-player-pause"></i>
+
+                    Live View stopped by user
+
+                </span>
+
+            </div>
+
+        `);
+
+    }
+    else
+    {
+
+        $("#liveStatusContainer").empty();
+
+    }
+
+    $("#clientDropdown").val("Piramal_MFI");
+    $("#cameradropdown").val("1");
+
+}
+
+function StopAllTimers() {
+
+    if ( liveTimerInterval !== null)
+    {
+
+        clearInterval(liveTimerInterval);
+        liveTimerInterval = null;
+
+    }
+
+    clearRefreshTimer();
+
+}
+
+function showLoader() { $("#pageLoader").css( "display", "flex" );
+
+}
+
+function hideLoader()
+{
+
+    $("#pageLoader").hide();
+
+}
+
+function showMessage(message, type)
+{
+    console.log(type + ": " + message);
+}
+
+function escapeHtml(value)
+{
+
+    if ( value === null || value === undefined)
+    {
+
+        return "";
+    }
+
+    return String(value)
+
+        .replace(/&/g, "&amp;")
+        .replace( /</g,"&lt;")
+        .replace( />/g,"&gt;")
+        .replace( /"/g,"&quot;" )
+        .replace(/'/g, "&#039;");
 
 }
