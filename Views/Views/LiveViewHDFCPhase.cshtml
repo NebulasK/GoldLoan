@@ -1,0 +1,1060 @@
+﻿@{
+    ViewData["Title"] = "Views|LiveViewHDFCPhase4";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+<link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@latest/tabler-icons.min.css">
+
+
+<style>
+
+    /* =========================================================
+           MAIN PAGE
+           ========================================================= */
+
+    .page-wrapper {
+        width: 100%;
+        padding: 20px;
+    }
+
+
+    /* =========================================================
+           INPUT
+           ========================================================= */
+
+    .dark-input {
+        background-color: #111827 !important;
+        color: white !important;
+        border: 1px solid rgba(255,255,255,0.20) !important;
+    }
+
+        .dark-input:focus {
+            background-color: #111827 !important;
+            color: white !important;
+            border-color: #3b82f6 !important;
+            box-shadow: none !important;
+        }
+
+        .dark-input option {
+            background: #111827;
+            color: white;
+        }
+
+
+    /* =========================================================
+           LOADER
+           ========================================================= */
+
+    .loader-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(15, 23, 42, 0.75);
+        backdrop-filter: blur(4px);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 99999;
+    }
+
+    .loader-box {
+        text-align: center;
+    }
+
+    .loader-spinner {
+        width: 60px;
+        height: 60px;
+        border: 5px solid rgba(255,255,255,0.15);
+        border-top: 5px solid #3b82f6;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        margin: auto;
+    }
+
+    .loader-text {
+        color: white;
+        margin-top: 12px;
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+    }
+
+    @@keyframes spin {
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+
+    /* =========================================================
+           DASHBOARD CARD
+           ========================================================= */
+
+    .dashboard-card {
+        background: linear-gradient(180deg,#111827,#0f172a);
+        border: 1px solid rgba(255,255,255,.08);
+        border-radius: 16px;
+        padding: 18px;
+        margin-bottom: 20px;
+        box-shadow: 0 8px 25px rgba(0,0,0,.25);
+    }
+
+    .info-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        height: 100%;
+        position: relative;
+    }
+
+        .info-item::after {
+            content: "";
+            position: absolute;
+            right: -15px;
+            top: 10%;
+            width: 1px;
+            height: 80%;
+            background: rgba(255,255,255,0.20);
+        }
+
+    .info-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 14px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 24px;
+        flex-shrink: 0;
+    }
+
+    .info-title {
+        color: #94A3B8;
+        font-size: 13px;
+        margin-bottom: 4px;
+    }
+
+    .info-value {
+        color: #fff;
+        font-size: 14px;
+        font-weight: 450;
+        line-height: 1.4;
+    }
+
+    .blue-card {
+        background: rgba(37,99,235,.18);
+        color: #3B82F6;
+    }
+
+    .purple-card {
+        background: rgba(147,51,234,.18);
+        color: #A855F7;
+    }
+
+    .orange-card {
+        background: rgba(249,115,22,.18);
+        color: #F97316;
+    }
+
+    .green-card {
+        background: rgba(16,185,129,.18);
+        color: #10B981;
+    }
+
+    .cyan-card {
+        background: rgba(6,182,212,.18);
+        color: #06B6D4;
+    }
+
+
+    /* =========================================================
+           STATUS
+           ========================================================= */
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+        .status-badge::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+    .status-active {
+        color: #4ADE80;
+    }
+
+        .status-active::before {
+            background-color: #4ADE80;
+            box-shadow: 0 0 8px rgba(74,222,128,.7);
+        }
+
+    .status-inactive {
+        color: #EF4444;
+    }
+
+        .status-inactive::before {
+            background-color: #EF4444;
+        }
+
+
+    /* =========================================================
+           LIVE STATUS
+           ========================================================= */
+
+    .live-status-card {
+        background: linear-gradient(180deg,#111827,#0f172a);
+        border: 1px solid rgba(255,255,255,.08);
+        border-radius: 14px;
+        padding: 15px 20px;
+        margin-bottom: 20px;
+    }
+
+    .live-status-running {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #4ADE80;
+        font-size: 16px;
+        font-weight: 600;
+        text-shadow: 0 0 6px rgba(74,222,128,.45);
+    }
+
+    .live-status-stopped {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #F87171;
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    #liveTimer {
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+
+
+    /* =========================================================
+           CAMERA GROUP BUTTON AREA
+           ========================================================= */
+
+    .camera-container {
+        width: 100%;
+        margin-top: 20px;
+        margin-bottom: 20px;
+    }
+
+    .camera-group-container {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 12px 15px;
+        background: linear-gradient(180deg,#111827,#0f172a);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 16px;
+        box-shadow: 0 8px 25px rgba(0,0,0,.25);
+        overflow-x: auto;
+    }
+
+    .camera-group-row {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+    }
+
+
+    /* =========================================================
+           CAMERA GROUP BUTTON
+           ========================================================= */
+
+    .camera-box {
+        width: 145px;
+        min-width: 145px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        background: linear-gradient( 135deg, #dc2626, #b91c1c );
+        color: #ffffff;
+        border: 1px solid #ef4444;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 10px rgba(220,38,38,.25);
+        flex-shrink: 0;
+    }
+
+        .camera-box:hover {
+            background: linear-gradient( 135deg, #ef4444, #dc2626 );
+            border-color: #f87171;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(220,38,38,.40);
+        }
+
+        .camera-box.active {
+            background: linear-gradient( 135deg, #16a34a, #15803d ) !important;
+            color: #ffffff !important;
+            border-color: #4ade80 !important;
+            box-shadow: 0 0 0 2px rgba(34,197,94,.25), 0 8px 20px rgba(34,197,94,.35) !important;
+            transform: translateY(-2px);
+        }
+
+        .camera-box i {
+            font-size: 18px;
+        }
+
+
+    /* =========================================================
+           CAMERA PREVIEW AREA
+           ========================================================= */
+
+    .camera-preview-container {
+        display: none;
+        margin-top: 20px;
+        background: linear-gradient( 180deg, #111827, #0f172a );
+        border: 1px solid rgba(255,255,255,.08);
+        border-radius: 16px;
+        padding: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,.30);
+    }
+
+        .camera-preview-container.show {
+            display: block;
+        }
+
+    .selected-camera-title {
+        color: white;
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 12px;
+    }
+
+    .camera-image-frame {
+        background: #020617;
+        padding: 10px;
+        border-radius: 14px;
+        border: 1px solid rgba(255,255,255,0.08);
+        width: 100%;
+    }
+
+
+    /* =========================================================
+           CAMERA GRID
+           ========================================================= */
+
+    .camera-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+        width: 100%;
+    }
+
+
+    /* =========================================================
+           CAMERA CARD
+           ========================================================= */
+
+    .camera-card {
+        position: relative;
+        background: linear-gradient( 180deg, #111827, #0f172a );
+        border: 1px solid rgba(255,255,255,.08);
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 8px 25px rgba(0,0,0,.30);
+        transition: all .25s ease;
+        min-width: 0;
+    }
+
+        .camera-card:hover {
+            border-color: rgba(59,130,246,.45);
+            box-shadow: 0 10px 30px rgba(0,0,0,.40);
+        }
+
+
+    /* =========================================================
+           CAMERA HEADER
+           ========================================================= */
+
+    .camera-header {
+        height: 45px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 12px;
+        background: rgba(15,23,42,.95);
+        border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    .camera-live {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: #4ADE80;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: .5px;
+    }
+
+        .camera-live i {
+            font-size: 8px;
+            color: #4ADE80;
+            animation: liveBlink 1.2s infinite;
+        }
+
+    @@keyframes liveBlink {
+        0%, 100% {
+            opacity: 1;
+        }
+
+        50% {
+            opacity: .3;
+        }
+    }
+
+
+    /* =========================================================
+           CAMERA ACTIONS
+           ========================================================= */
+
+    .camera-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .camera-action-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 7px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #cbd5e1;
+        background: rgba(255,255,255,.06);
+        border: 1px solid rgba(255,255,255,.10);
+        cursor: pointer;
+        transition: all .2s ease;
+    }
+
+        .camera-action-btn:hover {
+            color: white;
+            background: #2563eb;
+            border-color: #3b82f6;
+        }
+
+        .camera-action-btn i {
+            font-size: 16px;
+        }
+
+
+    /* =========================================================
+           CAMERA IMAGE
+           ========================================================= */
+
+    .camera-image {
+        position: relative;
+        width: 100%;
+        height: 300px;
+        background: #000;
+        overflow: hidden;
+    }
+
+    .camera-preview {
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+        display: block;
+        background: #000;
+    }
+
+
+    /* =========================================================
+           CAMERA FOOTER
+           ========================================================= */
+
+    .camera-footer {
+        height: 42px;
+        display: flex;
+        align-items: center;
+        padding: 0 14px;
+        color: #e2e8f0;
+        font-size: 13px;
+        font-weight: 600;
+        background: rgba(15,23,42,.95);
+        border-top: 1px solid rgba(255,255,255,.08);
+    }
+
+
+    /* =========================================================
+           EXPANDED CAMERA
+           ========================================================= */
+
+    .camera-card.camera-expanded {
+        grid-column: 1 / -1;
+    }
+
+        .camera-card.camera-expanded .camera-image {
+            height: 650px;
+        }
+
+
+    /* =========================================================
+           NO CAMERA
+           ========================================================= */
+
+    .no-camera {
+        color: #94A3B8;
+        padding: 30px;
+        text-align: center;
+        width: 100%;
+    }
+
+
+    /* =========================================================
+           RESPONSIVE
+           ========================================================= */
+
+    @@media(max-width:1200px) {
+
+        .camera-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .camera-image {
+            height: 260px;
+        }
+    }
+
+
+    @@media(max-width:768px) {
+
+        .page-wrapper {
+            padding: 10px;
+        }
+
+        .camera-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .camera-image {
+            height: 300px;
+        }
+
+        .camera-card.camera-expanded .camera-image {
+            height: 450px;
+        }
+
+        .camera-group-row {
+            overflow-x: auto;
+        }
+
+        .camera-box {
+            width: 135px;
+            min-width: 135px;
+        }
+    }
+
+
+    @@media(max-width:480px) {
+
+        .camera-box {
+            width: 125px;
+            min-width: 125px;
+            height: 44px;
+            font-size: 12px;
+        }
+
+        .camera-image {
+            height: 240px;
+        }
+
+        .camera-card.camera-expanded .camera-image {
+            height: 350px;
+        }
+    }
+
+</style>
+
+
+<div id="mainContent">
+
+    <div class="page-wrapper">
+
+        <!-- =====================================================
+             PAGE TITLE
+             ===================================================== -->
+
+        <div class="d-flex align-items-center mb-4">
+
+            <i class="bi bi-camera-reels text-primary fs-4 me-2"></i>
+
+            <h4 class="mb-0">
+                Live View HDFC Phase 4
+            </h4>
+
+        </div>
+
+
+        <hr style="
+            border:none;
+            height:1px;
+            background:rgba(255,255,255,0.20);
+            margin:10px 0 20px 0;">
+
+
+        <!-- =====================================================
+             LOADER
+             ===================================================== -->
+
+        <div id="pageLoader"
+             class="loader-overlay">
+
+            <div class="loader-box">
+
+                <div class="loader-spinner"></div>
+
+                <div class="loader-text">
+                    Loading data...
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =====================================================
+             FILTER SECTION
+             ===================================================== -->
+
+        <div class="row mb-3">
+
+            <!-- CLIENT -->
+
+            <div class="col-md-2">
+
+                <label class="text-white fw-semibold mb-1">
+
+                    <i class="ti ti-user-square fs-5 me-1"></i>
+
+                    Select Client
+
+                </label>
+
+                <select class="form-select dark-input"
+                        id="clientDropdown">
+
+                    @foreach (var item in ViewBag.ClientList)
+                    {
+                        <option value="@item.ClientCode">
+                            @item.ClientName
+                        </option>
+                    }
+
+                </select>
+
+            </div>
+
+
+            <!-- BRANCH -->
+
+            <div class="col-md-2">
+
+                <label class="text-white fw-semibold mb-1">
+
+                    <i class="ti ti-building-bank fs-5 me-1"></i>
+
+                    Select Branch Code
+
+                </label>
+
+                <select class="form-select dark-input"
+                        id="branchCodeDropDown">
+
+                    <option value="">
+                        Select
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- SITE -->
+
+            <div class="col-md-2">
+
+                <label class="text-white fw-semibold mb-1">
+
+                    <i class="ti ti-map-pin fs-5 me-1"></i>
+
+                    Select Site
+
+                </label>
+
+                <select class="form-select dark-input"
+                        id="siteDropDown">
+
+                    <option value="">
+                        Select
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- PANEL -->
+
+            <div class="col-md-2">
+
+                <label class="text-white fw-semibold mb-1">
+
+                    <i class="ti ti-app-window fs-5 me-1"></i>
+
+                    Select Panel ID
+
+                </label>
+
+                <select class="form-select dark-input"
+                        id="panelIDDropDown">
+
+                    <option value="">
+                        Select
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- DVR -->
+
+            <div class="col-md-2">
+
+                <label class="text-white fw-semibold mb-1">
+
+                    <i class="ti ti-video fs-5 me-1"></i>
+
+                    Select DVR
+
+                </label>
+
+                <select class="form-select dark-input"
+                        id="DVRIDDropDown">
+
+                    <option value="">
+                        Select
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- SHOW -->
+
+            <div class="col-md-1 pt-4">
+
+                <button class="btn btn-primary w-100"
+                        id="showBtn">
+
+                    <i class="bi bi-search"></i>
+
+                    Show
+
+                </button>
+
+            </div>
+
+
+            <!-- CLEAR -->
+
+            <div class="col-md-1 pt-4">
+
+                <button id="clearBtn"
+                        class="btn btn-danger w-100">
+
+                    <i class="bi bi-x-lg"></i>
+
+                    Clear
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <hr style="
+            border:none;
+            height:1px;
+            background:rgba(255,255,255,0.20);
+            margin:10px 0 20px 0;">
+
+
+        <!-- =====================================================
+             SITE INFORMATION
+             ===================================================== -->
+
+        <div class="dashboard-card">
+
+            <div class="row g-4">
+
+                <!-- SITE NAME -->
+
+                <div class="col-xl-2 col-md-6">
+
+                    <div class="info-item">
+
+                        <div class="info-icon blue-card">
+
+                            <i class="ti ti-building-community"></i>
+
+                        </div>
+
+                        <div>
+
+                            <div class="info-title">
+                                Site Name
+                            </div>
+
+                            <div class="info-value"
+                                 id="lblSiteName">
+                                -
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- BRANCH -->
+
+                <div class="col-xl-2 col-md-6">
+
+                    <div class="info-item">
+
+                        <div class="info-icon purple-card">
+
+                            <i class="ti ti-building-bank"></i>
+
+                        </div>
+
+                        <div>
+
+                            <div class="info-title">
+                                Branch Code
+                            </div>
+
+                            <div class="info-value"
+                                 id="lblBranchCode">
+                                -
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ADDRESS -->
+
+                <div class="col-xl-4 col-md-12">
+
+                    <div class="info-item">
+
+                        <div class="info-icon orange-card">
+
+                            <i class="ti ti-map-pin"></i>
+
+                        </div>
+
+                        <div>
+
+                            <div class="info-title">
+                                Address
+                            </div>
+
+                            <div class="info-value"
+                                 id="lblAddress">
+                                -
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- STATUS -->
+
+                <div class="col-xl-2 col-md-6">
+
+                    <div class="info-item">
+
+                        <div class="info-icon green-card">
+
+                            <i class="ti ti-check"></i>
+
+                        </div>
+
+                        <div>
+
+                            <div class="info-title">
+                                Status
+                            </div>
+
+                            <div class="status-badge"
+                                 id="statusID">
+                                -
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- CAMERA COUNT -->
+
+                <div class="col-xl-1 col-md-3">
+
+                    <div class="info-item">
+
+                        <div class="info-icon cyan-card">
+
+                            <i class="ti ti-camera"></i>
+
+                        </div>
+
+                        <div>
+
+                            <div class="info-title">
+                                Cameras
+                            </div>
+
+                            <div class="info-value"
+                                 id="lblCameraCount">
+                                -
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =====================================================
+             LIVE STATUS
+             ===================================================== -->
+
+        <div id="liveStatusContainer"></div>
+
+
+        <hr style="
+            border:none;
+            height:1px;
+            background:rgba(255,255,255,0.20);
+            margin:10px 0 20px 0;">
+
+
+        <!-- =====================================================
+             CAMERA SECTION
+             ===================================================== -->
+
+        <div class="row"
+             style="margin-bottom:20px;margin-left:4px;">
+
+            <div class="col-12">
+
+
+                <!-- =================================================
+                     CAMERA GROUP BUTTONS
+
+                     Example:
+                     Cam 1-4
+                     Cam 5-8
+                     Cam 9-12
+                     ================================================= -->
+
+                <div id="cameraContainer"
+                     class="camera-container">
+                </div>
+
+
+                <!-- =================================================
+                     SELECTED CAMERA GROUP PREVIEW
+                     ================================================= -->
+
+                <div id="cameraPreviewContainer"
+                     class="camera-preview-container">
+
+                    <div class="selected-camera-title">
+
+                        <i class="ti ti-camera me-2"></i>
+
+                        <span id="selectedCameraTitle">
+                            Camera Group
+                        </span>
+
+                    </div>
+
+
+                    <div class="camera-image-frame">
+
+                        <div id="cameraGrid"
+                             class="camera-grid">
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+
+    <script src="~/js/LiveViewHDFCPhase.js"></script>
+
+}
