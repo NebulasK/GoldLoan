@@ -1,0 +1,557 @@
+﻿@{
+    ViewData["Title"] = "Views|Piramal Data Chart";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@latest/tabler-icons.min.css">
+
+<style>
+
+    .page-wrapper {
+        width: 100%;
+        padding: 20px;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .dark-input {
+        background-color: #111827;
+        color: white;
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+
+        .dark-input:focus {
+            background-color: #111827;
+            color: white;
+            border-color: #3b82f6;
+            box-shadow: none;
+        }
+    /* Drop Down */
+
+    .dark-select {
+        background-color: #111827;
+        color: #fff;
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+
+        .dark-select:focus {
+            background-color: #111827;
+            color: #fff;
+            border-color: #3b82f6;
+            box-shadow: none;
+        }
+
+        .dark-select option {
+            background-color: #111827;
+            color: #fff;
+        }
+
+    /* DataTables dark fix */
+    .dataTables_wrapper {
+        color: white;
+    }
+
+        .dataTables_wrapper .dataTables_filter {
+            float: right !important;
+            text-align: right !important;
+            margin-bottom: 10px;
+        }
+
+    table.dataTable {
+        color: white !important;
+    }
+
+    .pagination .page-link {
+        background: #111827;
+        color: white;
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .pagination .page-item.active .page-link {
+        background: #3b82f6;
+        border-color: #3b82f6;
+    }
+
+    .btn-dark-green {
+        background-color: #16a34a;
+        color: white;
+        border: none;
+    }
+
+        .btn-dark-green:hover {
+            background-color: #15803d;
+            color: white;
+        }
+
+    .dataTables_length label {
+        display: flex !important;
+        align-items: center;
+        gap: 8px;
+        color: white;
+        white-space: nowrap; /* ✅ prevents breaking/wrapping */
+    }
+
+    .dataTables_length select {
+        width: auto !important; /* ✅ IMPORTANT */
+        display: inline-block !important;
+        background: #111827 !important;
+        color: white !important;
+        border: 1px solid rgba(255,255,255,0.2) !important;
+        padding: 4px 8px;
+        border-radius: 4px;
+    }
+
+    .card-box {
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 10px;
+        padding: 20px;
+        text-align: center;
+    }
+
+    table.dataTable thead {
+        background: #0f172a;
+    }
+
+        table.dataTable thead th {
+            color: #ffffff;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+            padding-right: 20px;
+        }
+
+        /* Sorting arrows */
+        table.dataTable thead .sorting:after {
+            content: "⇅";
+            color: #64748b;
+            font-size: 10px;
+            margin-left: 6px;
+        }
+
+        table.dataTable thead .sorting_asc:after {
+            content: "▲";
+            color: #3b82f6;
+            margin-left: 6px;
+        }
+
+        table.dataTable thead .sorting_desc:after {
+            content: "▼";
+            color: #3b82f6;
+            margin-left: 6px;
+        }
+
+        table.dataTable thead th {
+            background: #111827 !important;
+            color: #ffffff !important;
+            border-bottom: 2px solid #3b82f6 !important;
+            font-weight: 600;
+            padding: 12px 10px;
+        }
+
+    /* subtle row separation */
+    table.dataTable tbody tr {
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    table.dataTable th,
+    table.dataTable td {
+        white-space: nowrap;
+    }
+
+        table.dataTable th:nth-child(1),
+        table.dataTable td:nth-child(1) {
+            min-width: 220px;
+        }
+
+    table.dataTable th,
+    table.dataTable td {
+        text-align: left !important;
+    }
+
+    table.dataTable {
+        border-collapse: collapse;
+    }
+
+        table.dataTable th,
+        table.dataTable td {
+            text-align: left !important;
+            padding: 10px;
+            border-right: 1px solid rgba(255,255,255,0.08);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+            table.dataTable th:last-child,
+            table.dataTable td:last-child {
+                border-right: none;
+            }
+
+    /* Loader Overlay */
+    .loader-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(15, 23, 42, 0.75); /* dark transparent */
+        backdrop-filter: blur(4px);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 99999;
+    }
+
+    /* Loader Box */
+    .loader-box {
+        text-align: center;
+    }
+
+    /* Spinner */
+    .loader-spinner {
+        width: 60px;
+        height: 60px;
+        border: 5px solid rgba(255,255,255,0.15);
+        border-top: 5px solid #3b82f6;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        margin: auto;
+    }
+
+    /* Text */
+    .loader-text {
+        color: white;
+        margin-top: 12px;
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+    }
+
+    @@keyframes spin {
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    .dark-modal {
+        background: #111827;
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 14px;
+        color: white;
+    }
+
+    .dark-modal-header {
+        background: #0f172a;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .page-blur {
+        filter: blur(6px);
+        transition: filter 0.2s ease-in-out;
+        pointer-events: none;
+        user-select: none;
+    }
+
+    .camera-image-frame {
+        background: rgba(255,255,255,0.03);
+        padding: 10px;
+        border-radius: 14px;
+        border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .modal-content.dark-modal {
+        background: #111827;
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .dark-modal-header {
+        background: #0f172a;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .dark-input {
+        background-color: #111827;
+        color: white;
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+
+
+    .ticket-tab {
+        position: relative;
+        background: none;
+        border: none;
+        color: #cbd5e1;
+        padding: 14px 22px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 15px;
+        transition: .3s;
+    }
+
+        .ticket-tab:hover {
+            color: #fff;
+        }
+
+        .ticket-tab.active {
+            color: #fff;
+        }
+
+            .ticket-tab.active::after {
+                content: "";
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: -1px;
+                height: 3px;
+                border-radius: 10px;
+                background: #3b82f6;
+            }
+
+            .ticket-tab.active::before {
+                content: "";
+                position: absolute;
+                left: 50%;
+                transform: translateX(-50%);
+                bottom: 0;
+                width: 90%;
+                height: 26px;
+                background: linear-gradient( to top, rgba(59,130,246,.45), rgba(59,130,246,.18), transparent );
+                filter: blur(8px);
+                pointer-events: none;
+            }
+
+        .ticket-tab::before,
+        .ticket-tab::after {
+            transition: .35s ease;
+        }
+
+    .tabs-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .tab-divider {
+        width: 1px;
+        height: 42px;
+        background: linear-gradient( to bottom, transparent, rgba(59,130,246,.7), transparent );
+        box-shadow: 0 0 8px rgba(59,130,246,.4);
+    }
+
+    .ticket-tabs {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin: 0;
+        border: none;
+    }
+
+</style>
+
+<div id="mainContent">
+    <div class="page-wrapper">
+
+        <!-- ===========================
+             Page Header
+        =========================== -->
+
+        <div class="d-flex align-items-center mb-4">
+            <i class="bi bi-file-earmark-text text-primary fs-4 me-2"></i>
+            <h5 class="mb-0"> Piramal Data Chart </h5>
+        </div>
+
+        <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+
+        <!-- CLIENT DROPDOWN -->
+        <div class="row mb-3">
+
+            <div class="col-md-2">
+                <label class="text-white fw-semibold mb-1">
+                    Select Client
+                </label>
+                <select class="form-select dark-input" id="clientDropdown">
+                    @foreach (var item in ViewBag.ClientList)
+                    {
+                        <option value="@item.ClientCode">
+                            @item.ClientName
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="text-white fw-semibold mb-1">
+                    Select ATM
+                </label>
+                <select class="form-select dark-select" id="cmbBranch">
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="text-white fw-semibold mb-1">
+                    Select Site
+                </label>
+                <select class="form-select dark-select" id="ddlSites">
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="text-white fw-semibold mb-1">
+                    Select Alarm
+                </label>
+                <select class="form-select dark-select" id="ddlAlarm">
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <div class="form-group">
+                    <label class="text-light">From Date</label>
+                    <input type="date" class="form-control dark-input datepicker" id="txtDate" placeholder="Enter From Date" />
+                    <input type="text" class="form-control dark-input" id="trnTime" placeholder="Enter Time" />
+                </div>
+            </div>
+
+            <div class="col-md-2">
+                <div class="form-group">
+                    <label class="text-light"> To Date</label>
+                    <input type="date" class="form-control dark-input datepicker" id="txtDateTo" placeholder="Enter To Date" />
+                    <input type="text" class="form-control dark-input" id="trnTimeTo" placeholder="Enter To Time" />
+                </div>
+            </div>
+
+        </div>
+
+        <row class="row mb-3">
+
+            <div class="col-12 d-flex justify-content-center gap-3">
+                <button class="btn btn-primary px-4" id="btnShow">
+                    <i class="bi bi-save"></i> Show
+                </button>
+            </div>
+
+        </div>
+        <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+        <div class="d-flex align-items-center mb-4">
+        <i class="bi bi-file-earmark-text text-primary fs-4 me-2"></i>
+        <h5 class="mb-0">
+            Site vs Total Alerts (Excluding Office Open & Office Close)
+        </h5>
+    </div>
+
+    <div style="height: 350px; position: relative;">
+        <canvas id="siteAlertChart"></canvas>
+    </div>
+
+        <!-- ===========================
+             Loader
+        =========================== -->
+
+        <div id="pageLoader" class="loader-overlay">
+            <div class="loader-box">
+                <div class="loader-spinner"></div>
+                <div class="loader-text">Loading data...</div>
+            </div>
+        </div>
+
+        <!-- ===========================
+             Action Buttons
+        =========================== -->
+
+        <div class="row mb-3">
+            <div class="col-12 d-flex justify-content-end">
+                <button class="btn btn-success" id="excelBtn">
+                    <i class="bi bi-file-earmark-excel-fill me-1"></i> Excel
+                </button>
+            </div>
+        </div>
+
+        <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+
+        <!-- ===========================
+            Data Table
+        =========================== -->
+
+        <div class="card-box">
+            <div class="table-responsive">
+                <table id="tblTickets" class="table table-dark table-striped table-hover w-100 datatable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Location</th>
+                            <th> Alert Type</th>
+                            <th> Start DateTime</th>
+                            <th> Ticket Receive DateTime</th>
+                            <th> Status Datetime</th>
+                            <th>DVR IP</th>
+                            <th>Panel ID</th>
+                            <th>Remark</th>
+                            <th> TicketID </th>
+                            <th></th>
+                            <th> Closed By </th>
+                        </tr>
+                    </thead>
+                    <tbody> </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="row mb-3">
+
+            <div class="col-md-6">
+                <div class="d-flex align-items-center mb-4">
+                    <i class="bi bi-file-earmark-text text-primary fs-4 me-2"></i>
+                    <h5 class="mb-0">Pie Chart</h5>
+                </div>
+
+                <div style="height: 350px; position: relative;">
+                    <canvas id="alertChart"></canvas>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="d-flex align-items-center mb-4">
+                    <i class="bi bi-file-earmark-text text-primary fs-4 me-2"></i>
+                    <h5 class="mb-0">Bar Chart</h5>
+                </div>
+
+                <div style="height: 350px; position: relative;">
+                    <canvas id="alertChart1"></canvas>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- XLSX -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <!-- Chart.js - MUST load before PiramalDataChart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+    <!-- Chart DataLabels -->
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+
+    <!-- DataTables -->
+    <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+
+    <!-- Check libraries -->
+    <script>
+        console.log("========== LIBRARY TEST ==========");
+        console.log("Chart.js:", typeof window.Chart);
+        console.log("ChartDataLabels:", typeof window.ChartDataLabels);
+        console.log("XLSX:", typeof window.XLSX);
+        console.log("==================================");
+    </script>
+
+    <!-- Your JS MUST BE LAST -->
+    <script src="~/js/PiramalDataChart.js"></script>
+}
