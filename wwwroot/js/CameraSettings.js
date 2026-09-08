@@ -20,18 +20,6 @@ $(document).ready(function () {
     LoadSiteComboAsClient($("#cmbClientMaster").val());
 });
 
-// $("#cmbClientMaster, #cmbBranch, #ddlSites").on("change click", function () {
-
-//     if ($(this).attr("id") === "cmbClientMaster") {
-//         sessionStorage.setItem("selectedClient", $(this).val());
-//     }
-//     LoadBranchAsClientwise($("#cmbClientMaster").val());
-//     LoadSiteComboAsClient($("#cmbClientMaster").val());
-//     if ($(this).attr("id") === "ddlSites") {
-//         LoadDVRComboAsSiteWise($(this).val());
-//     }
-// });
-
 // Client Change
 $("#cmbClientMaster").on("change", function () {
 

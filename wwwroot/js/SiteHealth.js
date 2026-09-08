@@ -352,12 +352,6 @@ $(document).on("click", ".view-dvr-info", function () {
     let dvrport = $(this).attr("data-dvrport");
     let sitename = $(this).attr("data-sitename");
 
-    console.log("DVR IP:", dvrip);
-    console.log("Client Site:", clientSite);
-    console.log("DVR Port:", dvrport);
-    console.log("Site Name:", sitename);
-
-
     OpenDvrInfo(dvrip, clientSite, dvrport, sitename);
 });
 
