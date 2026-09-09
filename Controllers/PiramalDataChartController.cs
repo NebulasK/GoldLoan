@@ -6,6 +6,7 @@ using ICMS.Services;
 using Microsoft.AspNetCore.Mvc;
 using System.Data;
 using System.Data.SqlClient;
+using System.Globalization;
 using System.Net;
 
 namespace ICMS.Controllers
@@ -165,5 +166,298 @@ namespace ICMS.Controllers
             }
             return Json(data);
         }
+
+        // ============================================================
+        // PAGE
+        // ============================================================
+
+        [HttpGet]
+        public IActionResult Index(string ip, string ticketid, string tickettime, string alarmtype)
+        {
+            ViewBag.Ip = ip;
+            ViewBag.TicketId = ticketid;
+            ViewBag.TicketTime = tickettime;
+            ViewBag.AlarmType = alarmtype;
+            return View();
+        }
+
+
+        // ============================================================
+        // GET TICKET DETAILS + DVR IMAGES
+        // ============================================================
+
+        [HttpGet]
+        public IActionResult GetVideoVerification(string ip, string ticketid, string tickettime, string alarmtype)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(ticketid))
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Ticket ID is required."
+                    });
+                }
+
+                // ----------------------------------------------------
+                // Parse Ticket Time
+                // ----------------------------------------------------
+
+                DateTime parsedTicketTime;
+                if (!TryParseTicketTime(tickettime, out parsedTicketTime))
+                {
+                    parsedTicketTime = DateTime.Now;
+                }
+
+                // ----------------------------------------------------
+                // Get Comments + Status
+                // ----------------------------------------------------
+                string comments = "";
+                string status = "";
+
+                using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
+                {
+                    con.Open();
+                    string sql = "";
+                    if (alarmtype == "V" || alarmtype == "N")
+                    {
+                        sql = @"SELECT TOP 1 ID, DVR_IP, REMARK, ALARM_STATUS FROM ALARM_DETAIL WHERE TICKET_ID = @TicketID";
+                    }
+                    else if (alarmtype == "S")
+                    {
+                        sql = @"SELECT TOP 1 ID, DVR_IP, REMARK, ALARM_STATUS FROM ALARM_DETAIL_SERVICE WHERE TICKET_ID = @TicketID";
+                    }
+                    else
+                    {
+                        return Json(new
+                        {
+                            success = false,
+                            message = "Invalid alarm type."
+                        });
+                    }
+
+
+                    using (SqlCommand command = new SqlCommand(sql, con))
+                    {
+                        command.Parameters.Add("@TicketID", SqlDbType.VarChar).Value = ticketid;
+                        using (SqlDataReader reader = command.ExecuteReader())
+                        {
+                            if (reader.Read())
+                            {
+                                comments = reader["REMARK"]?.ToString() ?? "";
+                                status = reader["ALARM_STATUS"]?.ToString() ?? "";
+                            }
+                        }
+                    }
+                }
+
+                // ----------------------------------------------------
+                // Get DVR Images
+                // ----------------------------------------------------
+
+                List<object> images = GetDvrImages(ticketid, parsedTicketTime);
+
+                return Json(new
+                {
+                    success = true,
+                    ticketId = ticketid,
+                    ticketTime = parsedTicketTime.ToString("dd/MM/yyyy HH:mm:ss"),
+                    status = status,
+                    comments = comments,
+                    images = images
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
+        }
+
+
+        // ============================================================
+        // GET DVR IMAGES
+        // ============================================================
+
+        private List<object> GetDvrImages(string ticketId, DateTime ticketTime)
+        {
+            var images = new List<object>();
+
+            string ticketDate = ticketTime.ToString("yyyyMMdd");
+
+            // Same logic as old:
+            // DVRImages-YYYYMMDD
+            string tableName = "DVRImages-" + ticketDate;
+
+            using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("DVRDATAConnection")))
+            {
+                con.Open();
+
+                // Since table name is generated only from
+                // yyyyMMdd, it cannot contain arbitrary user input.
+
+                string sql = $@" SELECT PullDateTime, DvrImage FROM [{tableName}] WHERE TicketID = @TicketID  ORDER BY srNo ASC";
+
+                using (SqlCommand command = new SqlCommand(sql, con))
+                {
+                    command.Parameters.Add("@TicketID", SqlDbType.VarChar).Value = ticketId;
+
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            if (reader["DvrImage"] == DBNull.Value)
+                                continue;
+
+                            byte[] imageBytes = (byte[])reader["DvrImage"];
+
+                            string base64 = Convert.ToBase64String(imageBytes);
+                            images.Add(new
+                            {
+                                pullDateTime = Convert.ToDateTime(reader["PullDateTime"]).ToString("dd/MM/yyyy HH:mm:ss"),
+                                image = "data:image/jpeg;base64," + base64
+                            });
+                        }
+                    }
+                }
+            }
+            return images;
+        }
+
+
+        // ============================================================
+        // UPDATE COMMENTS + STATUS
+        // ============================================================
+
+        [HttpPost]
+        public IActionResult UpdateVideoVerification([FromBody] VideoVerificationUpdateModel model)
+        {
+            try
+            {
+                if (model == null)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Invalid request."
+                    });
+                }
+
+                if (string.IsNullOrWhiteSpace(model.TicketId))
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Ticket ID is required."
+                    });
+                }
+
+                if (string.IsNullOrWhiteSpace(model.Comments))
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Comments cannot be blank."
+                    });
+                }
+
+                using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
+                {
+                    con.Open();
+                    string sql;
+
+                    // ------------------------------------------------
+                    // V / N
+                    // ------------------------------------------------
+
+                    if (model.AlarmType == "V" || model.AlarmType == "N")
+                    {
+                        sql = @"UPDATE ALARM_DETAIL SET REMARK = @Comments,ALARM_STATUS = @Status,STATUS_DATETIME = @CurrentTime WHERE TICKET_ID = @TicketID";
+                    }
+
+                    // ------------------------------------------------
+                    // S
+                    // ------------------------------------------------
+
+                    else if (model.AlarmType == "S")
+                    {
+                        sql = @"UPDATE ALARM_DETAIL_SERVICE SET REMARK = @Comments, ALARM_STATUS = @Status,STATUS_DATETIME = @CurrentTime WHERE ID = @TicketID";
+                    }
+
+                    else
+                    {
+                        return Json(new
+                        {
+                            success = false,
+                            message = "Invalid alarm type."
+                        });
+                    }
+
+                    using (SqlCommand command = new SqlCommand(sql, con))
+                    {
+                        command.Parameters.Add("@Comments", SqlDbType.NVarChar).Value = model.Comments;
+                        command.Parameters.Add("@Status", SqlDbType.VarChar).Value = model.Status;
+                        command.Parameters.Add("@CurrentTime", SqlDbType.DateTime).Value = DateTime.Now;
+                        command.Parameters.Add("@TicketID", SqlDbType.VarChar).Value = model.TicketId;
+
+                        int rows = command.ExecuteNonQuery();
+
+                        if (rows == 0)
+                        {
+                            return Json(new
+                            {
+                                success = false,
+                                message = "No ticket record was updated."
+                            });
+                        }
+                    }
+                }
+                return Json(new
+                {
+                    success = true,
+                    message = "Comments Updated Successfully !!!"
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
+        }
+
+        // ============================================================
+        // TICKET TIME PARSER
+        // ============================================================
+
+        private bool TryParseTicketTime(string value, out DateTime result)
+        {
+            result = DateTime.MinValue;
+            if (string.IsNullOrWhiteSpace(value))
+                return false;
+
+            string[] formats = { "yyyyMMddHH:mm:ss", "yyyyMMddHHmmss", "yyyyMMddHH:mm:ss", };
+
+            return DateTime.TryParseExact(value, formats, CultureInfo.InvariantCulture, DateTimeStyles.None, out result);
+        }
+    }
+
+    // ================================================================
+    // UPDATE MODEL
+    // ================================================================
+
+    public class VideoVerificationUpdateModel
+    {
+        public string TicketId { get; set; }
+        public string AlarmType { get; set; }
+        public string Comments { get; set; }
+        public string Status { get; set; }
     }
 }
+

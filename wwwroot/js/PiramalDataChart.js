@@ -624,7 +624,8 @@ function LoadReport(param, param2, param3, dvrIp) {
                 // CAMERA FEED LINK
                 //================================================
 
-                var cameraFeed = '<a href="javascript:void(0);" class="view-dvr-info" data-ip="' + item.ip + '" data-ticketid="' + item.ticketid + '" data-tickettime="' + tm + '" data-alarmtype="' + item.alarmType + '" data-location="' + item.site + '" style="text-decoration: underline; color:#0d6efd; cursor:pointer;"> Camera Feed</a>';
+                // var cameraFeed = '<a href="javascript:void(0);" class="view-dvr-info" data-ip="' + item.ip + '" data-ticketid="' + item.ticketid + '" data-tickettime="' + tm + '" data-alarmtype="' + item.alarmType + '" data-location="' + item.site + '" style="text-decoration: underline; color:#0d6efd; cursor:pointer;"> Camera Feed</a>';
+                var cameraFeed = '<a href="javascript:void(0);" class="view-dvr-info" data-ip="' + encodeURIComponent(ip) + '" data-ticketid="' + encodeURIComponent(ticketid) + '" data-tickettime="' + encodeURIComponent(tm) + '" data-alarmtype="V" data-location="' + encodeURIComponent(site) + '" style="text-decoration:underline;color:#0d6efd;cursor:pointer;"> Camera Feed </a>';
 
                 //================================================
                 // DATATABLE ROW
@@ -683,7 +684,7 @@ function LoadReport(param, param2, param3, dvrIp) {
 
             var siteColors = generateColors(siteLabels.length);
 
-            // renderSiteAlertBarChart(siteLabels, siteData, siteColors);
+            renderSiteAlertBarChart(siteLabels, siteData, siteColors);
 
 
             //====================================================
@@ -808,19 +809,13 @@ let alertChart = null;
 
 function renderAlertPieChart(labels, data, colors) {
 
-    console.log("renderAlertPieChart called");
-    console.log("Chart:", typeof window.Chart);
-
     if (typeof window.Chart === "undefined") {
-        console.error("Chart.js is NOT loaded.");
-        alert("Chart.js is not loaded. Please check browser Console/Network.");
         return;
     }
 
     const canvas = document.getElementById("alertChart");
 
     if (!canvas) {
-        console.error("Canvas #alertChart not found.");
         return;
     }
 
@@ -1007,20 +1002,6 @@ var siteAlertChartInstance = null;
 
 function renderSiteAlertBarChart(labels, data, colors) {
 
-    const placeholder = document.getElementById('chartPlaceholder');
-    const canvas = document.getElementById('siteAlertChart');
-
-    // Show placeholder if no data
-    if (data.length === 0) {
-        placeholder.style.display = 'block';
-        canvas.style.display = 'none';
-        return; // no chart to render
-    }
-
-    // Hide placeholder and show canvas
-    placeholder.style.display = 'none';
-    canvas.style.display = 'block';
-
     const ctx2 = $('#siteAlertChart')[0].getContext('2d');
 
     // Destroy previous instance if exists
@@ -1035,8 +1016,6 @@ function renderSiteAlertBarChart(labels, data, colors) {
             datasets: [{
                 label: 'Total Alerts',
                 data: data,
-                //backgroundColor: colors,
-                //borderColor: colors,
                 backgroundColor: '#1982C4', // custom color
                 borderColor: '#1982C4',     // custom color
                 borderWidth: 1
@@ -1086,4 +1065,253 @@ function renderSiteAlertBarChart(labels, data, colors) {
             }
         }
     });
+}
+
+// ============================================================
+// CAMERA FEED CLICK
+// ============================================================
+
+$(document).on("click", ".view-dvr-info", function () {
+
+    var link = $(this);
+
+    var ip = decodeURIComponent(link.attr("data-ip") || "");
+    var ticketId = decodeURIComponent(link.attr("data-ticketid") || "");
+    var ticketTime = decodeURIComponent(link.attr("data-tickettime") || "");
+    var alarmType = decodeURIComponent(link.attr("data-alarmtype") || "");
+    var location = decodeURIComponent(link.attr("data-location") || "");
+
+    var formatted = ticketTime.substring(6, 8) + "/" + ticketTime.substring(4, 6) + "/" + ticketTime.substring(0, 4) + " " + ticketTime.substring(8, 10) + ":" + ticketTime.substring(10, 12) + ":" + ticketTime.substring(12, 14);
+
+    // --------------------------------------------------------
+    // Set modal information
+    // --------------------------------------------------------
+
+    $("#modalTicketId").text(ticketId);
+    $("#modalTicketTime").text(formatted);
+    $("#modalLocation").text(location);
+    $("#modalDvrIp").text(ip);
+    $("#modalAlarmType").text(alarmType);
+
+    // --------------------------------------------------------
+    // Save values for Update
+    // --------------------------------------------------------
+
+    $("#cameraFeedModal").data("ticketid", ticketId);
+    $("#cameraFeedModal").data("alarmtype", alarmType);
+    $("#cameraFeedModal").data("ip", ip);
+    $("#cameraFeedModal").data("tickettime", ticketTime);
+
+    // --------------------------------------------------------
+    // Reset modal
+    // --------------------------------------------------------
+
+    $("#cameraFeedLoader").show();
+    $("#cameraImageContainer").hide();
+    $("#noCameraImage").hide();
+    $("#cameraImageGallery").empty();
+    $("#modalComments").val("");
+    $("#modalStatus").val("Attended");
+
+    // --------------------------------------------------------
+    // Open Bootstrap modal
+    // --------------------------------------------------------
+
+    var modalElement = document.getElementById("cameraFeedModal");
+    var modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+    modal.show();
+
+    // --------------------------------------------------------
+    // Load camera data
+    // --------------------------------------------------------
+
+    loadCameraFeed(ip, ticketId, ticketTime, alarmType);
+});
+
+// ============================================================
+// LOAD CAMERA FEED
+// ============================================================
+
+function loadCameraFeed(ip, ticketId, ticketTime, alarmType) {
+
+    $.ajax({
+        url: "/PiramalDataChart/GetVideoVerification",
+        type: "GET",
+        data: {
+            ip: ip,
+            ticketid: ticketId,
+            tickettime: ticketTime,
+            alarmtype: alarmType
+        },
+        success: function (response) {
+            $("#cameraFeedLoader").hide();
+            if (!response || !response.success) {
+                $("#noCameraImage").show();
+                alert(response?.message || "Unable to load camera feed.");
+                return;
+            }
+
+            // ------------------------------------------------
+            // Load comments
+            // ------------------------------------------------
+            $("#modalComments").val(response.comments || "");
+
+            // ------------------------------------------------
+            // Load status
+            // ------------------------------------------------
+            if (response.status) {
+                $("#modalStatus").val(response.status);
+            }
+
+            // ------------------------------------------------
+            // Load images
+            // ------------------------------------------------
+            renderCameraImages(response.images);
+        },
+        error: function (xhr) {
+
+            $("#cameraFeedLoader").hide();
+            $("#noCameraImage").show();
+            alert("Unable to load camera feed.");
+        }
+    });
+}
+
+// ============================================================
+// RENDER CAMERA IMAGES
+// ============================================================
+
+function renderCameraImages(images) {
+    var gallery = $("#cameraImageGallery");
+    gallery.empty();
+
+    if (!images || images.length === 0) {
+        $("#cameraImageContainer").hide();
+        $("#noCameraImage").show();
+        return;
+    }
+
+    $("#noCameraImage").hide();
+    $("#cameraImageContainer").show();
+
+    $.each(images, function (index, item) {
+        var html = `<div class="col-md-4">
+                <div class="camera-image-card">
+                    <img src="${item.image}" class="camera-image" data-image="${item.image}" alt="Camera Image"/>
+                    <div class="camera-image-time">
+                        <i class="bi bi-clock"></i>
+                        ${item.pullDateTime || ""}
+                    </div>
+                </div>
+            </div>`;
+        gallery.append(html);
+    });
+}
+
+// ============================================================
+// IMAGE CLICK
+// ============================================================
+$(document).on("click", ".camera-image", function () {
+    var image = $(this).attr("data-image");
+    $("#cameraPreviewImage").attr("src", image);
+    var modalElement = document.getElementById("cameraImagePreviewModal");
+    var modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+    modal.show();
+});
+
+// ============================================================
+// UPDATE CAMERA FEED COMMENT / STATUS
+// ============================================================
+$(document).on("click", "#btnModalUpdate", function () {
+    var modal = $("#cameraFeedModal");
+    var ticketId = modal.data("ticketid");
+    var alarmType = modal.data("alarmtype");
+    var comments = $("#modalComments").val().trim();
+    var status = $("#modalStatus").val();
+
+    // ----------------------------------------------------
+    // Validation
+    // ----------------------------------------------------
+    if (!comments) {
+        alert("Comments cannot be blank.");
+        $("#modalComments").focus();
+        return;
+    }
+
+    var button = $("#btnModalUpdate");
+    var originalHtml = button.html();
+    button.prop("disabled", true);
+    button.html(`<span class="spinner-border spinner-border-sm"></span>Updating...`);
+
+    // ----------------------------------------------------
+    // AJAX
+    // ----------------------------------------------------
+    $.ajax({
+        url: "/PiramalDataChart/UpdateVideoVerification",
+        type: "POST",
+        contentType: "application/json",
+        data: JSON.stringify({
+            ticketId: ticketId,
+            alarmType: alarmType,
+            comments: comments,
+            status: status
+        }),
+        success:
+            function (response) {
+                if (response.success) {
+                    alert("Comments Updated Successfully !!!");
+
+                    // ------------------------------------
+                    // Update DataTable row remark/status
+                    // ------------------------------------
+                    updateTicketRow(ticketId, comments, status);
+
+                    // ------------------------------------
+                    // Close modal
+                    // ------------------------------------
+
+                    var modalElement = document.getElementById("cameraFeedModal");
+                    var modalInstance = bootstrap.Modal.getInstance(modalElement);
+
+                    if (modalInstance) {
+                        modalInstance.hide();
+                    }
+                }
+                else {
+                    alert(response.message || "Update failed.");
+                }
+            },
+        error:
+            function (xhr) {
+                console.error(xhr);
+                alert("Unable to update ticket.");
+            },
+        complete:
+            function () {
+                button.prop("disabled", false);
+                button.html(originalHtml);
+            }
+    });
+});
+
+// ============================================================
+// UPDATE DATATABLE ROW
+// ============================================================
+
+function updateTicketRow(ticketId, comments, status) {
+    var dataTable = $('#tblTickets').DataTable();
+    dataTable.rows().every(function () {
+        var rowData = this.data();
+
+        // TicketID is column index 9
+        var rowTicketId = String(rowData[9] || "");
+        if (rowTicketId === String(ticketId)) {
+            // Remark = column 8
+            rowData[8] = comments;
+            // Status datetime = column 5
+            rowData[5] = new Date().toLocaleString();
+            this.data(rowData);
+        }
+    });
+    dataTable.draw(false);
 }
