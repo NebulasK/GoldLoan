@@ -454,21 +454,22 @@ $("#excelBtn").click(function () {
 
             // ==========================================
             // RETURN EXCEL DATA
-            // ==========================================
+            // ==========================================    														
 
             return {
                 "Sr. No.": String(item.srno ?? ""),
+                "Client": String(item.clientsite ?? ""),
                 "Site Name": String(item.location ?? ""),
                 "DVR Name": String(item.dvrname ?? ""),
                 "DVR IP": String(item.dvrip ?? ""),
                 "DVR Status": dvrIcon,
                 "Panel Status": panelIcon,
                 "HDD Status": String(item.hodstatus ?? ""),
-                "Last DVR Communication": String(item.lastloginsuccess ?? ""),
+                "Last DVR Communication": String(item.lastloginsucess ?? ""),
                 "Last Panel Communication": String(item.lastpanelsuccess ?? ""),
                 "Last Scanned": String(item.lastupdate ?? ""),
-                "Alternate DVR IP": String(alternateDvrIp ?? ""),
-                "Current DVR IP": String(item.currentdvrip ?? ""),
+                "Alternate DVRIP": String(alternateDvrIp ?? ""),
+                "Current DVRIP": String(item.currentdvrip ?? ""),
                 "Branch Code": String(item.branchcode ?? ""),
                 "State": String(item.statename ?? ""),
                 "Zone": String(item.zone ?? "")
@@ -490,12 +491,12 @@ $("#excelBtn").click(function () {
         XLSX.utils.book_append_sheet(
             workbook,
             worksheet,
-            "DRV Online"
+            "DRV Online QC"
         );
 
         XLSX.writeFile(
             workbook,
-            `DVROnline_${new Date().toISOString().split('T')[0]}.xlsx`
+            `DVROnlineQC_${new Date().toISOString().split('T')[0]}.xlsx`
         );
 
         // Restore button
@@ -565,17 +566,18 @@ $("#excelBtnOff").click(function () {
 
             return {
                 "Sr. No.": String(item.srno ?? ""),
+                "Client": String(item.clientsite ?? ""),
                 "Site Name": String(item.location ?? ""),
                 "DVR Name": String(item.dvrname ?? ""),
                 "DVR IP": String(item.dvrip ?? ""),
                 "DVR Status": dvrIcon,
                 "Panel Status": panelIcon,
                 "HDD Status": String(item.hodstatus ?? ""),
-                "Last DVR Communication": String(item.lastloginsuccess ?? ""),
+                "Last DVR Communication": String(item.lastloginsucess ?? ""),
                 "Last Panel Communication": String(item.lastpanelsuccess ?? ""),
                 "Last Scanned": String(item.lastupdate ?? ""),
-                "Alternate DVR IP": String(alternateDvrIp ?? ""),
-                "Current DVR IP": String(item.currentdvrip ?? ""),
+                "Alternate DVRIP": String(alternateDvrIp ?? ""),
+                "Current DVRIP": String(item.currentdvrip ?? ""),
                 "Branch Code": String(item.branchcode ?? ""),
                 "State": String(item.statename ?? ""),
                 "Zone": String(item.zone ?? "")
@@ -597,12 +599,12 @@ $("#excelBtnOff").click(function () {
         XLSX.utils.book_append_sheet(
             workbook,
             worksheet,
-            "DVROffline"
+            "DVROfflineQC"
         );
 
         XLSX.writeFile(
             workbook,
-            `DVROffline_${new Date().toISOString().split('T')[0]}.xlsx`
+            `DVROfflineQC_${new Date().toISOString().split('T')[0]}.xlsx`
         );
 
         // Restore button
@@ -655,12 +657,12 @@ $("#btnExportCameraExcel").click(function () {
         XLSX.utils.book_append_sheet(
             workbook,
             worksheet,
-            "Info"
+            "InfoQC"
         );
 
         XLSX.writeFile(
             workbook,
-            `Info_${new Date().toISOString().split('T')[0]}.xlsx`
+            `InfoQC_${new Date().toISOString().split('T')[0]}.xlsx`
         );
 
         // Restore button
