@@ -3,8 +3,8 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-
 <head>
+
     <title>Dashboard</title>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -12,374 +12,341 @@
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
 
     <style>
-        body {
-            margin: 0;
-            background: #0b1220;
-            color: white;
-            overflow-x: hidden;
-        }
+            body {
+                margin: 0;
+                background: #0b1220;
+                color: white;
+                overflow-x: hidden;
+            }
 
-        /* CARDS */
-        .card-box {
-            background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 10px;
-            padding: 20px;
-            text-align: center;
-        }
+            /* CARDS */
+            .card-box {
+                background: rgba(255,255,255,0.05);
+                border: 1px solid rgba(255,255,255,0.1);
+                border-radius: 10px;
+                padding: 20px;
+                text-align: center;
+            }
 
-        .critical {
-            color: #ef4444;
-            font-weight: bold;
-        }
+            .critical {
+                color: #ef4444;
+                font-weight: bold;
+            }
 
-        .ok {
-            color: #22c55e;
-            font-weight: bold;
-        }
+            .ok {
+                color: #22c55e;
+                font-weight: bold;
+            }
 
-        /* CHART FIX */
-        canvas {
-            max-height: 160px;
-        }
+            /* CHART FIX */
+            canvas {
+                max-height: 160px;
+            }
 
-        ::-webkit-scrollbar {
-            width: 6px;
-        }
+            ::-webkit-scrollbar {
+                width: 6px;
+            }
 
-        ::-webkit-scrollbar-thumb {
-            background: #3b82f6;
-            border-radius: 10px;
-        }
+            ::-webkit-scrollbar-thumb {
+                background: #3b82f6;
+                border-radius: 10px;
+            }
 
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
+            ::-webkit-scrollbar-track {
+                background: transparent;
+            }
 
-        /* Drop Down */
+            /* Drop Down */
 
-        .dark-select {
-            background-color: #111827;
-            color: #fff;
-            border: 1px solid rgba(255,255,255,0.2);
-        }
-
-            .dark-select:focus {
+            .dark-select {
                 background-color: #111827;
                 color: #fff;
-                border-color: #3b82f6;
-                box-shadow: none;
+                border: 1px solid rgba(255,255,255,0.2);
             }
 
-            .dark-select option {
-                background-color: #111827;
+                .dark-select:focus {
+                    background-color: #111827;
+                    color: #fff;
+                    border-color: #3b82f6;
+                    box-shadow: none;
+                }
+
+                .dark-select option {
+                    background-color: #111827;
+                    color: #fff;
+                }
+
+            /* ===============================
+                       KPI SUMMARY (CLEAN VERSION)
+                    ================================ */
+
+            /* KPI CONTAINER */
+            .kpi-values {
+                display: flex;
+                justify-content: space-between;
+                gap: 10px;
+                margin-bottom: 14px;
+            }
+
+            /* KPI BOX */
+            .kpi-box {
+                flex: 1;
+                text-align: center;
+                padding: 10px;
+                border-radius: 12px;
+                font-weight: 600;
                 color: #fff;
+                text-shadow: 0 1px 2px rgba(0,0,0,0.4);
             }
 
-        /* ===============================
-           KPI SUMMARY (CLEAN VERSION)
-        ================================ */
+                /* ACTIVE (BLUE) */
+                .kpi-box.blue {
+                    background: rgba(59,130,246,0.15);
+                    border: 1px solid rgba(59,130,246,0.4);
+                    box-shadow: 0 0 10px rgba(59,130,246,0.2);
+                }
 
-        /* KPI CONTAINER */
-        .kpi-values {
-            display: flex;
-            justify-content: space-between;
-            gap: 10px;
-            margin-bottom: 14px;
-        }
+                /* CLOSED (GREEN) */
+                .kpi-box.green {
+                    background: rgba(34,197,94,0.15);
+                    border: 1px solid rgba(34,197,94,0.4);
+                    box-shadow: 0 0 10px rgba(34,197,94,0.2);
+                }
 
-        /* KPI BOX */
-        .kpi-box {
-            flex: 1;
-            text-align: center;
-            padding: 10px;
-            border-radius: 12px;
-            font-weight: 600;
-            color: #fff;
-            text-shadow: 0 1px 2px rgba(0,0,0,0.4);
-        }
+                /* LABEL INSIDE BOX */
+                .kpi-box .label {
+                    font-size: 12px;
+                    opacity: 0.8;
+                }
 
-            /* ACTIVE (BLUE) */
-            .kpi-box.blue {
-                background: rgba(59,130,246,0.15);
-                border: 1px solid rgba(59,130,246,0.4);
-                box-shadow: 0 0 10px rgba(59,130,246,0.2);
+                /* VALUE INSIDE BOX */
+                .kpi-box .value {
+                    font-size: 20px;
+                    margin-top: 4px;
+                    font-weight: 700;
+                }
+
+            /* ===============================
+                       PROGRESS BAR (ACTIVE VS CLOSED)
+                    ================================ */
+
+            .progress-wrapper {
+                position: relative;
+                height: 8px;
+                border-radius: 10px;
+                overflow: hidden;
+                background: rgba(255,255,255,0.08);
             }
 
-            /* CLOSED (GREEN) */
-            .kpi-box.green {
-                background: rgba(34,197,94,0.15);
-                border: 1px solid rgba(34,197,94,0.4);
-                box-shadow: 0 0 10px rgba(34,197,94,0.2);
+            /* ACTIVE BAR (BLUE LEFT SIDE) */
+            .progress-active,
+            .progress-closed {
+                position: absolute;
+                height: 100%;
+                width: 0%;
+                transition: width 0.8s ease;
             }
 
-            /* LABEL INSIDE BOX */
-            .kpi-box .label {
-                font-size: 12px;
-                opacity: 0.8;
+            .progress-active {
+                left: 0;
+                background: #3b82f6;
             }
 
-            /* VALUE INSIDE BOX */
-            .kpi-box .value {
-                font-size: 20px;
-                margin-top: 4px;
-                font-weight: 700;
+            /* CLOSED BAR (GREEN RIGHT SIDE) */
+            .progress-closed {
+                right: 0;
+                background: #22c55e;
             }
-
-        /* ===============================
-           PROGRESS BAR (ACTIVE VS CLOSED)
-        ================================ */
-
-        .progress-wrapper {
-            position: relative;
-            height: 8px;
-            border-radius: 10px;
-            overflow: hidden;
-            background: rgba(255,255,255,0.08);
-        }
-
-        /* ACTIVE BAR (BLUE LEFT SIDE) */
-        .progress-active,
-        .progress-closed {
-            position: absolute;
-            height: 100%;
-            width: 0%;
-            transition: width 0.8s ease;
-        }
-
-        .progress-active {
-            left: 0;
-            background: #3b82f6;
-        }
-
-        /* CLOSED BAR (GREEN RIGHT SIDE) */
-        .progress-closed {
-            right: 0;
-            background: #22c55e;
-        }
 
     </style>
 </head>
 
 <!-- CLIENT DROPDOWN -->
-    <div class="row mb-3">
-        <div class="col-md-3">
-            <label class="text-white"> </label>
+<div class="row mb-3">
+    <div class="col-md-3">
+        <label class="text-white"> </label>
 
-            <select class="form-select dark-select" id="clientDropdown">
-                @foreach (var item in ViewBag.ClientList)
-                {
-                    <option value="@item.ClientCode">
-                        @item.ClientName
-                    </option>
-                }
-            </select>
-        </div>
+        <select class="form-select dark-select" id="clientDropdown">
+            @foreach (var item in ViewBag.ClientList)
+            {
+                <option value="@item.ClientCode">
+                    @item.ClientName
+                </option>
+            }
+        </select>
     </div>
+</div>
 
 <!-- KPI CARDS -->
-    <div class="row g-3 mt-3">
+<div class="row g-3 mt-3">
 
-            <div class="col-md">
-                <div class="card-box">
-                    <i class="bi bi-building" style="font-size:25px;"></i>
-                    <h6>Total Sites</h6>
-                    <h3 id="totalSites">0</h3>
-                    <a class="text-info small">Total Sites</a>
-                </div>
-            </div>
-
-            <div class="col-md">
-                <div class="card-box">
-                    <i class="bi bi-camera-video-fill" style="font-size:25px;color:#22c55e;"></i>
-                    <h6>DVR Online</h6>
-                    <h3 class="ok" id="dvrOnline">0</h3>
-                    <a href="#" id="dvrOnlineMoreInfo" class="text-info small">More info →</a>
-                </div>
-            </div>
-
-            <div class="col-md">
-                <div class="card-box">
-                    <i class="bi bi-camera-video-off-fill" style="font-size:25px;color:#ef4444;"></i>
-                    <h6>DVR Offline</h6>
-                    <h3 class="critical" id="dvrOffline">0</h3>
-                    <a href="#" id="dvrOfflineMoreInfo" class="text-info small">More info →</a>
-                </div>
-            </div>
-
-            <div class="col-md">
-                <div class="card-box">
-                    <i class="bi bi-shield-check" style="font-size:25px;color:#ef4444;"></i>
-                    <h6>Critical Alarms</h6>
-                    <h3 class="critical" id="criticalAlarms">0</h3>
-                    <a href="#" id="criticalAlarmMoreInfo" class="text-info small">More info →</a>
-                </div>
-            </div>
-
-            <div class="col-md">
-                <div class="card-box">
-                    <i class="bi bi-lock" style="font-size:25px;color:#f59e0b;"></i>
-                    <h6>Branch Open Close</h6>
-                    <h3 id="branchOpenClose">0</h3>
-                    <a href="#" id="BranchOpenCloseMoreInfo" class="text-info small">More info →</a>
-                </div>
-            </div>
-
+    <div class="col-md">
+        <div class="card-box">
+            <i class="bi bi-building" style="font-size:25px;"></i>
+            <h6>Total Sites</h6>
+            <h3 id="totalSites">0</h3>
+            <a class="text-info small">Total Sites</a>
+        </div>
     </div>
+
+    <div class="col-md">
+        <div class="card-box">
+            <i class="bi bi-camera-video-fill" style="font-size:25px;color:#22c55e;"></i>
+            <h6>DVR Online</h6>
+            <h3 class="ok" id="dvrOnline">0</h3>
+            <a href="#" id="dvrOnlineMoreInfo" class="text-info small">More info →</a>
+        </div>
+    </div>
+
+    <div class="col-md">
+        <div class="card-box">
+            <i class="bi bi-camera-video-off-fill" style="font-size:25px;color:#ef4444;"></i>
+            <h6>DVR Offline</h6>
+            <h3 class="critical" id="dvrOffline">0</h3>
+            <a href="#" id="dvrOfflineMoreInfo" class="text-info small">More info →</a>
+        </div>
+    </div>
+
+    <div class="col-md">
+        <div class="card-box">
+            <i class="bi bi-shield-check" style="font-size:25px;color:#ef4444;"></i>
+            <h6>Critical Alarms</h6>
+            <h3 class="critical" id="criticalAlarms">0</h3>
+            <a href="#" id="criticalAlarmMoreInfo" class="text-info small">More info →</a>
+        </div>
+    </div>
+
+    <div class="col-md">
+        <div class="card-box">
+            <i class="bi bi-lock" style="font-size:25px;color:#f59e0b;"></i>
+            <h6>Branch Open Close</h6>
+            <h3 id="branchOpenClose">0</h3>
+            <a href="#" id="BranchOpenCloseMoreInfo" class="text-info small">More info →</a>
+        </div>
+    </div>
+
+</div>
 
 <!-- CHARTS -->
-    <div class="row mt-4">
+<div class="row mt-4">
 
-        <div class="col-md-4">
-            <div class="card-box">
-                <h6>Panel Status</h6>
-                <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
-                <canvas id="panelChart"></canvas>
-            </div>
+    <div class="col-md-4">
+        <div class="card-box">
+            <h6>Panel Status</h6>
+            <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+            <canvas id="panelChart"></canvas>
         </div>
+    </div>
 
-        <div class="col-md-4">
-            <div class="card-box">
-                <h6>DVR Status</h6>
-                <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
-                <canvas id="dvrChart"></canvas>
-            </div>
+    <div class="col-md-4">
+        <div class="card-box">
+            <h6>DVR Status</h6>
+            <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+            <canvas id="dvrChart"></canvas>
         </div>
+    </div>
 
-        <div class="col-md-4">
-            <div class="card-box">
-                <h6>Alert Status</h6>
-                <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
-                <canvas id="alertChart"></canvas>
+    <div class="col-md-4">
+        <div class="card-box">
+            <h6>Alert Status</h6>
+            <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+            <canvas id="alertChart"></canvas>
+        </div>
+    </div>
+
+</div>
+
+<div class="row mt-4">
+
+    <div class="col-md-8">
+        <div class="card-box">
+            <h6>Client Wise Ticket Count (Current Month)</h6>
+
+            <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+
+            <div style="height:200px;">
+                <canvas id="clientTicketChart"></canvas>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="col-md-4">
+
+        <div class="card-box">
+            <h6>Alert Type wise Chart For Day</h6>
+
+            <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+
+            <div style="height:200px;">
+                <canvas id="alertPieChart"></canvas>
             </div>
         </div>
 
     </div>
 
-    <div class="row mt-4">
+</div>
 
-        <div class="col-md-8">
-            <div class="card-box">
-                <h6>Client Wise Ticket Count (Current Month)</h6>
+<div class="row mt-4">
 
-                <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+    <div class="col-md-4">
 
-                <div style="height:200px;">
-                    <canvas id="clientTicketChart"></canvas>
+        <div class="card-box">
+
+            <h6>Branchwise Count of All Tickets</h6>
+
+            <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+
+            <div style="max-height: 250px; overflow-y: auto;">
+
+                <div class="table-responsive">
+
+                    <table class="table table-dark table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Site Name</th>
+                                <th>Resolved</th>
+                                <th>UnResolved</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="branchTicketTableBody"> </tbody>
+
+                    </table>
+
                 </div>
 
-            </div>
-        </div>
-
-        <div class="col-md-4">
-
-            <div class="card-box">
-                <h6>Alert Type wise Chart For Day</h6>
-
-			    <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
-
-                <div style="height:200px;">
-                    <canvas id="alertPieChart"></canvas>
-                </div>
             </div>
 
         </div>
 
     </div>
 
-    <div class="row mt-4">
+    <div class="col-md-4">
 
-        <div class="col-md-4">
+        <div class="card-box">
 
-            <div class="card-box">
+            <h6>Branch Open Close Time</h6>
 
-                <h6>Branchwise Count of All Tickets</h6>
+            <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
 
-                <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+            <div style="max-height: 250px; overflow-y: auto;">
 
-                <div style="max-height: 250px; overflow-y: auto;">
+                <div class="table-responsive">
 
-                    <div class="table-responsive">
-
-                        <table class="table table-dark table-striped table-hover">
-                            <thead>
-                                <tr>
-                                    <th>Site Name</th>
-                                    <th>Resolved</th>
-                                    <th>UnResolved</th>
-                                </tr>
-                            </thead>
-
-                            <tbody id="branchTicketTableBody"> </tbody>
-
-                        </table>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>    
-
-        <div class="col-md-4">
-
-            <div class="card-box">
-
-                <h6>Branch Open Close Time</h6>
-
-                <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
-
-                <div style="max-height: 250px; overflow-y: auto;">
-
-                    <div class="table-responsive">
-
-                        <table class="table table-dark table-striped table-hover">
-                            <thead>
-                                <tr>
-                                    <th>Site Name</th>
-                                    <th>Open Time</th>
-                                    <th>Close Time</th>
-                                </tr>
-                            </thead>
+                    <table class="table table-dark table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Site Name</th>
+                                <th>Open Time</th>
+                                <th>Close Time</th>
+                            </tr>
+                        </thead>
 
                         <tbody id="branchOpenCloseTableBody"></tbody>
 
-                        </table>
+                    </table>
 
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        <div class="col-md-4">
-
-            <div class="card-box" style="height:340px;">
-
-                <h6 class="text-center mb-3">Ticket Summary</h6>
-
-                <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
-
-                <div class="kpi-values" style="padding-top:40px">
-
-                    <div class="kpi-box blue">
-                        <div class="label">Active</div>
-                        <div class="value" id="activeCount">0</div>
-                    </div>
-
-                    <div class="kpi-box green">
-                        <div class="label">Closed</div>
-                        <div class="value" id="closedCount">0</div>
-                    </div>
-
-                </div>
-
-                <div class="progress-wrapper">
-                    <div class="progress-active"></div>
-                    <div class="progress-closed"></div>
                 </div>
 
             </div>
@@ -388,5 +355,46 @@
 
     </div>
 
+    <div class="col-md-4">
+
+        <div class="card-box" style="height:340px;">
+
+            <h6 class="text-center mb-3">Ticket Summary</h6>
+
+            <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+
+            <div class="kpi-values" style="padding-top:40px">
+
+                <div class="kpi-box blue">
+                    <div class="label">Active</div>
+                    <div class="value" id="activeCount">0</div>
+                </div>
+
+                <div class="kpi-box green">
+                    <div class="label">Closed</div>
+                    <div class="value" id="closedCount">0</div>
+                </div>
+
+            </div>
+
+            <div class="progress-wrapper">
+                <div class="progress-active"></div>
+                <div class="progress-closed"></div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+    var globalLogin = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["GlobalLogin"]));
+
+    sessionStorage.setItem("GlobalLogin", globalLogin);
+
+    console.log("GlobalLogin:", globalLogin);
+</script>
 <script src="~/lib/jquery/dist/jquery.min.js"></script>
 <script src="~/js/dashboard.js"></script>
