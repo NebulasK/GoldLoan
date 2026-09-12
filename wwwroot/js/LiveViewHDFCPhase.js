@@ -1,13 +1,21 @@
-﻿let ClientName;
+﻿"use strict";
+
+/* =========================================================
+   GLOBAL VARIABLES
+   ========================================================= */
+
+let ClientName = null;
 let branchData = [];
+
 let LIVECAM = null;
 
 let liveTimerInterval = null;
 let imageRefreshInterval = null;
 
+let selectedCamera = null;
 let selectedCameraGroup = null;
 
-const GROUP_SIZE = 4;
+const LIVE_DURATION_MINUTES = 1;
 
 
 /* =========================================================
@@ -16,106 +24,757 @@ const GROUP_SIZE = 4;
 
 $(document).ready(function () {
 
+    console.log("LiveViewHDFCPhase.js loaded.");
+
+    AddCameraPageStyles();
+
+    InitializePage();
+
+});
+
+
+/* =========================================================
+   INITIALIZE PAGE
+   ========================================================= */
+
+function InitializePage() {
+
+    const clientDropdown = $("#clientDropdown");
+
+    if (clientDropdown.length === 0) {
+
+        console.error(
+            "clientDropdown not found."
+        );
+
+        return;
+    }
+
+    const selectedClient =
+        sessionStorage.getItem("selectedClient");
+
+    if (selectedClient) {
+
+        clientDropdown
+            .val(selectedClient)
+            .trigger("change.select2");
+
+    }
+
     LoadDropdownData();
 
-});
+}
 
 
 /* =========================================================
-   CLIENT CHANGE
+   STYLES
    ========================================================= */
 
-$(document).on("change", "#clientDropdown", function () {
+function AddCameraPageStyles() {
 
-    sessionStorage.setItem(
-        "selectedClient",
-        $(this).val()
-    );
-
-    ClearCameraArea();
-
-    LoadDropdownData();
-
-});
-
-
-/* =========================================================
-   BRANCH CHANGE
-   ========================================================= */
-
-$(document).on("change", "#branchCodeDropDown", function () {
-
-    var srno = $(this).val();
-
-    if (!srno)
+    if ($("#liveCameraDynamicStyle").length > 0) {
         return;
+    }
 
-    SyncDropdowns(srno);
+    $("head").append(`
 
-    LoadDVRData(srno);
+        <style id="liveCameraDynamicStyle">
 
-});
+            .camera-container {
+                width: 100%;
+                margin-top: 20px;
+                margin-bottom: 20px;
+            }
+
+            /* =========================
+               CAMERA GROUP
+               ========================= */
+
+            .camera-group-container {
+                display: flex;
+                width: 100%;
+                padding: 14px;
+                background: linear-gradient(
+                    180deg,
+                    #111827,
+                    #0f172a
+                );
+                border: 1px solid rgba(255,255,255,.08);
+                border-radius: 16px;
+                box-shadow: 0 8px 25px rgba(0,0,0,.25);
+                overflow-x: auto;
+            }
+
+            .camera-group-row {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                width: 100%;
+                white-space: nowrap;
+            }
+
+            .camera-group-btn {
+                min-width: 130px;
+                height: 44px;
+                padding: 0 18px;
+
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+
+                gap: 8px;
+
+                background:
+                    linear-gradient(
+                        135deg,
+                        #dc2626,
+                        #b91c1c
+                    );
+
+                color: #fff;
+
+                border: 1px solid #ef4444;
+                border-radius: 9px;
+
+                font-size: 13px;
+                font-weight: 600;
+
+                cursor: pointer;
+
+                transition: all .2s ease;
+
+                box-shadow:
+                    0 4px 10px rgba(220,38,38,.25);
+
+                flex-shrink: 0;
+            }
+
+            .camera-group-btn:hover {
+
+                background:
+                    linear-gradient(
+                        135deg,
+                        #ef4444,
+                        #dc2626
+                    );
+
+                border-color: #f87171;
+
+                transform: translateY(-2px);
+
+                box-shadow:
+                    0 6px 14px rgba(220,38,38,.40);
+            }
+
+            .camera-group-btn.active {
+
+                background:
+                    linear-gradient(
+                        135deg,
+                        #16a34a,
+                        #15803d
+                    ) !important;
+
+                color: #fff !important;
+
+                border-color: #4ade80 !important;
+
+                box-shadow:
+                    0 0 0 2px rgba(34,197,94,.25),
+                    0 8px 20px rgba(34,197,94,.35) !important;
+
+                transform: translateY(-2px);
+            }
+
+
+            /* =========================
+               TIMER
+               ========================= */
+
+            #liveStatusContainer {
+
+                width: 100%;
+
+                display: block;
+
+                margin-top: 20px;
+                margin-bottom: 20px;
+
+                position: relative;
+
+                z-index: 100;
+            }
+
+            .live-status-card {
+
+                width: 100%;
+
+                min-height: 58px;
+
+                display: flex;
+
+                align-items: center;
+
+                padding: 15px 20px;
+
+                background:
+                    linear-gradient(
+                        180deg,
+                        #111827,
+                        #0f172a
+                    );
+
+                border:
+                    1px solid rgba(255,255,255,.10);
+
+                border-radius: 14px;
+
+                box-shadow:
+                    0 8px 25px rgba(0,0,0,.25);
+            }
+
+            .live-status-running {
+
+                display: inline-flex;
+
+                align-items: center;
+
+                gap: 9px;
+
+                color: #4ade80;
+
+                font-size: 16px;
+
+                font-weight: 600;
+
+                text-shadow:
+                    0 0 6px rgba(74,222,128,.45);
+            }
+
+            .live-status-running i {
+
+                color: #4ade80;
+
+                font-size: 20px;
+            }
+
+            #liveTimer {
+
+                display: inline-block;
+
+                min-width: 90px;
+
+                color: #fff;
+
+                font-size: 19px;
+
+                font-weight: 700;
+
+                letter-spacing: 1.5px;
+
+                margin-left: 5px;
+            }
+
+            .live-status-stopped {
+
+                display: inline-flex;
+
+                align-items: center;
+
+                gap: 8px;
+
+                color: #f87171;
+
+                font-size: 16px;
+
+                font-weight: 600;
+            }
+
+            .live-status-stopped i {
+
+                font-size: 20px;
+            }
+
+
+            /* =========================
+               CAMERA GRID
+               ========================= */
+
+            .camera-grid {
+
+                display: grid;
+
+                grid-template-columns:
+                    repeat(2, minmax(0, 1fr));
+
+                gap: 18px;
+
+                width: 100%;
+
+                margin-top: 20px;
+            }
+
+
+            /* =========================
+               CAMERA CARD
+               ========================= */
+
+            .camera-card {
+
+                width: 100%;
+
+                min-width: 0;
+
+                background:
+                    linear-gradient(
+                        180deg,
+                        #111827,
+                        #0f172a
+                    );
+
+                border:
+                    1px solid rgba(255,255,255,.08);
+
+                border-radius: 14px;
+
+                overflow: hidden;
+
+                box-shadow:
+                    0 8px 25px rgba(0,0,0,.25);
+
+                transition:
+                    all .2s ease;
+            }
+
+            .camera-card:hover {
+
+                border-color:
+                    rgba(59,130,246,.45);
+
+                box-shadow:
+                    0 10px 30px rgba(0,0,0,.35);
+            }
+
+            .camera-card.selected-camera {
+
+                border-color: #22c55e;
+
+                box-shadow:
+                    0 0 0 2px rgba(34,197,94,.15),
+                    0 10px 30px rgba(34,197,94,.15);
+            }
+
+
+            /* =========================
+               CAMERA HEADER
+               ========================= */
+
+            .camera-header {
+
+                height: 45px;
+
+                padding: 0 12px;
+
+                display: flex;
+
+                align-items: center;
+
+                justify-content: space-between;
+
+                background:
+                    rgba(2,6,23,.55);
+
+                border-bottom:
+                    1px solid rgba(255,255,255,.06);
+            }
+
+            .camera-live {
+
+                display: inline-flex;
+
+                align-items: center;
+
+                gap: 6px;
+
+                color: #4ade80;
+
+                font-size: 12px;
+
+                font-weight: 700;
+            }
+
+            .camera-live i {
+
+                color: #ef4444;
+
+                font-size: 9px;
+            }
+
+            .camera-actions {
+
+                display: flex;
+
+                gap: 6px;
+            }
+
+            .camera-action-btn {
+
+                width: 30px;
+
+                height: 30px;
+
+                display: flex;
+
+                align-items: center;
+
+                justify-content: center;
+
+                background:
+                    rgba(255,255,255,.06);
+
+                color: #fff;
+
+                border:
+                    1px solid rgba(255,255,255,.10);
+
+                border-radius: 7px;
+
+                cursor: pointer;
+
+                transition:
+                    all .2s ease;
+            }
+
+            .camera-action-btn:hover {
+
+                background: #2563eb;
+
+                border-color: #3b82f6;
+            }
+
+
+            /* =========================
+               CAMERA IMAGE
+               ========================= */
+
+            .camera-image {
+
+                width: 100%;
+
+                background: #020617;
+
+                padding: 10px;
+            }
+
+            .camera-preview {
+
+                width: 100%;
+
+                height: 360px;
+
+                object-fit: fill;
+
+                display: block;
+
+                background: #000;
+
+                border-radius: 8px;
+            }
+
+
+            /* =========================
+               FOOTER
+               ========================= */
+
+            .camera-footer {
+
+                height: 42px;
+
+                display: flex;
+
+                align-items: center;
+
+                padding: 0 14px;
+
+                color: #fff;
+
+                font-size: 13px;
+
+                font-weight: 600;
+
+                background:
+                    rgba(2,6,23,.55);
+
+                border-top:
+                    1px solid rgba(255,255,255,.06);
+            }
+
+
+            /* =========================
+               EMPTY
+               ========================= */
+
+            .no-camera-message {
+
+                width: 100%;
+
+                padding: 40px 20px;
+
+                text-align: center;
+
+                color: #94a3b8;
+
+                background:
+                    linear-gradient(
+                        180deg,
+                        #111827,
+                        #0f172a
+                    );
+
+                border:
+                    1px solid rgba(255,255,255,.08);
+
+                border-radius: 14px;
+            }
+
+
+            /* =========================
+               EXPAND
+               ========================= */
+
+            .camera-card.camera-expanded {
+
+                grid-column: 1 / -1;
+
+                width: 100%;
+            }
+
+            .camera-card.camera-expanded
+            .camera-preview {
+
+                height: 650px;
+            }
+
+
+            /* =========================
+               RESPONSIVE
+               ========================= */
+
+            @media(max-width:768px) {
+
+                .camera-grid {
+
+                    grid-template-columns: 1fr;
+                }
+
+                .camera-preview {
+
+                    height: 350px;
+                }
+
+                .camera-card.camera-expanded
+                .camera-preview {
+
+                    height: 400px;
+                }
+            }
+
+            @media(max-width:480px) {
+
+                .camera-preview {
+
+                    height: 250px;
+                }
+
+                .camera-card.camera-expanded
+                .camera-preview {
+
+                    height: 300px;
+                }
+
+                .camera-group-btn {
+
+                    min-width: 105px;
+
+                    height: 40px;
+
+                    font-size: 12px;
+                }
+
+                .live-status-running {
+
+                    font-size: 14px;
+                }
+
+                #liveTimer {
+
+                    font-size: 16px;
+                }
+            }
+
+        </style>
+
+    `);
+}
 
 
 /* =========================================================
-   SITE CHANGE
+   EVENTS
    ========================================================= */
 
-$(document).on("change", "#siteDropDown", function () {
+$(document).on(
+    "change",
+    "#clientDropdown",
+    function () {
 
-    var srno = $(this).val();
+        const value = $(this).val();
 
-    if (!srno)
-        return;
+        sessionStorage.setItem(
+            "selectedClient",
+            value || ""
+        );
 
-    SyncDropdowns(srno);
+        ClearCameraArea();
 
-    LoadDVRData(srno);
+        LoadDropdownData();
+    }
+);
 
-});
+
+$(document).on(
+    "change",
+    "#branchCodeDropDown",
+    function () {
+
+        const srno = $(this).val();
+
+        if (!srno) {
+            return;
+        }
+
+        SyncDropdowns(srno);
+
+        LoadDVRData(srno);
+    }
+);
+
+
+$(document).on(
+    "change",
+    "#siteDropDown",
+    function () {
+
+        const srno = $(this).val();
+
+        if (!srno) {
+            return;
+        }
+
+        SyncDropdowns(srno);
+
+        LoadDVRData(srno);
+    }
+);
+
+
+$(document).on(
+    "change",
+    "#panelIDDropDown",
+    function () {
+
+        const srno = $(this).val();
+
+        if (!srno) {
+            return;
+        }
+
+        SyncDropdowns(srno);
+
+        LoadDVRData(srno);
+    }
+);
+
+
+$(document).on(
+    "change",
+    "#DVRIDDropDown",
+    function () {
+
+        const dvrValue = $(this).val();
+
+        if (!dvrValue) {
+            return;
+        }
+
+        LoadSiteInfo();
+    }
+);
+
+
+$(document).on(
+    "click",
+    "#showBtn",
+    function () {
+
+        StartLiveView();
+    }
+);
+
+
+$(document).on(
+    "click",
+    "#clearBtn",
+    function () {
+
+        ClearLiveView();
+    }
+);
+
+
+$(document).on(
+    "click",
+    ".camera-group-btn",
+    function () {
+
+        const group =
+            $(this).attr("data-group");
+
+        SelectCameraGroup(group);
+    }
+);
+
+
+$(document).on(
+    "click",
+    ".camera-card",
+    function (e) {
+
+        if (
+            $(e.target)
+                .closest(".camera-action-btn")
+                .length
+        ) {
+
+            return;
+        }
+
+        const camNo =
+            $(this).attr("data-camera");
+
+        SelectCamera(camNo);
+    }
+);
 
 
 /* =========================================================
-   PANEL CHANGE
+   START LIVE VIEW
    ========================================================= */
 
-$(document).on("change", "#panelIDDropDown", function () {
+function StartLiveView() {
 
-    var srno = $(this).val();
+    console.log("Starting live view.");
 
-    if (!srno)
-        return;
-
-    SyncDropdowns(srno);
-
-    LoadDVRData(srno);
-
-});
-
-
-/* =========================================================
-   DVR CHANGE
-   ========================================================= */
-
-$(document).on("change", "#DVRIDDropDown", function () {
-
-    var dvrValue = $(this).val();
-
-    if (!dvrValue)
-        return;
-
-    LoadSiteInfo();
-
-});
-
-
-/* =========================================================
-   SHOW BUTTON
-   ========================================================= */
-
-$(document).on("click", "#showBtn", function () {
-
-    var dvrValue =
+    const dvrValue =
         $("#DVRIDDropDown").val();
 
     if (!dvrValue) {
@@ -125,60 +784,97 @@ $(document).on("click", "#showBtn", function () {
         return;
     }
 
-    $("#pageLoader").css("display", "flex");
 
     /*
-        Create NEB file
+        Stop any previous session.
+    */
+
+    StopLiveIntervals();
+
+
+    /*
+        Show loader.
+    */
+
+    $("#pageLoader").css(
+        "display",
+        "flex"
+    );
+
+
+    /*
+        IMPORTANT:
+        Start timer immediately.
+
+        Timer does NOT wait for:
+        GetSiteInfo()
+        CreateNebFile()
+        camera loading
+    */
+
+    StartLiveTimer(
+        LIVE_DURATION_MINUTES
+    );
+
+
+    /*
+        Create NEB file.
     */
 
     CreateNebFile();
 
+
     /*
-        Load site information
-        This also loads LIVECAM
+        Load site information.
     */
 
     LoadSiteInfo();
 
-    /*
-        Start 1 minute timer
-    */
-
-    TimeDuration(1);
 
     /*
-        Give API some time
-        and render camera groups
+        Hide loader after a short time.
     */
 
-    setTimeout(function () {
+    setTimeout(
+        function () {
 
-        if (LIVECAM) {
+            $("#pageLoader").hide();
 
-            RenderCameraGroups(LIVECAM);
-
-        }
-
-        $("#pageLoader").hide();
-
-    }, 1000);
-
-});
+        },
+        1200
+    );
+}
 
 
 /* =========================================================
-   CLEAR BUTTON
+   STOP LIVE INTERVALS
    ========================================================= */
 
-$(document).on("click", "#clearBtn", function () {
+function StopLiveIntervals() {
 
-    ClearLiveView();
+    if (liveTimerInterval !== null) {
 
-});
+        clearInterval(
+            liveTimerInterval
+        );
+
+        liveTimerInterval = null;
+    }
+
+
+    if (imageRefreshInterval !== null) {
+
+        clearInterval(
+            imageRefreshInterval
+        );
+
+        imageRefreshInterval = null;
+    }
+}
 
 
 /* =========================================================
-   SYNC DROPDOWNS
+   DROPDOWN SYNC
    ========================================================= */
 
 function SyncDropdowns(srno) {
@@ -194,7 +890,6 @@ function SyncDropdowns(srno) {
     $("#panelIDDropDown")
         .val(srno)
         .trigger("change.select2");
-
 }
 
 
@@ -204,185 +899,218 @@ function SyncDropdowns(srno) {
 
 function LoadDropdownData() {
 
-    var clientSite =
+    const clientSite =
         $("#clientDropdown").val();
 
-    if (!clientSite)
+    if (!clientSite) {
+
+        console.log(
+            "Client not selected."
+        );
+
         return;
+    }
 
 
     $.ajax({
 
-        url: "/LiveView/GetBranchList",
+        url:
+            "/LiveView/GetBranchList",
 
-        type: "GET",
+        type:
+            "GET",
 
         data: {
-            clientSite: clientSite
+
+            clientSite:
+                clientSite
         },
 
-        dataType: "json",
+        dataType:
+            "json",
 
-        success: function (response) {
-
-            console.log(
-                "Branch Response:",
-                response
-            );
-
-
-            if (
-                response &&
-                response.data &&
-                Array.isArray(response.data)
-            ) {
-
-                response =
-                    response.data;
-
-            }
-
-
-            if (!Array.isArray(response)) {
+        success:
+            function (response) {
 
                 console.log(
-                    "Invalid branch response"
+                    "GetBranchList:",
+                    response
                 );
 
-                return;
-            }
+
+                if (
+                    response &&
+                    response.data &&
+                    Array.isArray(response.data)
+                ) {
+
+                    response =
+                        response.data;
+                }
 
 
-            branchData = response;
+                if (!Array.isArray(response)) {
 
+                    console.error(
+                        "Invalid branch response."
+                    );
 
-            var branchDDL =
-                $("#branchCodeDropDown");
-
-            var siteDDL =
-                $("#siteDropDown");
-
-            var panelDDL =
-                $("#panelIDDropDown");
-
-            var dvrDDL =
-                $("#DVRIDDropDown");
-
-
-            branchDDL.empty();
-            siteDDL.empty();
-            panelDDL.empty();
-            dvrDDL.empty();
-
-
-            branchDDL.append(
-                new Option("Select", "")
-            );
-
-            siteDDL.append(
-                new Option("Select", "")
-            );
-
-            panelDDL.append(
-                new Option("Select", "")
-            );
-
-            dvrDDL.append(
-                new Option("Select", "")
-            );
-
-
-            $.each(response, function (i, item) {
-
-                if (!item)
                     return;
+                }
 
 
-                var srno =
-                    item.srno ??
-                    item.SrNo ??
-                    item.SRNo;
+                branchData =
+                    response;
 
 
-                var branchCode =
-                    item.branchcode ??
-                    item.BranchCode ??
-                    "";
+                const branchDDL =
+                    $("#branchCodeDropDown");
+
+                const siteDDL =
+                    $("#siteDropDown");
+
+                const panelDDL =
+                    $("#panelIDDropDown");
+
+                const dvrDDL =
+                    $("#DVRIDDropDown");
 
 
-                var siteName =
-                    item.sitename ??
-                    item.SiteName ??
-                    "";
+                branchDDL.empty();
 
+                siteDDL.empty();
 
-                var panelId =
-                    item.panelid ??
-                    item.PanelID ??
-                    "";
+                panelDDL.empty();
+
+                dvrDDL.empty();
 
 
                 branchDDL.append(
                     new Option(
-                        branchCode,
-                        srno
+                        "Select",
+                        ""
                     )
                 );
-
 
                 siteDDL.append(
                     new Option(
-                        siteName,
-                        srno
+                        "Select",
+                        ""
                     )
                 );
-
 
                 panelDDL.append(
                     new Option(
-                        panelId,
-                        srno
+                        "Select",
+                        ""
                     )
                 );
 
-            });
+                dvrDDL.append(
+                    new Option(
+                        "Select",
+                        ""
+                    )
+                );
 
 
-            branchDDL
-                .val("")
-                .trigger("change.select2");
+                $.each(
+                    response,
+                    function (i, item) {
 
-            siteDDL
-                .val("")
-                .trigger("change.select2");
+                        if (!item) {
+                            return;
+                        }
 
-            panelDDL
-                .val("")
-                .trigger("change.select2");
 
-            dvrDDL
-                .val("")
-                .trigger("change.select2");
+                        const srno =
+                            item.srno ??
+                            item.SrNo ??
+                            item.SRNo ??
+                            "";
 
-        },
 
-        error: function (xhr, status, error) {
+                        const branchCode =
+                            item.branchcode ??
+                            item.BranchCode ??
+                            "";
 
-            console.log(
-                "GetBranchList Error:",
-                xhr.status,
-                status,
-                error
-            );
 
-            alert(
-                "Unable to list Data."
-            );
+                        const siteName =
+                            item.sitename ??
+                            item.SiteName ??
+                            "";
 
-        }
 
+                        const panelId =
+                            item.panelid ??
+                            item.PanelID ??
+                            "";
+
+
+                        if (!srno) {
+                            return;
+                        }
+
+
+                        branchDDL.append(
+                            new Option(
+                                branchCode,
+                                srno
+                            )
+                        );
+
+
+                        siteDDL.append(
+                            new Option(
+                                siteName,
+                                srno
+                            )
+                        );
+
+
+                        panelDDL.append(
+                            new Option(
+                                panelId,
+                                srno
+                            )
+                        );
+                    }
+                );
+
+
+                branchDDL
+                    .val("")
+                    .trigger("change.select2");
+
+                siteDDL
+                    .val("")
+                    .trigger("change.select2");
+
+                panelDDL
+                    .val("")
+                    .trigger("change.select2");
+
+                dvrDDL
+                    .val("")
+                    .trigger("change.select2");
+            },
+
+        error:
+            function (xhr, status, error) {
+
+                console.error(
+                    "GetBranchList Error:",
+                    xhr.status,
+                    status,
+                    error
+                );
+
+                alert(
+                    "Unable to list Data."
+                );
+            }
     });
-
 }
 
 
@@ -392,15 +1120,17 @@ function LoadDropdownData() {
 
 function LoadDVRData(SrNo) {
 
-    if (!SrNo)
+    if (!SrNo) {
         return;
+    }
 
 
-    var ddl =
+    const ddl =
         $("#DVRIDDropDown");
 
 
     ddl.empty();
+
 
     ddl.append(
         new Option(
@@ -412,351 +1142,347 @@ function LoadDVRData(SrNo) {
 
     $.ajax({
 
-        url: "/LiveView/GetDVRList",
+        url:
+            "/LiveView/GetDVRList",
 
-        type: "GET",
+        type:
+            "GET",
 
         data: {
-            SrNo: SrNo
+
+            SrNo:
+                SrNo
         },
 
-        dataType: "json",
+        dataType:
+            "json",
 
-        success: function (response) {
+        success:
+            function (response) {
 
-            console.log(
-                "DVR Response:",
-                response
-            );
-
-
-            ddl.empty();
-
-
-            if (
-                response &&
-                response.data &&
-                Array.isArray(response.data)
-            ) {
-
-                response =
-                    response.data;
-
-            }
+                console.log(
+                    "GetDVRList:",
+                    response
+                );
 
 
-            if (
-                !Array.isArray(response) ||
-                response.length === 0
-            ) {
+                ddl.empty();
+
+
+                if (
+                    response &&
+                    response.data &&
+                    Array.isArray(response.data)
+                ) {
+
+                    response =
+                        response.data;
+                }
+
+
+                if (
+                    !response ||
+                    !Array.isArray(response) ||
+                    response.length === 0
+                ) {
+
+                    ddl.append(
+                        new Option(
+                            "No DVR Available",
+                            ""
+                        )
+                    );
+
+                    return;
+                }
+
+
+                $.each(
+                    response,
+                    function (i, item) {
+
+                        if (!item) {
+                            return;
+                        }
+
+
+                        const value =
+                            item.dvripportcam ??
+                            item.DVRIPPORTCAM ??
+                            item.dvrIpPortCam ??
+                            "";
+
+
+                        const text =
+                            item.dvrname ??
+                            item.DVRName ??
+                            item.dvrName ??
+                            value;
+
+
+                        if (!value) {
+                            return;
+                        }
+
+
+                        ddl.append(
+                            $("<option>", {
+
+                                value:
+                                    value,
+
+                                text:
+                                    text
+                            })
+                        );
+                    }
+                );
+
+
+                const firstDvr =
+                    ddl.find("option")
+                        .not('[value=""]')
+                        .first()
+                        .val();
+
+
+                if (firstDvr) {
+
+                    ddl.val(
+                        firstDvr
+                    );
+
+                    ddl.trigger(
+                        "change"
+                    );
+                }
+            },
+
+        error:
+            function (xhr, status, error) {
+
+                console.error(
+                    "GetDVRList Error:",
+                    xhr.status,
+                    status,
+                    error
+                );
+
+
+                ddl.empty();
+
 
                 ddl.append(
                     new Option(
-                        "No DVR Available",
+                        "Unable to load DVR",
                         ""
                     )
                 );
 
-                return;
-            }
 
-
-            $.each(response, function (i, item) {
-
-                if (!item)
-                    return;
-
-
-                var value =
-                    item.dvripportcam ??
-                    item.DVRIPPORTCAM ??
-                    item.dvrIpPortCam ??
-                    "";
-
-
-                var text =
-                    item.dvrname ??
-                    item.DVRName ??
-                    item.dvrName ??
-                    value;
-
-
-                if (!value)
-                    return;
-
-
-                ddl.append(
-                    $("<option>", {
-                        value: value,
-                        text: text
-                    })
+                alert(
+                    "Unable to load DVR list."
                 );
-
-            });
-
-
-            /*
-                Automatically select first DVR
-            */
-
-            var firstDvr =
-                ddl.find("option")
-                    .not('[value=""]')
-                    .first()
-                    .val();
-
-
-            if (firstDvr) {
-
-                ddl.val(firstDvr);
-
-                ddl.trigger("change");
-
             }
-
-        },
-
-        error: function (xhr, status, error) {
-
-            console.log(
-                "GetDVRList Error:",
-                xhr.status,
-                status,
-                error
-            );
-
-
-            ddl.empty();
-
-            ddl.append(
-                new Option(
-                    "Unable to load DVR",
-                    ""
-                )
-            );
-
-
-            alert(
-                "Unable to load DVR list."
-            );
-
-        }
-
     });
-
 }
 
 
 /* =========================================================
-   LOAD SITE INFO
+   LOAD SITE INFORMATION
    ========================================================= */
 
 function LoadSiteInfo() {
 
-    var dvrValue =
+    const dvrValue =
         $("#DVRIDDropDown").val();
 
-
-    if (!dvrValue)
+    if (!dvrValue) {
         return;
+    }
 
 
-    var split =
+    const split =
         dvrValue.split("_");
 
 
-    var DVRIP =
+    const DVRIP =
         split[0];
 
-    var DVRPORT =
+    const DVRPORT =
         split[1];
 
 
-    if (!DVRIP || !DVRPORT)
+    if (!DVRIP || !DVRPORT) {
+
+        console.error(
+            "Invalid DVR value:",
+            dvrValue
+        );
+
         return;
+    }
 
 
     $.ajax({
 
-        url: "/LiveView/GetSiteInfo",
+        url:
+            "/LiveView/GetSiteInfo",
 
-        type: "GET",
+        type:
+            "GET",
 
         data: {
 
-            DVRIP: DVRIP,
+            DVRIP:
+                DVRIP,
 
-            DVRPORT: DVRPORT
-
+            DVRPORT:
+                DVRPORT
         },
 
-        dataType: "json",
+        dataType:
+            "json",
 
-        success: function (response) {
-
-            console.log(
-                "Site Info:",
-                response
-            );
-
-
-            if (
-                !response ||
-                response.length === 0
-            ) {
+        success:
+            function (response) {
 
                 console.log(
-                    "Site information not found."
-                );
-
-                return;
-            }
-
-
-            var SiteData =
-                response[0];
-
-
-            /*
-                SITE NAME
-            */
-
-            $("#lblSiteName")
-                .text(
-                    SiteData.sitename ||
-                    SiteData.SiteName ||
-                    "-"
+                    "GetSiteInfo:",
+                    response
                 );
 
 
-            /*
-                BRANCH
-            */
+                if (
+                    !response ||
+                    !Array.isArray(response) ||
+                    response.length === 0
+                ) {
 
-            $("#lblBranchCode")
-                .text(
-                    SiteData.branchcode ||
-                    SiteData.BranchCode ||
-                    "-"
-                );
-
-
-            /*
-                ADDRESS
-            */
-
-            $("#lblAddress")
-                .text(
-                    SiteData.address ||
-                    SiteData.Address ||
-                    "-"
-                );
-
-
-            /*
-                CAMERA COUNT
-            */
-
-            $("#lblCameraCount")
-                .text(
-                    SiteData.nocam ||
-                    SiteData.NoCam ||
-                    SiteData.noofcamera ||
-                    "-"
-                );
-
-
-            /*
-                LIVE CAMERA LIST
-            */
-
-            LIVECAM =
-                SiteData.livecam ||
-                SiteData.LiveCam ||
-                SiteData.live_cameras ||
-                "";
-
-
-            console.log(
-                "LIVECAM:",
-                LIVECAM
-            );
-
-
-            /*
-                STATUS
-            */
-
-            var status =
-                SiteData.status
-                    ? SiteData.status
-                        .toString()
-                        .trim()
-                        .toUpperCase()
-                    : "";
-
-
-            $("#statusID")
-                .removeClass(
-                    "status-active status-inactive"
-                )
-                .text(
-                    status || "-"
-                );
-
-
-            if (status === "ACTIVE") {
-
-                $("#statusID")
-                    .addClass(
-                        "status-active"
+                    console.log(
+                        "Site information not found."
                     );
 
-            }
-            else {
+                    RenderCameraGrid("");
 
-                $("#statusID")
-                    .addClass(
-                        "status-inactive"
+                    StartImageRefresh();
+
+                    return;
+                }
+
+
+                const SiteData =
+                    response[0];
+
+
+                $("#lblSiteName")
+                    .text(
+                        SiteData.sitename ??
+                        SiteData.SiteName ??
+                        "-"
                     );
 
+
+                $("#lblBranchCode")
+                    .text(
+                        SiteData.branchcode ??
+                        SiteData.BranchCode ??
+                        "-"
+                    );
+
+
+                $("#lblAddress")
+                    .text(
+                        SiteData.address ??
+                        SiteData.Address ??
+                        "-"
+                    );
+
+
+                $("#lblCameraCount")
+                    .text(
+                        SiteData.nocam ??
+                        SiteData.NoCam ??
+                        SiteData.noofcamera ??
+                        "-"
+                    );
+
+
+                LIVECAM =
+                    SiteData.livecam ??
+                    SiteData.LiveCam ??
+                    SiteData.live_cameras ??
+                    "";
+
+
+                const status =
+                    SiteData.status
+                        ? SiteData.status
+                            .toString()
+                            .trim()
+                            .toUpperCase()
+                        : "";
+
+
+                $("#statusID")
+                    .removeClass(
+                        "status-active status-inactive"
+                    )
+                    .text(
+                        status || "-"
+                    );
+
+
+                if (
+                    status === "ACTIVE"
+                ) {
+
+                    $("#statusID")
+                        .addClass(
+                            "status-active"
+                        );
+
+                }
+                else {
+
+                    $("#statusID")
+                        .addClass(
+                            "status-inactive"
+                        );
+                }
+
+
+                /*
+                    Render cameras.
+                */
+
+                RenderCameraGrid(
+                    LIVECAM
+                );
+
+
+                /*
+                    Start image refresh.
+                */
+
+                StartImageRefresh();
+            },
+
+        error:
+            function (xhr, status, error) {
+
+                console.error(
+                    "GetSiteInfo Error:",
+                    xhr.status,
+                    status,
+                    error
+                );
+
+                alert(
+                    "Unable to load site information."
+                );
             }
-
-
-            /*
-                Render groups
-            */
-
-            RenderCameraGroups(
-                LIVECAM
-            );
-
-
-            /*
-                Start image refresh
-            */
-
-            StartImageRefresh();
-
-        },
-
-        error: function (xhr, status, error) {
-
-            console.log(
-                "GetSiteInfo Error:",
-                xhr.status,
-                status,
-                error
-            );
-
-            alert(
-                "Unable to load site information."
-            );
-
-        }
-
     });
-
 }
 
 
@@ -766,31 +1492,28 @@ function LoadSiteInfo() {
 
 function CreateNebFile() {
 
-    var dvrValue =
+    const dvrValue =
         $("#DVRIDDropDown").val();
 
-
-    if (!dvrValue)
+    if (!dvrValue) {
         return;
+    }
 
 
-    var split =
+    const split =
         dvrValue.split("_");
 
 
-    var DVRIP =
+    const DVRIP =
         split[0];
 
-    var DVRPORT =
+    const DVRPORT =
         split[1];
 
 
-    if (!DVRIP || !DVRPORT)
+    if (!DVRIP || !DVRPORT) {
         return;
-
-
-    var ipPort =
-        DVRIP + "_" + DVRPORT;
+    }
 
 
     $.ajax({
@@ -798,36 +1521,35 @@ function CreateNebFile() {
         url:
             "/LiveViewHDFCPhase/CreateNebFileHDFCPhase",
 
-        type: "GET",
+        type:
+            "GET",
 
         data: {
 
-            DVR_IPPORT: ipPort
-
+            DVR_IPPORT:
+                DVRIP + "_" + DVRPORT
         },
 
-        success: function (response) {
+        success:
+            function (response) {
 
-            console.log(
-                "NEB Response:",
-                response
-            );
+                console.log(
+                    "NEB Response:",
+                    response
+                );
+            },
 
-        },
+        error:
+            function (xhr, status, error) {
 
-        error: function (xhr, status, error) {
-
-            console.log(
-                "CreateNebFile Error:",
-                xhr.status,
-                status,
-                error
-            );
-
-        }
-
+                console.error(
+                    "CreateNebFile Error:",
+                    xhr.status,
+                    status,
+                    error
+                );
+            }
     });
-
 }
 
 
@@ -835,35 +1557,58 @@ function CreateNebFile() {
    LIVE TIMER
    ========================================================= */
 
-function TimeDuration(liveDuration) {
+function StartLiveTimer(minutes) {
 
-    clearInterval(
-        liveTimerInterval
-    );
+    /*
+        Always stop previous timer.
+    */
+
+    if (liveTimerInterval !== null) {
+
+        clearInterval(
+            liveTimerInterval
+        );
+
+        liveTimerInterval = null;
+    }
 
 
     let remainingSeconds =
         parseInt(
-            liveDuration || 0
+            minutes,
+            10
         ) * 60;
 
 
-    const container =
-        document.getElementById(
-            "liveStatusContainer"
-        );
+    if (
+        isNaN(remainingSeconds) ||
+        remainingSeconds <= 0
+    ) {
 
-
-    if (!container)
-        return;
+        remainingSeconds = 60;
+    }
 
 
     /*
-        IMPORTANT
-        Timer card
+        IMPORTANT:
+        Create timer UI immediately.
     */
 
-    container.innerHTML = `
+    const timerContainer =
+        $("#liveStatusContainer");
+
+
+    if (!timerContainer.length) {
+
+        console.error(
+            "#liveStatusContainer not found in HTML."
+        );
+
+        return;
+    }
+
+
+    timerContainer.html(`
 
         <div class="live-status-card">
 
@@ -871,123 +1616,229 @@ function TimeDuration(liveDuration) {
 
                 <i class="ti ti-player-play-filled"></i>
 
-                Live View will stop after
+                <span>
+                    Live View will stop after
+                </span>
 
                 <span id="liveTimer">
-                    00:00:00
+                    00:01:00
                 </span>
 
             </span>
 
         </div>
 
-    `;
+    `);
 
 
-    const timerElement =
-        document.getElementById(
-            "liveTimer"
-        );
-
+    /*
+        Timer update function.
+    */
 
     function UpdateTimer() {
 
-        if (!timerElement)
+        const timerElement =
+            document.getElementById(
+                "liveTimer"
+            );
+
+
+        if (!timerElement) {
+
+            console.error(
+                "#liveTimer element not found."
+            );
+
             return;
+        }
 
 
-        let hours =
+        const hours =
             Math.floor(
                 remainingSeconds / 3600
             );
 
 
-        let minutes =
+        const mins =
             Math.floor(
                 (remainingSeconds % 3600) / 60
             );
 
 
-        let seconds =
+        const seconds =
             remainingSeconds % 60;
 
 
         timerElement.textContent =
 
-            String(hours).padStart(2, "0") +
-            ":" +
+            String(hours)
+                .padStart(2, "0")
 
-            String(minutes).padStart(2, "0") +
-            ":" +
+            + ":"
 
-            String(seconds).padStart(2, "0");
+            + String(mins)
+                .padStart(2, "0")
 
+            + ":"
+
+            + String(seconds)
+                .padStart(2, "0");
     }
 
+
+    /*
+        Display immediately.
+    */
 
     UpdateTimer();
 
 
+    /*
+        Start countdown.
+    */
+
     liveTimerInterval =
-        setInterval(function () {
+        setInterval(
+            function () {
 
-            remainingSeconds--;
-
-
-            if (remainingSeconds < 0) {
-
-                clearInterval(
-                    liveTimerInterval
-                );
-
-                clearInterval(
-                    imageRefreshInterval
-                );
+                remainingSeconds--;
 
 
-                container.innerHTML = `
+                /*
+                    Timer completed.
+                */
 
-                    <div class="live-status-card">
+                if (
+                    remainingSeconds <= 0
+                ) {
 
-                        <span class="live-status-stopped">
+                    remainingSeconds = 0;
 
-                            <i class="ti ti-player-stop-filled"></i>
-
-                            Live View stopped
-
-                        </span>
-
-                    </div>
-
-                `;
+                    UpdateTimer();
 
 
-                return;
-            }
+                    /*
+                        Stop timer.
+                    */
+
+                    clearInterval(
+                        liveTimerInterval
+                    );
+
+                    liveTimerInterval = null;
 
 
-            UpdateTimer();
+                    /*
+                        Stop image refresh.
+                    */
+
+                    if (
+                        imageRefreshInterval !== null
+                    ) {
+
+                        clearInterval(
+                            imageRefreshInterval
+                        );
+
+                        imageRefreshInterval = null;
+                    }
 
 
-        }, 1000);
+                    /*
+                        Show stopped message.
+                    */
 
+                    timerContainer.html(`
+
+                        <div class="live-status-card">
+
+                            <span class="live-status-stopped">
+
+                                <i class="ti ti-player-stop-filled"></i>
+
+                                Live View stopped
+
+                            </span>
+
+                        </div>
+
+                    `);
+
+
+                    return;
+                }
+
+
+                UpdateTimer();
+
+            },
+            1000
+        );
 }
 
 
 /* =========================================================
-   CAMERA GROUP GENERATOR
+   OLD FUNCTION COMPATIBILITY
    ========================================================= */
 
-function RenderCameraGroups(liveCameraList) {
+function TimeDuration(liveDuration) {
+
+    StartLiveTimer(
+        liveDuration
+    );
+}
+
+
+/* =========================================================
+   RENDER CAMERA GRID
+   ========================================================= */
+
+function RenderCameraGrid(liveCameraList) {
+
+    /*
+        IMPORTANT:
+        Only clear cameraContainer.
+        Timer is outside it.
+    */
 
     const container =
-        $("#cameraContainer");
+        $("#cameraContainer").first();
+
+
+    if (!container.length) {
+
+        console.error(
+            "#cameraContainer not found."
+        );
+
+        return;
+    }
 
 
     container.empty();
 
 
-    if (!liveCameraList) {
+    selectedCamera = null;
+
+    selectedCameraGroup = null;
+
+
+    if (
+        !liveCameraList ||
+        String(liveCameraList).trim() === ""
+    ) {
+
+        container.html(`
+
+            <div class="no-camera-message">
+
+                <i class="ti ti-camera-off"></i>
+
+                No camera available.
+
+            </div>
+
+        `);
 
         return;
     }
@@ -996,46 +1847,121 @@ function RenderCameraGroups(liveCameraList) {
     let cameras;
 
 
-    if (Array.isArray(liveCameraList)) {
+    if (
+        Array.isArray(
+            liveCameraList
+        )
+    ) {
 
         cameras =
-            liveCameraList;
+            liveCameraList.map(
+                function (x) {
+
+                    return String(x)
+                        .trim();
+                }
+            );
 
     }
     else {
 
         cameras =
             String(liveCameraList)
-                .split(",");
+                .split(",")
+                .map(
+                    function (x) {
 
+                        return x.trim();
+                    }
+                )
+                .filter(
+                    function (x) {
+
+                        return x !== "";
+                    }
+                );
     }
 
 
+    /*
+        Remove duplicates.
+    */
+
     cameras =
-        cameras
-            .map(function (x) {
-
-                return parseInt(
-                    String(x).trim()
-                );
-
-            })
-            .filter(function (x) {
-
-                return !isNaN(x);
-
-            });
-
-
-    if (cameras.length === 0)
-        return;
+        [...new Set(cameras)];
 
 
     /*
-        Camera button row
+        Camera groups.
     */
 
-    let buttonHtml = `
+    const groups = {
+
+        "1-4": [],
+
+        "5-8": [],
+
+        "9-12": [],
+
+        "13-16": []
+    };
+
+
+    $.each(
+        cameras,
+        function (index, camNo) {
+
+            const number =
+                parseInt(
+                    camNo,
+                    10
+                );
+
+
+            if (
+                number >= 1 &&
+                number <= 4
+            ) {
+
+                groups["1-4"]
+                    .push(camNo);
+
+            }
+            else if (
+                number >= 5 &&
+                number <= 8
+            ) {
+
+                groups["5-8"]
+                    .push(camNo);
+
+            }
+            else if (
+                number >= 9 &&
+                number <= 12
+            ) {
+
+                groups["9-12"]
+                    .push(camNo);
+
+            }
+            else if (
+                number >= 13 &&
+                number <= 16
+            ) {
+
+                groups["13-16"]
+                    .push(camNo);
+            }
+        }
+    );
+
+
+    /*
+        Group buttons.
+    */
+
+    let groupHtml = `
 
         <div class="camera-group-container">
 
@@ -1044,51 +1970,33 @@ function RenderCameraGroups(liveCameraList) {
     `;
 
 
-    /*
-        GROUP 4 CAMERAS
-    */
+    Object.keys(groups).forEach(
+        function (group) {
 
-    for (
-        let i = 0;
-        i < cameras.length;
-        i += GROUP_SIZE
-    ) {
+            if (
+                groups[group].length > 0
+            ) {
 
-        let group =
-            cameras.slice(
-                i,
-                i + GROUP_SIZE
-            );
+                groupHtml += `
 
+                    <button
+                        type="button"
+                        class="camera-group-btn"
+                        data-group="${group}">
 
-        let firstCamera =
-            group[0];
+                        <i class="ti ti-camera"></i>
 
+                        Cam ${group}
 
-        let lastCamera =
-            group[group.length - 1];
+                    </button>
 
-
-        buttonHtml += `
-
-            <div class="camera-box"
-                 data-cameras="${group.join(",")}"
-                 data-start-camera="${firstCamera}">
-
-                <i class="ti ti-camera"></i>
-
-                <span>
-                    Cam ${firstCamera}-${lastCamera}
-                </span>
-
-            </div>
-
-        `;
-
-    }
+                `;
+            }
+        }
+    );
 
 
-    buttonHtml += `
+    groupHtml += `
 
             </div>
 
@@ -1098,242 +2006,313 @@ function RenderCameraGroups(liveCameraList) {
 
 
     /*
-        Preview area
+        Only create cameraGrid.
+        Do NOT create cameraContainer.
     */
 
-    let previewHtml = `
+    const gridHtml = `
 
-        <div id="groupCameraPreview"
-             class="camera-preview-container">
-
-            <div class="selected-camera-title">
-
-                <i class="ti ti-camera me-2"></i>
-
-                <span id="selectedCameraTitle">
-                    Camera Group
-                </span>
-
-            </div>
-
-            <div class="camera-image-frame"
-                 id="cameraImageFrame">
-
-            </div>
-
+        <div
+            id="cameraGrid"
+            class="camera-grid">
         </div>
 
     `;
 
 
     container.html(
-        buttonHtml +
-        previewHtml
+        groupHtml +
+        gridHtml
     );
 
+
+    /*
+        Select first available group.
+    */
+
+    let firstGroup = null;
+
+
+    Object.keys(groups).some(
+        function (group) {
+
+            if (
+                groups[group].length > 0
+            ) {
+
+                firstGroup =
+                    group;
+
+                return true;
+            }
+
+            return false;
+        }
+    );
+
+
+    if (firstGroup) {
+
+        SelectCameraGroup(
+            firstGroup
+        );
+    }
 }
 
 
 /* =========================================================
-   CAMERA GROUP CLICK
+   SELECT CAMERA GROUP
    ========================================================= */
 
-$(document).on(
-    "click",
-    "#cameraContainer .camera-box",
-    function () {
+function SelectCameraGroup(group) {
 
-        /*
-            Remove green from all
-        */
-
-        $("#cameraContainer .camera-box")
-            .removeClass("active");
-
-
-        /*
-            Selected button GREEN
-        */
-
-        $(this)
-            .addClass("active");
-
-
-        /*
-            Store selected group
-        */
-
-        selectedCameraGroup =
-            $(this).attr(
-                "data-cameras"
-            );
-
-
-        console.log(
-            "Selected Camera Group:",
-            selectedCameraGroup
-        );
-
-
-        /*
-            Show images
-        */
-
-        ShowCameraGroup(
-            selectedCameraGroup
-        );
-
+    if (!group) {
+        return;
     }
-);
+
+
+    selectedCameraGroup =
+        group;
+
+
+    /*
+        Active button.
+    */
+
+    $(".camera-group-btn")
+        .removeClass(
+            "active"
+        );
+
+
+    $(
+        '.camera-group-btn[data-group="' +
+        group +
+        '"]'
+    )
+        .addClass(
+            "active"
+        );
+
+
+    /*
+        Get cameras.
+    */
+
+    const cameras =
+        GetGroupCameras(
+            group
+        );
+
+
+    /*
+        Render all cameras.
+    */
+
+    RenderSelectedCameras(
+        cameras
+    );
+}
 
 
 /* =========================================================
-   SHOW CAMERA GROUP
+   GET GROUP CAMERAS
    ========================================================= */
 
-function ShowCameraGroup(cameraList) {
+function GetGroupCameras(group) {
 
-    if (!cameraList)
-        return;
-
-
-    var dvrValue =
-        $("#DVRIDDropDown").val();
+    if (!LIVECAM) {
+        return [];
+    }
 
 
-    if (!dvrValue)
-        return;
+    let cameras;
 
 
-    var split =
-        dvrValue.split("_");
+    if (
+        Array.isArray(
+            LIVECAM
+        )
+    ) {
 
+        cameras =
+            LIVECAM.map(
+                function (x) {
 
-    var DVRIP =
-        split[0];
-
-    var DVRPORT =
-        split[1];
-
-
-    if (!DVRIP || !DVRPORT)
-        return;
-
-
-    var cameras =
-        cameraList
-            .split(",")
-            .map(function (x) {
-
-                return parseInt(
-                    x.trim()
-                );
-
-            })
-            .filter(function (x) {
-
-                return !isNaN(x);
-
-            });
-
-
-    /*
-        Preview container
-    */
-
-    $("#groupCameraPreview")
-        .show();
-
-
-    /*
-        Title
-    */
-
-    if (cameras.length > 0) {
-
-        $("#selectedCameraTitle")
-            .text(
-                "Camera " +
-                cameras.join(" • ")
+                    return String(x)
+                        .trim();
+                }
             );
 
+    }
+    else {
+
+        cameras =
+            String(LIVECAM)
+                .split(",")
+                .map(
+                    function (x) {
+
+                        return x.trim();
+                    }
+                )
+                .filter(
+                    function (x) {
+
+                        return x !== "";
+                    }
+                );
+    }
+
+
+    cameras =
+        [...new Set(cameras)];
+
+
+    return cameras.filter(
+        function (camNo) {
+
+            const number =
+                parseInt(
+                    camNo,
+                    10
+                );
+
+
+            if (group === "1-4") {
+
+                return (
+                    number >= 1 &&
+                    number <= 4
+                );
+            }
+
+
+            if (group === "5-8") {
+
+                return (
+                    number >= 5 &&
+                    number <= 8
+                );
+            }
+
+
+            if (group === "9-12") {
+
+                return (
+                    number >= 9 &&
+                    number <= 12
+                );
+            }
+
+
+            if (group === "13-16") {
+
+                return (
+                    number >= 13 &&
+                    number <= 16
+                );
+            }
+
+
+            return false;
+        }
+    );
+}
+
+
+/* =========================================================
+   RENDER SELECTED CAMERAS
+   ========================================================= */
+
+function RenderSelectedCameras(cameras) {
+
+    const grid =
+        $("#cameraGrid");
+
+
+    if (!grid.length) {
+
+        console.error(
+            "#cameraGrid not found."
+        );
+
+        return;
+    }
+
+
+    grid.empty();
+
+
+    selectedCamera = null;
+
+
+    if (
+        !cameras ||
+        cameras.length === 0
+    ) {
+
+        grid.html(`
+
+            <div class="no-camera-message">
+
+                No camera available in this group.
+
+            </div>
+
+        `);
+
+        return;
     }
 
 
     /*
-        Image frame
-    */
-
-    var frame =
-        $("#cameraImageFrame");
-
-
-    frame.empty();
-
-
-    /*
-        Create images
+        Create one card for every camera.
     */
 
     $.each(
         cameras,
         function (index, camNo) {
 
-
-            var imageUrl =
-
-                "/LiveViewHDFCPhase/GetImage?" +
-
-                "DVRIP=" +
-                encodeURIComponent(
-                    DVRIP
-                ) +
-
-                "&DVRPORT=" +
-                encodeURIComponent(
-                    DVRPORT
-                ) +
-
-                "&CAMNO=" +
-                encodeURIComponent(
-                    camNo
-                ) +
-
-                "&t=" +
-                Date.now();
+            const safeCamNo =
+                String(camNo);
 
 
-            var card = `
+            const card = `
 
-                <div class="camera-image-card">
+                <div
+                    class="camera-card"
+                    data-camera="${safeCamNo}">
 
-                    <div class="camera-image-title">
+                    <div class="camera-header">
 
-                        <span>
+                        <div class="camera-live">
 
-                            <i class="ti ti-camera"></i>
+                            <i class="ti ti-circle-filled"></i>
 
-                            Camera ${camNo}
+                            LIVE
 
-                        </span>
+                        </div>
 
-                        <div>
+
+                        <div class="camera-actions">
 
                             <button
                                 type="button"
                                 class="camera-action-btn"
                                 title="Snapshot"
-                                onclick="DownloadSnapshot(${camNo})">
+                                onclick="DownloadSnapshot('${safeCamNo}')">
 
                                 <i class="ti ti-camera"></i>
 
                             </button>
 
+
                             <button
                                 type="button"
-                                class="camera-action-btn"
+                                class="camera-action-btn expand-camera-btn"
                                 title="Expand"
-                                onclick="ToggleCameraImage(this)">
+                                onclick="ToggleCamera(this)">
 
                                 <i class="ti ti-maximize"></i>
 
@@ -1344,13 +2323,20 @@ function ShowCameraGroup(cameraList) {
                     </div>
 
 
-                    <div class="camera-image-wrapper">
+                    <div class="camera-image">
 
                         <img
-                            id="cameraImage${camNo}"
+                            id="cameraImage${safeCamNo}"
                             class="camera-preview"
-                            src="${imageUrl}"
-                            alt="Camera ${camNo}">
+                            src=""
+                            alt="Camera ${safeCamNo}" />
+
+                    </div>
+
+
+                    <div class="camera-footer">
+
+                        Camera ${safeCamNo}
 
                     </div>
 
@@ -1359,131 +2345,223 @@ function ShowCameraGroup(cameraList) {
             `;
 
 
-            frame.append(card);
-
+            grid.append(
+                card
+            );
         }
     );
 
+
+    /*
+        Highlight first camera.
+    */
+
+    if (cameras.length > 0) {
+
+        SelectCamera(
+            cameras[0]
+        );
+    }
 }
 
 
 /* =========================================================
-   REFRESH IMAGES
+   SELECT CAMERA
+   ========================================================= */
+
+function SelectCamera(camNo) {
+
+    if (
+        camNo === undefined ||
+        camNo === null
+    ) {
+
+        return;
+    }
+
+
+    selectedCamera =
+        String(camNo);
+
+
+    /*
+        Highlight selected camera.
+    */
+
+    $(".camera-card")
+        .removeClass(
+            "selected-camera"
+        );
+
+
+    $(
+        '.camera-card[data-camera="' +
+        camNo +
+        '"]'
+    )
+        .addClass(
+            "selected-camera"
+        );
+
+
+    /*
+        Immediately load image.
+    */
+
+    RefreshSingleCamera(
+        camNo
+    );
+}
+
+
+/* =========================================================
+   REFRESH SINGLE CAMERA
+   ========================================================= */
+
+function RefreshSingleCamera(camNo) {
+
+    const dvrValue =
+        $("#DVRIDDropDown").val();
+
+
+    if (!dvrValue) {
+        return;
+    }
+
+
+    const split =
+        dvrValue.split("_");
+
+
+    const DVRIP =
+        split[0];
+
+    const DVRPORT =
+        split[1];
+
+
+    if (!DVRIP || !DVRPORT) {
+        return;
+    }
+
+
+    const image =
+        $("#cameraImage" + camNo);
+
+
+    if (!image.length) {
+        return;
+    }
+
+
+    const imageUrl =
+
+        "/LiveViewHDFCPhase/GetImage?" +
+
+        "DVRIP=" +
+        encodeURIComponent(
+            DVRIP
+        ) +
+
+        "&DVRPORT=" +
+        encodeURIComponent(
+            DVRPORT
+        ) +
+
+        "&CAMNO=" +
+        encodeURIComponent(
+            camNo
+        ) +
+
+        "&t=" +
+        Date.now();
+
+
+    image.attr(
+        "src",
+        imageUrl
+    );
+}
+
+
+/* =========================================================
+   START IMAGE REFRESH
    ========================================================= */
 
 function StartImageRefresh() {
 
-    clearInterval(
-        imageRefreshInterval
-    );
+    /*
+        Stop old image refresh.
+    */
+
+    if (
+        imageRefreshInterval !== null
+    ) {
+
+        clearInterval(
+            imageRefreshInterval
+        );
+
+        imageRefreshInterval = null;
+    }
 
 
-    var dvrValue =
+    const dvrValue =
         $("#DVRIDDropDown").val();
 
 
-    if (!dvrValue)
+    if (!dvrValue) {
         return;
+    }
 
 
-    if (!LIVECAM)
+    if (!LIVECAM) {
         return;
+    }
 
 
     function RefreshImages() {
 
-        /*
-            Only refresh selected group
-        */
+        const cards =
+            $("#cameraGrid .camera-card");
 
-        if (!selectedCameraGroup)
+
+        if (!cards.length) {
             return;
+        }
 
 
-        var split =
-            dvrValue.split("_");
+        cards.each(
+            function () {
+
+                const camNo =
+                    $(this).attr(
+                        "data-camera"
+                    );
 
 
-        var DVRIP =
-            split[0];
+                if (
+                    camNo !== undefined
+                ) {
 
-        var DVRPORT =
-            split[1];
-
-
-        if (!DVRIP || !DVRPORT)
-            return;
-
-
-        var cameras =
-            selectedCameraGroup
-                .split(",")
-                .map(function (x) {
-
-                    return x.trim();
-
-                })
-                .filter(function (x) {
-
-                    return x !== "";
-
-                });
-
-
-        $.each(
-            cameras,
-            function (index, camNo) {
-
-
-                var image =
-                    $("#cameraImage" + camNo);
-
-
-                if (!image.length)
-                    return;
-
-
-                image.attr(
-
-                    "src",
-
-                    "/LiveViewHDFCPhase/GetImage?" +
-
-                    "DVRIP=" +
-                    encodeURIComponent(
-                        DVRIP
-                    ) +
-
-                    "&DVRPORT=" +
-                    encodeURIComponent(
-                        DVRPORT
-                    ) +
-
-                    "&CAMNO=" +
-                    encodeURIComponent(
+                    RefreshSingleCamera(
                         camNo
-                    ) +
-
-                    "&t=" +
-                    Date.now()
-
-                );
-
+                    );
+                }
             }
         );
-
     }
 
 
     /*
-        First refresh
+        Load immediately.
     */
 
     RefreshImages();
 
 
     /*
-        Every 1 second
+        Refresh every second.
     */
 
     imageRefreshInterval =
@@ -1491,7 +2569,118 @@ function StartImageRefresh() {
             RefreshImages,
             1000
         );
+}
 
+
+/* =========================================================
+   TOGGLE CAMERA
+   ========================================================= */
+
+function ToggleCamera(button) {
+
+    if (!button) {
+        return;
+    }
+
+
+    const card =
+        button.closest(
+            ".camera-card"
+        );
+
+
+    const grid =
+        document.getElementById(
+            "cameraGrid"
+        );
+
+
+    if (!card || !grid) {
+        return;
+    }
+
+
+    const cards =
+        grid.querySelectorAll(
+            ".camera-card"
+        );
+
+
+    const icon =
+        button.querySelector(
+            "i"
+        );
+
+
+    /*
+        RESTORE
+    */
+
+    if (
+        card.classList.contains(
+            "camera-expanded"
+        )
+    ) {
+
+        cards.forEach(
+            function (c) {
+
+                c.style.display =
+                    "block";
+            }
+        );
+
+
+        card.classList.remove(
+            "camera-expanded"
+        );
+
+
+        if (icon) {
+
+            icon.className =
+                "ti ti-maximize";
+        }
+
+
+        button.title =
+            "Expand";
+
+
+        return;
+    }
+
+
+    /*
+        EXPAND
+    */
+
+    cards.forEach(
+        function (c) {
+
+            if (c !== card) {
+
+                c.style.display =
+                    "none";
+            }
+        }
+    );
+
+
+    card.classList.add(
+        "camera-expanded"
+    );
+
+
+    if (icon) {
+
+        icon.className =
+            "ti ti-minimize";
+    }
+
+
+    button.title =
+        "Restore";
 }
 
 
@@ -1501,44 +2690,62 @@ function StartImageRefresh() {
 
 function DownloadSnapshot(camNo) {
 
-    var dvrValue =
-        $("#DVRIDDropDown").val();
-
-
-    if (!dvrValue)
-        return;
-
-
-    var split =
-        dvrValue.split("_");
-
-
-    var DVRIP =
-        split[0];
-
-    var DVRPORT =
-        split[1];
-
-
-    var img =
+    const image =
         document.getElementById(
             "cameraImage" + camNo
         );
 
 
-    if (!img)
+    if (!image) {
         return;
+    }
 
 
-    var link =
-        document.createElement("a");
+    if (
+        !image.src ||
+        image.src === window.location.href
+    ) {
+
+        alert(
+            "Camera image is not available."
+        );
+
+        return;
+    }
+
+
+    const dvrValue =
+        $("#DVRIDDropDown").val();
+
+
+    if (!dvrValue) {
+        return;
+    }
+
+
+    const split =
+        dvrValue.split("_");
+
+
+    const DVRIP =
+        split[0];
+
+    const DVRPORT =
+        split[1];
+
+
+    const link =
+        document.createElement(
+            "a"
+        );
 
 
     link.href =
-        img.src;
+        image.src;
 
 
     link.download =
+
         DVRIP +
         "_" +
         DVRPORT +
@@ -1558,91 +2765,6 @@ function DownloadSnapshot(camNo) {
     document.body.removeChild(
         link
     );
-
-}
-
-
-/* =========================================================
-   EXPAND CAMERA
-   ========================================================= */
-
-function ToggleCameraImage(button) {
-
-    var card =
-        $(button)
-            .closest(
-                ".camera-image-card"
-            );
-
-
-    var frame =
-        $("#cameraImageFrame");
-
-
-    /*
-        Already expanded
-    */
-
-    if (
-        card.hasClass(
-            "camera-image-expanded"
-        )
-    ) {
-
-        card.removeClass(
-            "camera-image-expanded"
-        );
-
-
-        frame
-            .removeClass(
-                "single-camera-view"
-            );
-
-
-        $("#cameraImageFrame .camera-image-card")
-            .show();
-
-
-        $(button)
-            .find("i")
-            .attr(
-                "class",
-                "ti ti-maximize"
-            );
-
-
-        return;
-
-    }
-
-
-    /*
-        Hide other camera cards
-    */
-
-    $("#cameraImageFrame .camera-image-card")
-        .not(card)
-        .hide();
-
-
-    card.addClass(
-        "camera-image-expanded"
-    );
-
-
-    frame.addClass(
-        "single-camera-view"
-    );
-
-
-    $(button)
-        .find("i")
-        .attr(
-            "class",
-            "ti ti-minimize"
-        );
-
 }
 
 
@@ -1652,55 +2774,35 @@ function ToggleCameraImage(button) {
 
 function ClearCameraArea() {
 
-    clearInterval(
-        imageRefreshInterval
-    );
+    StopLiveIntervals();
 
-
-    selectedCameraGroup = null;
-
-
-    $("#cameraContainer")
-        .empty();
-
-}
-
-
-/* =========================================================
-   CLEAR LIVE VIEW
-   ========================================================= */
-
-function ClearLiveView() {
-
-    /*
-        Stop timer
-    */
-
-    clearInterval(
-        liveTimerInterval
-    );
-
-
-    /*
-        Stop image refresh
-    */
-
-    clearInterval(
-        imageRefreshInterval
-    );
-
-
-    /*
-        Reset variables
-    */
 
     LIVECAM = null;
 
+    selectedCamera = null;
+
     selectedCameraGroup = null;
 
 
     /*
-        Site information
+        Clear only camera area.
+    */
+
+    $("#cameraContainer")
+        .first()
+        .empty();
+
+
+    /*
+        Clear timer.
+    */
+
+    $("#liveStatusContainer")
+        .empty();
+
+
+    /*
+        Clear site information.
     */
 
     $("#lblSiteName")
@@ -1719,9 +2821,54 @@ function ClearLiveView() {
         .text("-");
 
 
+    $("#statusID")
+        .removeClass(
+            "status-active status-inactive"
+        )
+        .text("-");
+}
+
+
+/* =========================================================
+   CLEAR LIVE VIEW
+   ========================================================= */
+
+function ClearLiveView() {
+
+    console.log(
+        "Clearing live view."
+    );
+
+
+    StopLiveIntervals();
+
+
+    LIVECAM = null;
+
+    selectedCamera = null;
+
+    selectedCameraGroup = null;
+
+
     /*
-        Status
+        Clear site information.
     */
+
+    $("#lblSiteName")
+        .text("-");
+
+
+    $("#lblBranchCode")
+        .text("-");
+
+
+    $("#lblAddress")
+        .text("-");
+
+
+    $("#lblCameraCount")
+        .text("-");
+
 
     $("#statusID")
         .removeClass(
@@ -1731,7 +2878,7 @@ function ClearLiveView() {
 
 
     /*
-        Timer
+        Show stopped message.
     */
 
     $("#liveStatusContainer")
@@ -1753,10 +2900,10 @@ function ClearLiveView() {
 
 
     /*
-        Camera area
+        Clear camera area.
     */
 
     $("#cameraContainer")
+        .first()
         .empty();
-
 }
