@@ -47,6 +47,10 @@ namespace ICMS.Controllers
 
                 if (dr.Read())
                 {
+                    string userCode = dr["Code"].ToString();
+
+                    TempData["GlobalLogin"] = userCode;
+
                     return RedirectToAction("Index", "Dashboard");
                 }
 

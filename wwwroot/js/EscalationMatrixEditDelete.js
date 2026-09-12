@@ -1,6 +1,5 @@
 ﻿let table;
 let ClientName;
-let tableData = [];
 let imageList = [];
 let currentImageIndex = 0;
 let pageGroupStart = 0;
