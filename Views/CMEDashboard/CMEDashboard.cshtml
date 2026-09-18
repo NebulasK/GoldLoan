@@ -403,8 +403,8 @@
 
   
             /* =========================================
-                                                                           DATATABLE DARK THEME
-                                                                        ========================================= */
+                                                                                       DATATABLE DARK THEME
+                                                                                    ========================================= */
             .info-modal .dataTables_wrapper {
                 color: #aeb7c4;
                 font-size: 12px;
@@ -498,8 +498,8 @@
             }
 
             /* =========================================
-                                                                           DARK INFO MODAL
-                                                                        ========================================= */
+                                                                                       DARK INFO MODAL
+                                                                                    ========================================= */
 
             .info-modal {
                 width: 700px;
@@ -516,8 +516,8 @@
             }
 
             /* =========================================
-                                                               CENTER MODAL ON SCREEN
-                                                            ========================================= */
+                                                                           CENTER MODAL ON SCREEN
+                                                                        ========================================= */
 
             .modal {
                 padding-left: 0 !important;
@@ -539,8 +539,8 @@
 
 
             /* =========================================
-                                                               MOBILE
-                                                            ========================================= */
+                                                                           MOBILE
+                                                                        ========================================= */
 
             @@media (max-width: 768px) {
 
@@ -558,8 +558,8 @@
             }
 
             /* =========================================
-                                                                           HEADER
-                                                                        ========================================= */
+                                                                                       HEADER
+                                                                                    ========================================= */
 
             .info-header {
                 height: 52px;
@@ -612,8 +612,8 @@
 
 
             /* =========================================
-                                                                           STORAGE SECTION
-                                                                        ========================================= */
+                                                                                       STORAGE SECTION
+                                                                                    ========================================= */
 
             .storage-section {
                 display: grid;
@@ -652,8 +652,8 @@
 
 
             /* =========================================
-                                                                           DIVIDER
-                                                                        ========================================= */
+                                                                                       DIVIDER
+                                                                                    ========================================= */
 
             .section-divider {
                 height: 1px;
@@ -663,8 +663,8 @@
 
 
             /* =========================================
-                                                                           CAMERA HEADER
-                                                                        ========================================= */
+                                                                                       CAMERA HEADER
+                                                                                    ========================================= */
 
             .camera-header {
                 min-height: 52px;
@@ -713,8 +713,8 @@
 
 
             /* =========================================
-                                                                           TABLE CONTROLS
-                                                                        ========================================= */
+                                                                                       TABLE CONTROLS
+                                                                                    ========================================= */
 
             .table-controls {
                 min-height: 35px;
@@ -784,8 +784,8 @@
 
 
             /* =========================================
-                                                                           TABLE
-                                                                        ========================================= */
+                                                                                       TABLE
+                                                                                    ========================================= */
 
             .table-wrapper {
                 padding: 0 24px;
@@ -839,8 +839,8 @@
 
 
             /* =========================================
-                                                                           DAY BADGE
-                                                                        ========================================= */
+                                                                                       DAY BADGE
+                                                                                    ========================================= */
 
             .day-badge {
                 display: inline-flex;
@@ -857,8 +857,8 @@
 
 
             /* =========================================
-                                                                           TABLE FOOTER
-                                                             ========================================= */
+                                                                                       TABLE FOOTER
+                                                                         ========================================= */
 
             .table-footer {
                 min-height: 55px;
@@ -872,8 +872,8 @@
 
 
             /* =========================================
-                                                                           PAGINATION
-                                                            ========================================= */
+                                                                                       PAGINATION
+                                                                        ========================================= */
 
             .pagination {
                 display: flex;
@@ -913,8 +913,8 @@
 
 
             /* =========================================
-                                                                           MODAL FOOTER
-                                                                        ========================================= */
+                                                                                       MODAL FOOTER
+                                                                                    ========================================= */
 
             .modal-footer {
                 height: 55px;
@@ -947,8 +947,8 @@
 
 
             /* =========================================
-                                                                           RESPONSIVE
-                                                                        ========================================= */
+                                                                                       RESPONSIVE
+                                                                                    ========================================= */
 
             @@media (max-width: 600px) {
 
@@ -1021,35 +1021,71 @@
         <!-- CLIENT DROPDOWN -->
         <div class="row mb-3">
 
-            <div class="col-md-3">
+            <div class="col-md">
+
                 <label class="text-white fw-semibold mb-1">
-                    Select Client
+                    User
                 </label>
-                <select class="form-select dark-select" id="ddlClient">
-                    @foreach (var item in ViewBag.ClientList)
-                    {
-                        <option value="@item.ClientCode">
-                            @item.ClientName
-                        </option>
-                    }
+
+                <select class="form-select dark-input" id="cmbUserMaster">
+                    <option value="0">All</option>
                 </select>
             </div>
 
-            <div class="col-md-3">
+            <div class="col-md" style="display:none">
 
                 <label class="text-white fw-semibold mb-1">
-                    Select Status
+                    Department
                 </label>
 
-                <select class="form-select dark-input" id="cmbStatus">
-                    <option>Select</option>
-                    <option selected>Qc</option>
-                    <option>Test</option>
-                    <option>Live</option>
-                    <option>Dismantle</option>
-                    <option>Service</option>
-                    <option>Low Priority</option>
+                <select class="form-select dark-input" id="cmbDepartment">
+                    <option value="0">All</option>
                 </select>
+            </div>
+
+            <div class="col-md" style="display:none">
+
+                <label class="text-white fw-semibold mb-1">
+                    Category
+                </label>
+
+                <select class="form-select dark-input" id="cmbCategory">
+                    <option value="0">All</option>
+                </select>
+            </div>
+
+            <div class="col-md">
+                <div class="form-group">
+                    <label class="text-light">From Date</label>
+                    <input type="date" class="form-control dark-input" id="dateCME" placeholder="Enter From Date" />
+                </div>
+            </div>
+
+            <div class="col-md">
+                <div class="form-group">
+                    <label class="text-light">From Time</label>
+                    <input type="time" class="form-control dark-input" id="fromTime" placeholder="Enter From Time" />
+                </div>
+            </div>
+
+            <div class="col-md">
+                <div class="form-group">
+                    <label class="text-light">To Date</label>
+                    <input type="date" class="form-control dark-input" id="dateCMETo" placeholder="Enter To Date" />
+                </div>
+            </div>
+
+            <div class="col-md">
+                <div class="form-group">
+                    <label class="text-light">To Time</label>
+                    <input type="time" class="form-control dark-input" id="toTime" placeholder="Enter To Time" />
+                </div>
+            </div>
+                                    
+            <div class="col-auto pt-4">
+                <button class="btn btn-primary" id="Show">
+                    <i class="bi bi-building-add"></i> Show
+                </button>
             </div>
         </div>
 
@@ -1060,33 +1096,33 @@
 
             <div class="col-md">
                 <div class="card-box">
-                    <i class="bi bi-camera-video-fill" style="font-size:25px;color:#22c55e;"></i>
-                    <h6>DVR Online</h6>
-                    <h3 class="ok" id="DVROnline"></h3>
+                    <i class="bi bi-calendar-date" style="font-size:25px;color:#22c55e;"></i>
+                    <h6> From Date </h6>
+                    <h3 class="box1-value" id="box1-value"> - </h3>
                 </div>
             </div>
 
             <div class="col-md">
                 <div class="card-box">
-                    <i class="bi bi-camera-video-off-fill" style="font-size:25px;color:#ef4444;"></i>
-                    <h6>DVR Offline</h6>
-                    <h3 class="DVROffline" id="DVROffline"></h3>
+                    <i class="bi bi-calendar-date" style="font-size:25px;color:#22c55e;"></i>
+                    <h6>To Date</h6>
+                    <h3 class="box2-value" id="box2-value"> - </h3>
                 </div>
             </div>
 
             <div class="col-md">
                 <div class="card-box">
-                    <i class="bi bi-pc-display panel-online" style="font-size:25px;color:#22c55e;"></i>
-                    <h6>Panel Online</h6>
-                    <h3 class="PanelActive" id="PanelActive"></h3>
+                    <i class="bi bi-exclamation-triangle-fill" style="font-size:25px;color:#ef4444;"></i>
+                    <h6>Total Alerts</h6>
+                    <h3 class="box3-value" id="box3-value">0</h3>
                 </div>
             </div>
 
             <div class="col-md">
                 <div class="card-box">
-                    <i class="bi bi-pc-display panel-online" style="font-size:25px;color:#ef4444;"></i>
-                    <h6>Panel Offline</h6>
-                    <h3 id="PanelInActive"></h3>
+                    <i class="bi bi-tags-fill" style="font-size:25px;color:#ef4444;"></i>
+                    <h6>Unique CME</h6>
+                    <h3 class="box4-value" id="box4-value">0</h3>
                 </div>
             </div>
 
@@ -1099,15 +1135,16 @@
             <!-- Left: Heading -->
             <div class="d-flex align-items-center">
                 <i class="bi bi-camera-video-fill text-primary fs-4 me-2"></i>
-                <h5 class="mb-0">DVR Report</h5>
+                <h5 class="mb-0">Alerts Closed by CME</h5>
             </div>
+                        
+        </div>
 
-            <!-- Right: Excel Button -->
-            <div>
-                <button class="btn btn-success" id="excelBtn">
-                    <i class="bi bi-file-earmark-excel-fill me-1"></i>
-                    Excel
-                </button>
+        <div class="row g-3">
+            <div class="col-lg-12">
+                <div class="chart-container" style="height:550px">
+                    <canvas id="myBarChart"></canvas>
+                </div>
             </div>
         </div>
 
@@ -1127,6 +1164,8 @@
 </div>
 
 @section Scripts {
+    <!-- Chart.js - MUST load before PiramalDataChart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 
     <!-- DataTable JS -->
     <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>

@@ -143,7 +143,7 @@ function LoadATMList() {
         url: '/PanelTesting/LoadBranchComboAsClientQcPanelDash',
         type: 'GET',
         data: {
-            Client_site: Client_site
+            Client_site: clientSite
         },
         success: function (response) {
 
