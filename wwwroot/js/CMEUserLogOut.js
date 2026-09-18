@@ -33,7 +33,7 @@ function loadTable() {
         },
 
         success: function (response) {
-            debugger
+            
             tableData = response; // Save for Excel export
 
             if (!response || response.length === 0) {
@@ -92,7 +92,7 @@ $("#excelBtn").click(function () {
             "Login Status": String(item.loginstatus ?? ""),
             "Login Time": String(item.logtime ?? ""),
             "Login IP": String(item.loginip ?? ""),
-            "Login Port": String(item.loginport ?? "")
+            "AD/PIR": String(item.loginport == '4469' ? 'AD' : item.loginport == '4470' ? 'PIR' : '')
         }));
 
         const worksheet = XLSX.utils.json_to_sheet(excelData);

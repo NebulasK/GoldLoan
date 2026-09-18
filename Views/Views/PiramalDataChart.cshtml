@@ -1,0 +1,1328 @@
+﻿@{
+    ViewData["Title"] = "Views|Piramal Data Chart";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@latest/tabler-icons.min.css">
+
+<style>
+
+    .page-wrapper {
+        width: 100%;
+        padding: 20px;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .dark-input {
+        background-color: #111827;
+        color: white;
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+
+        .dark-input:focus {
+            background-color: #111827;
+            color: white;
+            border-color: #3b82f6;
+            box-shadow: none;
+        }
+    /* Drop Down */
+
+    .dark-select {
+        background-color: #111827;
+        color: #fff;
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+
+        .dark-select:focus {
+            background-color: #111827;
+            color: #fff;
+            border-color: #3b82f6;
+            box-shadow: none;
+        }
+
+        .dark-select option {
+            background-color: #111827;
+            color: #fff;
+        }
+
+    /* DataTables dark fix */
+    .dataTables_wrapper {
+        color: white;
+    }
+
+        .dataTables_wrapper .dataTables_filter {
+            float: right !important;
+            text-align: right !important;
+            margin-bottom: 10px;
+        }
+
+    table.dataTable {
+        color: white !important;
+    }
+
+    .pagination .page-link {
+        background: #111827;
+        color: white;
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .pagination .page-item.active .page-link {
+        background: #3b82f6;
+        border-color: #3b82f6;
+    }
+
+    .btn-dark-green {
+        background-color: #16a34a;
+        color: white;
+        border: none;
+    }
+
+        .btn-dark-green:hover {
+            background-color: #15803d;
+            color: white;
+        }
+
+    .dataTables_length label {
+        display: flex !important;
+        align-items: center;
+        gap: 8px;
+        color: white;
+        white-space: nowrap; /* ✅ prevents breaking/wrapping */
+    }
+
+    .dataTables_length select {
+        width: auto !important; /* ✅ IMPORTANT */
+        display: inline-block !important;
+        background: #111827 !important;
+        color: white !important;
+        border: 1px solid rgba(255,255,255,0.2) !important;
+        padding: 4px 8px;
+        border-radius: 4px;
+    }
+
+    .card-box {
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 10px;
+        padding: 20px;
+        text-align: center;
+    }
+
+    table.dataTable thead {
+        background: #0f172a;
+    }
+
+        table.dataTable thead th {
+            color: #ffffff;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+            padding-right: 20px;
+        }
+
+        /* Sorting arrows */
+        table.dataTable thead .sorting:after {
+            content: "⇅";
+            color: #64748b;
+            font-size: 10px;
+            margin-left: 6px;
+        }
+
+        table.dataTable thead .sorting_asc:after {
+            content: "▲";
+            color: #3b82f6;
+            margin-left: 6px;
+        }
+
+        table.dataTable thead .sorting_desc:after {
+            content: "▼";
+            color: #3b82f6;
+            margin-left: 6px;
+        }
+
+        table.dataTable thead th {
+            background: #111827 !important;
+            color: #ffffff !important;
+            border-bottom: 2px solid #3b82f6 !important;
+            font-weight: 600;
+            padding: 12px 10px;
+        }
+
+    /* subtle row separation */
+    table.dataTable tbody tr {
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    table.dataTable th,
+    table.dataTable td {
+        white-space: nowrap;
+    }
+
+        table.dataTable th:nth-child(1),
+        table.dataTable td:nth-child(1) {
+            min-width: 220px;
+        }
+
+    table.dataTable th,
+    table.dataTable td {
+        text-align: left !important;
+    }
+
+    table.dataTable {
+        border-collapse: collapse;
+    }
+
+        table.dataTable th,
+        table.dataTable td {
+            text-align: left !important;
+            padding: 10px;
+            border-right: 1px solid rgba(255,255,255,0.08);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+            table.dataTable th:last-child,
+            table.dataTable td:last-child {
+                border-right: none;
+            }
+
+    /* Loader Overlay */
+    .loader-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(15, 23, 42, 0.75); /* dark transparent */
+        backdrop-filter: blur(4px);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 99999;
+    }
+
+    /* Loader Box */
+    .loader-box {
+        text-align: center;
+    }
+
+    /* Spinner */
+    .loader-spinner {
+        width: 60px;
+        height: 60px;
+        border: 5px solid rgba(255,255,255,0.15);
+        border-top: 5px solid #3b82f6;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        margin: auto;
+    }
+
+    /* Text */
+    .loader-text {
+        color: white;
+        margin-top: 12px;
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+    }
+
+    @@keyframes spin {
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    .dark-modal {
+        background: #111827;
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 14px;
+        color: white;
+    }
+
+    .dark-modal-header {
+        background: #0f172a;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .page-blur {
+        filter: blur(6px);
+        transition: filter 0.2s ease-in-out;
+        pointer-events: none;
+        user-select: none;
+    }
+
+    .camera-image-frame {
+        background: rgba(255,255,255,0.03);
+        padding: 10px;
+        border-radius: 14px;
+        border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .modal-content.dark-modal {
+        background: #111827;
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .dark-modal-header {
+        background: #0f172a;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .dark-input {
+        background-color: #111827;
+        color: white;
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .ticket-tab {
+        position: relative;
+        background: none;
+        border: none;
+        color: #cbd5e1;
+        padding: 14px 22px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 15px;
+        transition: .3s;
+    }
+
+        .ticket-tab:hover {
+            color: #fff;
+        }
+
+        .ticket-tab.active {
+            color: #fff;
+        }
+
+            .ticket-tab.active::after {
+                content: "";
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: -1px;
+                height: 3px;
+                border-radius: 10px;
+                background: #3b82f6;
+            }
+
+            .ticket-tab.active::before {
+                content: "";
+                position: absolute;
+                left: 50%;
+                transform: translateX(-50%);
+                bottom: 0;
+                width: 90%;
+                height: 26px;
+                background: linear-gradient( to top, rgba(59,130,246,.45), rgba(59,130,246,.18), transparent );
+                filter: blur(8px);
+                pointer-events: none;
+            }
+
+        .ticket-tab::before,
+        .ticket-tab::after {
+            transition: .35s ease;
+        }
+
+    .tabs-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .tab-divider {
+        width: 1px;
+        height: 42px;
+        background: linear-gradient( to bottom, transparent, rgba(59,130,246,.7), transparent );
+        box-shadow: 0 0 8px rgba(59,130,246,.4);
+    }
+
+    .ticket-tabs {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin: 0;
+        border: none;
+    }
+
+    .chart-container {
+        width: 100%;
+        height: 400px;
+        position: relative;
+    }
+
+        .chart-container canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+    /* ============================================================
+                       CAMERA FEED MODAL
+                       RESPONSIVE WIDTH + HEIGHT
+                       ONLY IMAGE AREA SCROLLS
+                    ============================================================ */
+
+    #cameraFeedModal .modal-dialog {
+        width: 95vw;
+        max-width: 1200px;
+        height: 94vh;
+        max-height: 94vh;
+        margin: 3vh auto;
+    }
+
+    #cameraFeedModal .modal-content {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        background: #171d24 !important;
+        color: #e5e7eb;
+        border: 1px solid #303945;
+        border-radius: 6px;
+        overflow: hidden;
+        box-shadow: 0 10px 35px rgba(0, 0, 0, 0.55);
+    }
+
+    /* ============================================================
+                       MAIN MODAL HEADER
+                    ============================================================ */
+
+    #cameraFeedModal .modal-header {
+        flex: 0 0 auto;
+        min-height: 60px;
+        padding: 10px 18px;
+        background: #192029 !important;
+        border-bottom: 1px solid #303945;
+    }
+
+    #cameraFeedModal .modal-title {
+        margin: 0;
+        color: #f1f5f9;
+        font-size: 20px;
+        font-weight: 600;
+    }
+
+        #cameraFeedModal .modal-title i {
+            color: #5da9e9 !important;
+            font-size: 20px;
+            margin-right: 7px;
+        }
+
+    #cameraFeedModal .modal-header small {
+        display: block;
+        margin-top: 3px;
+        color: #aeb8c3 !important;
+        font-size: 13px;
+    }
+
+    #cameraFeedModal #modalTicketId {
+        color: #e2e8f0;
+        font-weight: 600;
+    }
+
+    /* Close X */
+
+    #cameraFeedModal .btn-close {
+        width: 16px;
+        height: 16px;
+        padding: 9px;
+        opacity: 0.9;
+        filter: invert(1);
+    }
+
+        #cameraFeedModal .btn-close:hover {
+            opacity: 1;
+        }
+
+    /* ============================================================
+                       MAIN MODAL BODY
+     ============================================================ */
+
+    #cameraFeedModal .modal-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        padding: 14px 18px;
+        background: #171d24 !important;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+        /* ============================================================
+                       TICKET INFORMATION
+                    ============================================================ */
+
+        #cameraFeedModal .modal-body > .row:first-child {
+            flex: 0 0 auto;
+            margin-bottom: 10px !important;
+        }
+
+            #cameraFeedModal .modal-body > .row:first-child .col-md-4 {
+                font-size: 14px;
+                color: #e0e6ec;
+            }
+
+            #cameraFeedModal .modal-body > .row:first-child strong {
+                color: #aeb8c3;
+                font-size: 13px;
+                font-weight: 600;
+                margin-right: 6px;
+            }
+
+    #cameraFeedModal #modalLocation,
+    #cameraFeedModal #modalDvrIp,
+    #cameraFeedModal #modalAlarmType {
+        color: #e5eaf0;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    /* ============================================================
+                       HR
+                    ============================================================ */
+
+    #cameraFeedModal hr {
+        flex: 0 0 auto;
+        margin: 8px 0 10px;
+        border: 0;
+        border-top: 1px solid #303945;
+        opacity: 1;
+    }
+
+    /* ============================================================
+                       LOADING
+                    ============================================================ */
+
+    #cameraFeedModal #cameraFeedLoader {
+        flex: 1 1 auto;
+        min-height: 150px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 20px !important;
+        color: #aeb8c3;
+        font-size: 15px;
+    }
+
+        #cameraFeedModal #cameraFeedLoader .spinner-border {
+            width: 36px;
+            height: 36px;
+            border-width: 3px;
+            color: #4285e5 !important;
+        }
+
+        #cameraFeedModal #cameraFeedLoader .mt-2 {
+            font-size: 15px;
+            color: #aeb8c3;
+        }
+
+    /* ============================================================
+                       CAMERA IMAGE CONTAINER
+                    ============================================================ */
+
+    #cameraFeedModal #cameraImageContainer {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden;
+        background: #171d24 !important;
+    }
+
+    /* ============================================================
+                       CAMERA IMAGE GALLERY
+                       ONLY THIS AREA SCROLLS
+                    ============================================================ */
+
+    #cameraFeedModal #cameraImageGallery {
+        height: 100%;
+        min-height: 0;
+        margin: 0 -7px;
+        padding: 3px 5px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        align-content: flex-start;
+    }
+
+        /* ============================================================
+                       SCROLLBAR
+                    ============================================================ */
+
+        #cameraFeedModal #cameraImageGallery::-webkit-scrollbar {
+            width: 9px;
+        }
+
+        #cameraFeedModal #cameraImageGallery::-webkit-scrollbar-track {
+            background: #1b222a;
+        }
+
+        #cameraFeedModal #cameraImageGallery::-webkit-scrollbar-thumb {
+            background: #46525f;
+            border-radius: 5px;
+        }
+
+            #cameraFeedModal #cameraImageGallery::-webkit-scrollbar-thumb:hover {
+                background: #5b6876;
+            }
+
+        /* ============================================================
+                       CAMERA COLUMNS
+                    ============================================================ */
+
+        #cameraFeedModal #cameraImageGallery > .col-md-4 {
+            padding-left: 7px;
+            padding-right: 7px;
+        }
+
+    /* ============================================================
+                       CAMERA CARD
+                    ============================================================ */
+
+    #cameraFeedModal .camera-image-card {
+        position: relative;
+        padding: 5px;
+        margin-bottom: 10px;
+        background: #1c232b !important;
+        border: 1px solid #3a4652;
+        border-radius: 6px;
+    }
+
+        #cameraFeedModal .camera-image-card:hover {
+            border-color: #5b6a79;
+        }
+
+    /* ============================================================
+                       CAMERA IMAGE
+                    ============================================================ */
+
+    #cameraFeedModal .camera-image {
+        width: 100%;
+        height: clamp(150px, 24vh, 260px);
+        display: block;
+        object-fit: contain;
+        background: #080b0e !important;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+    /* ============================================================
+                       IMAGE TIME
+                    ============================================================ */
+
+    #cameraFeedModal .camera-image-time {
+        padding: 7px 3px 3px;
+        text-align: center;
+        color: #aeb8c3;
+        font-size: 12px;
+    }
+
+        #cameraFeedModal .camera-image-time i {
+            color: #6d91b5;
+            margin-right: 4px;
+        }
+
+    /* ============================================================
+                       NO IMAGE
+                    ============================================================ */
+
+    #cameraFeedModal #noCameraImage {
+        flex: 1 1 auto;
+        min-height: 150px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 20px !important;
+        color: #929eaa !important;
+        font-size: 15px;
+    }
+
+        #cameraFeedModal #noCameraImage i {
+            color: #5d6874;
+            font-size: 45px !important;
+            margin-bottom: 10px;
+        }
+
+    /* ============================================================
+                       STATUS + COMMENTS
+                    ============================================================ */
+
+    #cameraFeedModal .modal-body > .row:last-child {
+        flex: 0 0 auto;
+    }
+
+    #cameraFeedModal .form-label {
+        margin-bottom: 5px;
+        color: #b9c3ce;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    #cameraFeedModal .form-select,
+    #cameraFeedModal .form-control {
+        background-color: #202832 !important;
+        border: 1px solid #3f4b58;
+        color: #e5eaf0 !important;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+
+    #cameraFeedModal .form-select {
+        height: 40px;
+        padding: 6px 12px;
+    }
+
+    #cameraFeedModal .form-control {
+        padding: 8px 10px;
+    }
+
+    #cameraFeedModal textarea.form-control {
+        height: 70px;
+        min-height: 70px;
+        resize: none;
+    }
+
+    #cameraFeedModal .form-control::placeholder {
+        color: #778390;
+        opacity: 1;
+    }
+
+    #cameraFeedModal .form-select:focus,
+    #cameraFeedModal .form-control:focus {
+        background-color: #222c36 !important;
+        color: #f1f5f9 !important;
+        border-color: #4387dc;
+        box-shadow: 0 0 0 2px rgba(67, 135, 220, 0.12);
+    }
+
+    #cameraFeedModal .form-select option {
+        background: #202832;
+        color: #e5e7eb;
+    }
+
+    /* ============================================================
+                       MAIN MODAL FOOTER
+                    ============================================================ */
+
+    #cameraFeedModal .modal-footer {
+        flex: 0 0 auto;
+        min-height: 58px;
+        padding: 9px 18px;
+        background: #171d24 !important;
+        border-top: 1px solid #303945;
+    }
+
+        #cameraFeedModal .modal-footer .btn-secondary {
+            height: 36px;
+            padding: 5px 15px;
+            background: #202832;
+            border: 1px solid #4a5663;
+            border-radius: 4px;
+            color: #dce2e8;
+            font-size: 13px;
+        }
+
+            #cameraFeedModal .modal-footer .btn-secondary:hover {
+                background: #2c3743;
+                color: #fff;
+            }
+
+        #cameraFeedModal .modal-footer .btn-primary {
+            height: 36px;
+            padding: 5px 17px;
+            background: #3478e5;
+            border: 1px solid #3478e5;
+            border-radius: 4px;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+            #cameraFeedModal .modal-footer .btn-primary:hover {
+                background: #2868cf;
+                border-color: #2868cf;
+            }
+
+            #cameraFeedModal .modal-footer .btn-primary i {
+                margin-right: 5px;
+            }
+
+    /* ============================================================
+                       IMAGE PREVIEW SUB-MODAL
+                       SAME DARK BACKGROUND
+    ============================================================ */
+
+    #cameraImagePreviewModal .modal-dialog {
+        width: 75vw;
+        max-width: 850px;
+        height: 50vh;
+        max-height: 50vh;
+        margin: 7.5vh auto;
+    }
+
+    #cameraImagePreviewModal .modal-content {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        background: #171d24 !important;
+        color: #e5e7eb !important;
+        border: 1px solid #303945;
+        border-radius: 6px;
+        overflow: hidden;
+        box-shadow: 0 10px 35px rgba(0, 0, 0, 0.65);
+    }
+
+    /* ============================================================
+                       PREVIEW HEADER
+     ============================================================ */
+
+    #cameraImagePreviewModal .modal-header {
+        flex: 0 0 auto;
+        min-height: 55px;
+        padding: 10px 16px;
+        background: #192029 !important;
+        border-bottom: 1px solid #303945;
+    }
+
+    #cameraImagePreviewModal .modal-title {
+        color: #f1f5f9 !important;
+        font-size: 18px;
+        font-weight: 600;
+    }
+
+    /* Preview close button */
+
+    #cameraImagePreviewModal .btn-close {
+        width: 16px;
+        height: 16px;
+        padding: 9px;
+        filter: invert(1);
+        opacity: 0.9;
+    }
+
+    /* ============================================================
+                       PREVIEW BODY
+                       DARK 
+    ============================================================ */
+
+    #cameraImagePreviewModal .modal-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px;
+        background: #171d24 !important;
+        overflow: hidden;
+    }
+
+    /* ============================================================
+                       PREVIEW IMAGE
+    ============================================================ */
+
+    #cameraImagePreviewModal #cameraPreviewImage {
+        display: block;
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        background: #080b0e;
+        border: 1px solid #303945;
+        border-radius: 4px;
+    }
+
+    /* ============================================================
+                       PREVIEW MODAL BACKDROP
+     ============================================================ */
+
+    #cameraImagePreviewModal.show {
+        background: transparent;
+    }
+
+    /* ============================================================
+                       LARGE SCREEN
+    ============================================================ */
+
+    @@media (min-width: 1400px) {
+
+        #cameraFeedModal .modal-dialog {
+            width: 90vw;
+            max-width: 1350px;
+            height: 92vh;
+            max-height: 92vh;
+            margin: 4vh auto;
+        }
+
+        #cameraFeedModal .camera-image {
+            height: clamp(180px, 25vh, 280px);
+        }
+    }
+
+    /* ============================================================
+                       LAPTOP
+      ============================================================ */
+
+    @@media (min-width: 769px) and (max-width: 1399px) {
+
+        #cameraFeedModal .modal-dialog {
+            width: 94vw;
+            max-width: 1200px;
+            height: 92vh;
+            max-height: 92vh;
+            margin: 4vh auto;
+        }
+
+        #cameraFeedModal .camera-image {
+            height: clamp(150px, 22vh, 220px);
+        }
+    }
+
+    /* ============================================================
+                       MOBILE
+      ============================================================ */
+
+    @@media (max-width: 768px) {
+
+        #cameraFeedModal .modal-dialog {
+            width: 96vw;
+            height: 94vh;
+            max-height: 94vh;
+            margin: 3vh auto;
+        }
+
+        #cameraFeedModal .modal-header {
+            min-height: 55px;
+            padding: 8px 12px;
+        }
+
+        #cameraFeedModal .modal-title {
+            font-size: 18px;
+        }
+
+        #cameraFeedModal .modal-header small {
+            font-size: 12px;
+        }
+
+        #cameraFeedModal .modal-body {
+            padding: 10px 12px;
+        }
+
+        #cameraFeedModal #cameraImageGallery > .col-md-4 {
+            width: 50%;
+        }
+
+        #cameraFeedModal .camera-image {
+            height: 180px;
+        }
+        /* Preview on mobile */
+
+        #cameraImagePreviewModal .modal-dialog {
+            width: 96vw;
+            height: 80vh;
+            max-height: 80vh;
+            margin: 10vh auto;
+        }
+
+        #cameraImagePreviewModal .modal-title {
+            font-size: 16px;
+        }
+    }
+
+    /* ============================================================
+                       VERY SMALL SCREEN
+                    ============================================================ */
+
+    @@media (max-width: 576px) {
+
+        #cameraFeedModal .modal-dialog {
+            width: 98vw;
+            height: 96vh;
+            max-height: 96vh;
+            margin: 2vh auto;
+        }
+
+        #cameraFeedModal #cameraImageGallery > .col-md-4 {
+            width: 100%;
+        }
+
+        #cameraFeedModal .camera-image {
+            height: 190px;
+        }
+
+        #cameraFeedModal textarea.form-control {
+            height: 60px;
+            min-height: 60px;
+        }
+
+        #cameraImagePreviewModal .modal-dialog {
+            width: 98vw;
+            height: 85vh;
+            max-height: 85vh;
+            margin: 7.5vh auto;
+        }
+    }
+
+    /* ============================================================
+       TICKET INFO - LEFT / RIGHT
+    ============================================================ */
+
+    #cameraFeedModal .ticket-info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        margin-top: 4px;
+    }
+
+        #cameraFeedModal .ticket-info-row small {
+            color: #aeb8c3 !important;
+            font-size: 13px;
+        }
+
+        #cameraFeedModal .ticket-info-row span {
+            color: #e5eaf0;
+            font-weight: 600;
+        }
+
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+
+    @@media (max-width: 576px) {
+
+        #cameraFeedModal .ticket-info-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 2px;
+        }
+    }
+
+</style>
+
+<div id="mainContent">
+    <div class="page-wrapper">
+
+        <!-- ===========================
+             Page Header
+        =========================== -->
+
+        <div class="d-flex align-items-center mb-4">
+            <i class="bi bi-file-earmark-text text-primary fs-4 me-2"></i>
+            <h5 class="mb-0"> Piramal Data Chart </h5>
+        </div>
+
+        <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+
+        <!-- CLIENT DROPDOWN -->
+        <div class="row mb-3">
+
+            <div class="col-md-2">
+                <label class="text-white fw-semibold mb-1">
+                    Select Client
+                </label>
+                <select class="form-select dark-input" id="clientDropdown">
+                    @foreach (var item in ViewBag.ClientList)
+                    {
+                        <option value="@item.ClientCode">
+                            @item.ClientName
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="text-white fw-semibold mb-1">
+                    Select ATM
+                </label>
+                <select class="form-select dark-select" id="cmbBranch">
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="text-white fw-semibold mb-1">
+                    Select Site
+                </label>
+                <select class="form-select dark-select" id="ddlSites">
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="text-white fw-semibold mb-1">
+                    Select Alarm
+                </label>
+                <select class="form-select dark-select" id="ddlAlarm">
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <div class="form-group">
+                    <label class="text-light">From Date</label>
+                    <input type="date" class="form-control dark-input datepicker" id="txtDate" placeholder="Enter From Date" />
+                    <input type="text" class="form-control dark-input" id="trnTime" placeholder="Enter Time" />
+                </div>
+            </div>
+
+            <div class="col-md-2">
+                <div class="form-group">
+                    <label class="text-light"> To Date</label>
+                    <input type="date" class="form-control dark-input datepicker" id="txtDateTo" placeholder="Enter To Date" />
+                    <input type="text" class="form-control dark-input" id="trnTimeTo" placeholder="Enter To Time" />
+                </div>
+            </div>
+
+        </div>
+
+        <row class="row mb-3">
+
+            <div class="col-12 d-flex justify-content-center gap-3">
+                <button class="btn btn-primary px-4" id="btnShow">
+                    <i class="bi bi-save"></i> Show
+                </button>
+            </div>
+
+        </div>
+
+        <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+
+        <div class="d-flex align-items-center mb-4">
+            <i class="bi bi-file-earmark-text text-primary fs-4 me-2"></i>
+            <h5 class="mb-0">
+                Site vs Total Alerts (Excluding Office Open & Office Close)
+            </h5>
+        </div>
+        <row class="row mb-3">
+
+            <div class="col-12">
+                <canvas id="siteAlertChart"></canvas>
+            </div>
+
+        </div>
+        <!-- ===========================
+             Loader
+        =========================== -->
+
+        <div id="pageLoader" class="loader-overlay">
+            <div class="loader-box">
+                <div class="loader-spinner"></div>
+                <div class="loader-text">Loading data...</div>
+            </div>
+        </div>
+
+        <!-- ===========================
+             Action Buttons
+        =========================== -->
+
+        <div class="row mb-3">
+            <div class="col-12 d-flex justify-content-end">
+                <button class="btn btn-success" id="excelBtn">
+                    <i class="bi bi-file-earmark-excel-fill me-1"></i> Excel
+                </button>
+            </div>
+        </div>
+
+        <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+
+        <!-- ===========================
+            Data Table
+        =========================== -->
+
+        <div class="card-box">
+            <div class="table-responsive">
+                <table id="tblTickets" class="table table-dark table-striped table-hover w-100 datatable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Location</th>
+                            <th> Alert Type</th>
+                            <th> Start DateTime</th>
+                            <th> Ticket Receive DateTime</th>
+                            <th> Status Datetime</th>
+                            <th>DVR IP</th>
+                            <th>Panel ID</th>
+                            <th>Remark</th>
+                            <th> TicketID </th>
+                            <th></th>
+                            <th> Closed By </th>
+                        </tr>
+                    </thead>
+                    <tbody> </tbody>
+                </table>
+            </div>
+        </div>
+
+        <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+
+        <div class="row mb-3">
+
+            <!-- PIE CHART -->
+            <div class="col-md-6">
+                <div class="d-flex align-items-center mb-3">
+                    <i class="bi bi-file-earmark-text text-primary fs-4 me-2"></i>
+                    <h5 class="mb-0">Pie Chart</h5>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="alertChart"></canvas>
+                </div>
+            </div>
+
+            <!-- BAR CHART -->
+            <div class="col-md-6">
+                <div class="d-flex align-items-center mb-3">
+                    <i class="bi bi-file-earmark-text text-primary fs-4 me-2"></i>
+                    <h5 class="mb-0">Bar Chart</h5>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="alertChart1"></canvas>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ============================================================
+     CAMERA FEED MODAL
+============================================================ -->
+
+        <div class="modal fade" id="cameraFeedModal" tabindex="-1" aria-labelledby="cameraFeedModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-dialog-centered">
+                <div class="modal-content">
+
+                    <!-- HEADER -->
+                    <div class="modal-header">
+                        <div class="ticket-info-row">
+                            <h5 class="modal-title" id="cameraFeedModalLabel">
+                                <i class="bi bi-camera-video text-primary"></i>
+                                Camera Feed -  <span id="modalLocation"></span>
+                            </h5>
+                            <small class="text-muted">
+                                Ticket No.:
+                                <span id="modalTicketId"></span>
+                            </small>
+
+                            <small class="text-muted" style="right">
+                                Ticket Time:
+                                <span id="modalTicketTime"></span>
+                            </small>
+                        </div>
+
+                        <button type="button" class="btn-close" data-bs-dismiss="modal">
+                        </button>
+                    </div>
+
+                    <!-- BODY -->
+                    <div class="modal-body">
+
+                        <!-- Loading -->
+
+                        <div id="cameraFeedLoader" class="text-center py-5">
+                            <div class="spinner-border text-primary">
+                            </div>
+                            <div class="mt-2">
+                                Loading camera images...
+                            </div>
+                        </div>
+
+                        <!-- Images -->
+
+                        <div id="cameraImageContainer" style="display:none;">
+                            <div class="row" id="cameraImageGallery">
+                            </div>
+                        </div>
+
+                        <!-- No Image -->
+
+                        <div id="noCameraImage" class="text-center text-muted py-5" style="display:none;">
+                            <i class="bi bi-camera-video-off fs-1"></i>
+                            <div>
+                                No camera images available.
+                            </div>
+                        </div>
+                        <hr />
+
+                        <!-- STATUS + COMMENTS -->
+
+                        <div class="row">
+                            <div class="col-md-3">
+                                <label class="form-label">
+                                    Status
+                                </label>
+                                <select id="modalStatus" class="form-select">
+                                    <option value="Attended">
+                                        Attended
+                                    </option>
+                                    <option value="Closed">
+                                        Closed
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-md-9">
+                                <label class="form-label">
+                                    Comments
+                                </label>
+                                <textarea id="modalComments" class="form-control" rows="3" placeholder="Enter comments">
+                        </textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FOOTER -->
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            Close
+                        </button>
+                        <button type="button" id="btnModalUpdate" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i>
+                            Update
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- IMAGE PREVIEW MODAL -->
+
+        <div class="modal fade" id="cameraImagePreviewModal" tabindex="-1">
+            <div class="modal-dialog modal-xl modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            Camera Image
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal">
+                        </button>
+                    </div>
+
+                    <div class="modal-body text-center">
+                        <img id="cameraPreviewImage" src="" style="max-width:100%;max-height:85vh;object-fit:contain;" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- XLSX -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <!-- Chart.js - MUST load before PiramalDataChart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+    <!-- Chart DataLabels -->
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+
+    <!-- DataTables -->
+    <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+
+    <!-- Your JS MUST BE LAST -->
+    <script src="~/js/PiramalDataChart.js"></script>
+}

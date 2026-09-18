@@ -20,10 +20,7 @@ namespace ICMS.Services
 
             using (SqlConnection con = new SqlConnection(connStr))
             {
-                string query = @"
-                    SELECT CLIENT_ID,CLIENT_NAME
-                    FROM Client_Master
-                    ORDER BY Client_Name";
+                string query = @"SELECT CLIENT_ID,CLIENT_NAME FROM Client_Master ORDER BY Client_Name";
 
                 SqlCommand cmd = new SqlCommand(query, con);
                 con.Open();

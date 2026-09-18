@@ -24,7 +24,8 @@ $("#clientDropdown").change(function () {
 });
 
 $("#siteAddBtn").click(function () {
-    window.location.href = "/Configuration/SiteAdd?t=" + new Date().getTime();
+    sessionStorage.removeItem("EditUserCode");
+    window.location.href = "/Site/SiteAdd?t=" + new Date().getTime();
 });
 
 //Portal Status Dropdown Change Event
@@ -46,7 +47,8 @@ function getPortalValue() {
     return selectedPortalValue;
 }
 function Update(srNo) {
-    window.location.href = "/Site/SiteEdit?id=" + srNo;
+    sessionStorage.setItem("EditUserCode", srNo);
+    window.location.href = "/Site/SiteAdd?id=" + srNo;
 }
 
 function loadTable() {

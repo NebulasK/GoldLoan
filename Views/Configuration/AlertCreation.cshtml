@@ -1,5 +1,5 @@
 ﻿@{
-    ViewData["Title"] = "Reports|ZoneConfigurationStatus";
+    ViewData["Title"] = "Configuration|Alert Creation";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
@@ -10,14 +10,6 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@latest/tabler-icons.min.css">
 
     <style>
-
-            body {
-                margin: 0;
-                background: #0b1220;
-                color: white;
-                overflow-x: hidden;
-            }
-
             .page-wrapper {
                 width: 100%;
                 padding: 20px;
@@ -47,137 +39,6 @@
                     box-shadow: none;
                 }
 
-            /* CARDS */
-
-            .card-box {
-                background: rgba(255,255,255,0.05);
-                border: 1px solid rgba(255,255,255,0.1);
-                border-radius: 10px;
-                padding: 20px;
-                text-align: center;
-            }
-
-            .critical {
-                color: #ef4444;
-                font-weight: bold;
-            }
-
-            .ok {
-                color: #22c55e;
-                font-weight: bold;
-            }
-
-            /* CHART FIX */
-
-            canvas {
-                max-height: 160px;
-            }
-
-            ::-webkit-scrollbar {
-                width: 4px;
-            }
-
-            ::-webkit-scrollbar-thumb {
-                background: #3b82f6;
-                border-radius: 10px;
-            }
-
-            ::-webkit-scrollbar-track {
-                background: transparent;
-            }
-
-            /* Drop Down */
-
-            .dark-select {
-                background-color: #111827;
-                color: #fff;
-                border: 1px solid rgba(255,255,255,0.2);
-            }
-
-            .dark-select:focus {
-                background-color: #111827;
-                color: #fff;
-                border-color: #3b82f6;
-                box-shadow: none;
-            }
-
-            .dark-select option {
-                background-color: #111827;
-                color: #fff;
-            }
-
-            /* ===============================
-                KPI SUMMARY (CLEAN VERSION)
-             ================================ */
-
-            /* KPI CONTAINER */
-
-            .kpi-values {
-                display: flex;
-                justify-content: space-between;
-                gap: 10px;
-                margin-bottom: 14px;
-            }
-
-            /* KPI BOX */
-
-            .kpi-box {
-                flex: 1;
-                text-align: center;
-                padding: 10px;
-                border-radius: 12px;
-                font-weight: 600;
-                color: #fff;
-                text-shadow: 0 1px 2px rgba(0,0,0,0.4);
-            }
-
-             /* ACTIVE (BLUE) */
-
-             .kpi-box.blue {
-                 : rgba(59,130,246,0.15);
-                 border: 1px solid rgba(59,130,246,0.4);
-                 box-shadow: 0 0 10px rgba(59,130,246,0.2);
-             }
-
-             /* CLOSED (GREEN) */
-
-             .kpi-box.green {
-                 background: rgba(34,197,94,0.15);
-                 border: 1px solid rgba(34,197,94,0.4);
-                 box-shadow: 0 0 10px rgba(34,197,94,0.2);
-             }
-
-             /* LABEL INSIDE BOX */
-
-             .kpi-box .label {
-                 font-size: 12px;
-                 opacity: 0.8;
-             }
-
-             /* VALUE INSIDE BOX */
-
-             .kpi-box .value {
-                 -size: 20px;
-                 margin-top: 4px;
-                 font-weight: 700;
-             }
-
-            /* DataTables dark fix */
-
-            .dataTables_wrapper {
-                color: white;
-            }
-
-            .dataTables_wrapper .dataTables_filter {
-                float: right !important;
-                text-align: right !important;
-                margin-bottom: 10px;
-            }
-
-            table.dataTable {
-                color: white !important;
-            }
-
             .pagination .page-link {
                 background: #111827;
                 color: white;
@@ -195,28 +56,10 @@
                 border: none;
             }
 
-            .btn-dark-green:hover {Comment"
-                background-color: #15803d;
-                color: white;
-            }
-
-            .dataTables_length label {
-                display: flex !important;
-                align-items: center;
-                gap: 8px;
-                color: white;
-                white-space: nowrap; /* ✅ prevents breaking/wrapping */
-            }
-
-            .dataTables_length select {
-                width: auto !important; /* ✅ IMPORTANT */
-                display: inline-block !important;
-                background: #111827 !important;
-                color: white !important;
-                border: 1px solid rgba(255,255,255,0.2) !important;
-                padding: 4px 8px;
-                border-radius: 4px;
-            }
+                .btn-dark-green:hover {
+                    background-color: #15803d;
+                    color: white;
+                }
 
             .card-box {
                 background: rgba(255,255,255,0.05);
@@ -227,7 +70,6 @@
             }
 
             /* Loader Overlay */
-
             .loader-overlay {
                 position: fixed;
                 top: 0;
@@ -243,13 +85,11 @@
             }
 
             /* Loader Box */
-
             .loader-box {
                 text-align: center;
             }
 
             /* Spinner */
-
             .loader-spinner {
                 width: 60px;
                 height: 60px;
@@ -261,7 +101,6 @@
             }
 
             /* Text */
-
             .loader-text {
                 color: white;
                 margin-top: 12px;
@@ -276,99 +115,148 @@
                 }
             }
 
+            .page-blur {
+                filter: blur(6px);
+                transition: filter 0.2s ease-in-out;
+                pointer-events: none;
+                user-select: none;
+            }
+
+
+            /* Dashboard Blocks */
+
+            .dashboard-block {
+                background: rgba(255,255,255,0.05);
+                border: 1px solid rgba(255,255,255,0.1);
+                border-radius: 10px;
+                overflow: hidden;
+                height: 100%;
+            }
+
+            .dashboard-body {
+                padding: 18px;
+            }
+
+            
+            /* Drop Down */
+
+            .dark-select {
+                background-color: #111827;
+                color: #fff;
+                border: 1px solid rgba(255,255,255,0.2);
+            }
+
+                .dark-select:focus {
+                    background-color: #111827;
+                    color: #fff;
+                    border-color: #3b82f6;
+                    box-shadow: none;
+                }
+
+                .dark-select option {
+                    background-color: #111827;
+                    color: #fff;
+                }
+
     </style>
 </head>
 
-<div class="d-flex align-items-center mb-4" style="padding-top:20px">
-    <i class="bi bi-exclamation-triangle-fill text-primary fs-4 me-2"></i>
-    <h5 class="mb-0">Alert Creation</h5>
-</div>
+<div id="mainContent">
+    <div class="page-wrapper">
+        <div class="d-flex align-items-center mb-4" style="padding-top:20px">
+            <i class="bi bi-exclamation-triangle-fill text-primary fs-4 me-2"></i>
+            <h5 class="mb-0">Alert Creation</h5>
+        </div>
 
-<hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+        <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
 
-<!-- CLIENT DROPDOWN -->
+        <!-- CLIENT DROPDOWN -->
+        <div class="dashboard-block">
+            <div class="dashboard-body">
+                <div class="row mb-3">
+                    <div class="col-md-2">
+                        <label class="text-white fw-semibold mb-1">
+                            <i class="ti ti-user-square fs-5 me-1"></i> Select Client
+                        </label>
+                        <select class="form-select dark-select" id="clientDropdown">
+                            <option value="All">All</option>
+                            @foreach (var item in ViewBag.ClientList)
+                            {
+                                <option value="@item.ClientCode">
+                                    @item.ClientName
+                                </option>
+                            }
+                        </select>
+                    </div>
 
-<div class="row mb-3">
-    <div class="col-md-3">
-        <label class="text-white fw-semibold mb-1">
-            <i class="ti ti-user-square fs-5 me-1"></i> Select Client
-        </label>
-        <select class="form-select dark-select" id="clientDropdown">
-            <option value="All">All</option>
-            @foreach (var item in ViewBag.ClientList)
-            {
-                <option value="@item.ClientCode">
-                    @item.ClientName
-                </option>
-            }
-        </select>
-    </div>
+                    <!-- Site DROPDOWN -->
 
-    <!-- Site DROPDOWN -->
+                    <div class="col-md-3">
+                        <label class="text-white fw-semibold mb-1">
+                            <i class="bi bi-building me-2"></i> Select Site
+                        </label>
+                        <select class="form-select dark-select" id="siteDropdown"> </select>
+                    </div>
 
-    <div class="col-md-3">
-        <label class="text-white fw-semibold mb-1">
-            <i class="bi bi-building me-2"></i> Select Site
-        </label>
-        <select class="form-select dark-select" id="siteDropdown"> </select>
-    </div>
+                    <!-- Alarm DROPDOWN -->
 
-    <!-- Alarm DROPDOWN -->
+                    <div class="col-md-3">
+                        <label class="text-white fw-semibold mb-1">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i> Select Alarm
+                        </label>
+                        <select class="form-select dark-select" id="alarmDropdown"> </select>
+                    </div>
 
-    <div class="col-md-3">
-        <label class="text-white fw-semibold mb-1">
-            <i class="bi bi-exclamation-triangle-fill me-2"></i> Select Alarm
-        </label>
-        <select class="form-select dark-select" id="alarmDropdown"> </select>
-    </div>
+                    <!-- Alart Date -->
 
-    <!-- Alart Date -->
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label class="text-light">
+                                <i class="bi bi-calendar-event-fill me-2"></i>
+                                Alart Date
+                            </label>
+                            <input type="date" class="form-control dark-input" id="txtAlartDate" placeholder="Enter Alert Date" />
+                        </div>
+                    </div>
+                </div>
 
-    <div class="col-md-2">
-        <div class="form-group">
-            <label class="text-light">
-                <i class="bi bi-calendar-event-fill me-2"></i>
-                 Alart Date
-            </label>
-            <input type="date" class="form-control dark-input" id="txtAlartDate" placeholder="Enter Alert Date" />
+                <div class="row mb-3">
+
+                    <!-- Alart Time  -->
+
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label class="text-light">
+                                <i class="bi bi-alarm me-2"></i>
+                                Alart Time
+                            </label>
+                            <input type="time" class="form-control dark-input" id="txtAlartTime" placeholder="Enter Alert Time" />
+                        </div>
+                    </div>
+
+                    <!-- Alart Status DROPDOWN -->
+
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label class="text-white fw-semibold mb-1">
+                                <i class="bi bi-calendar-event me-1"></i> Alarm Status
+                            </label>
+                            <select class="form-select dark-select" id="alarmStatusDropdown">
+                                <option value="ACTIVE">ACTIVE</option>
+                                <option value="CLOSED">CLOSED</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col-auto pt-4">
+                        <button class="btn btn-success" id="saveBtn">
+                            <i class="bi bi-building-add"></i> Save
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
-</div>
-
-<div class="row mb-3">
-
-    <!-- Alart Time  -->
-
-    <div class="col-md-2">
-        <div class="form-group">
-            <label class="text-light">
-                <i class="bi bi-alarm me-2"></i>
-                Alart Time
-            </label>
-            <input type="time" class="form-control dark-input" id="txtAlartTime" placeholder="Enter Alert Time" />
-        </div>
-    </div>
-
-    <!-- Alart Status DROPDOWN -->
-
-    <div class="col-md-2">
-        <div class="form-group">
-            <label class="text-white fw-semibold mb-1">
-                <i class="bi bi-calendar-event me-1"></i> Alarm Status
-            </label>
-            <select class="form-select dark-select" id="alarmStatusDropdown">
-                <option value="ACTIVE">ACTIVE</option>
-                <option value="CLOSED">CLOSED</option>
-            </select>
-        </div>
-    </div>
-
-    <div class="col-auto pt-4">
-        <button class="btn btn-success btn-sm" id="saveBtn">
-            <i class="bi bi-building-add"></i> Save
-        </button>
-    </div>
-
 </div>
 
 @section Scripts {

@@ -1,0 +1,648 @@
+﻿﻿@{
+ViewData["Title"] = "Views|PMC";
+Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+
+    .page-wrapper {
+        width: 100%;
+        padding: 20px;
+    }
+
+    .col-sm-3 {
+        padding: 10px;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .dark-input {
+        background-color: #111827;
+        color: white;
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+
+        .dark-input:focus {
+            background-color: #111827;
+            color: white;
+            border-color: #3b82f6;
+            box-shadow: none;
+        }
+
+    .pagination .page-link {
+        background: #111827;
+        color: white;
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .pagination .page-item.active .page-link {
+        background: #3b82f6;
+        border-color: #3b82f6;
+    }
+
+    .btn-dark-green {
+        background-color: #16a34a;
+        color: white;
+        border: none;
+    }
+
+        .btn-dark-green:hover {
+            background-color: #15803d;
+            color: white;
+        }
+
+    .card-box {
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 10px;
+        padding: 20px;
+        text-align: center;
+    }
+
+    /* Loader Overlay */
+    .loader-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(15, 23, 42, 0.75); /* dark transparent */
+        backdrop-filter: blur(4px);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 99999;
+    }
+
+    /* Loader Box */
+    .loader-box {
+        text-align: center;
+    }
+
+    /* Spinner */
+    .loader-spinner {
+        width: 60px;
+        height: 60px;
+        border: 5px solid rgba(255,255,255,0.15);
+        border-top: 5px solid #3b82f6;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        margin: auto;
+    }
+
+    /* Text */
+    .loader-text {
+        color: white;
+        margin-top: 12px;
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+    }
+
+    @@keyframes spin {
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    .page-blur {
+        filter: blur(6px);
+        transition: filter 0.2s ease-in-out;
+        pointer-events: none;
+        user-select: none;
+    }
+
+
+    /* Dashboard Blocks */
+
+    .dashboard-block {
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 10px;
+        overflow: hidden;
+        height: 100%;
+    }
+
+    .dashboard-body {
+        padding: 18px;
+    }
+
+            
+    /* Drop Down */
+
+    .dark-select {
+        background-color: #111827;
+        color: #fff;
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+
+        .dark-select:focus {
+            background-color: #111827;
+            color: #fff;
+            border-color: #3b82f6;
+            box-shadow: none;
+        }
+
+        .dark-select option {
+            background-color: #111827;
+            color: #fff;
+        }
+
+        /* Disabled dropdown/input dark color */
+        .dark-select:disabled,
+        .form-select.dark-select:disabled,
+        .dark-input:disabled,
+        .form-control.dark-input:disabled,
+        .form-select.dark-input:disabled {
+            background-color: #111827 !important;
+            color: #ffffff !important;
+            border-color: rgba(255,255,255,0.2) !important;
+            opacity: 1 !important;
+            -webkit-text-fill-color: #ffffff !important;
+            cursor: not-allowed;
+        }
+
+</style>
+
+<div class="page-wrapper">
+    <!-- HEADER -->
+    <div class="d-flex align-items-center mb-4">
+        <i class="bi bi-tablet-landscape-fill text-primary fs-4 me-2"></i>
+        <h5 class="mb-0">PMC Entry</h5>
+    </div>
+
+    <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+
+    <div class="col-lg-12">
+        <div class="dashboard-block">
+            <div class="dashboard-body">
+                <div class="row g-3">
+
+                    <div class="col-md-3">
+                        <label class="text-white fw-semibold mb-1">
+                            Select Client
+                        </label>
+                        <select class="form-select dark-select" id="clientDropdown">
+                            @foreach (var item in ViewBag.ClientList)
+                            {
+                                <option value="@item.ClientCode">
+                                    @item.ClientName
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="text-white fw-semibold mb-1">
+                            Select Site
+                        </label>
+                        <select class="form-select dark-select" id="ddlSites">
+                        </select>
+                    </div>
+
+                    <div class="col-auto pt-4" style="display:none;" id="GenerateExcel">
+                        <button class="btn btn-primary" id="GenerateExcel" onclick="GenerateExcel()">
+                            <i class="bi bi-file-earmark-pdf"></i> Generate PDF
+                        </button>
+                    </div>
+
+                </div>
+                <div class="row mt-4">
+
+                    <div class="col-sm">
+                        <div class="form-group">
+                            <label class="text-light">Bank</label>
+                            <input type="text" class="form-control dark-input" id="lblBranch" placeholder=" " disabled />
+                        </div>
+                    </div>
+
+                    <div class="col-sm">
+                        <div class="form-group">
+                            <label class="text-light">ATMID-1</label>
+                            <input type="text" class="form-control dark-input" id="lblATMID1" placeholder=" " disabled />
+                        </div>
+                    </div>
+
+                    <div class="col-sm">
+                        <div class="form-group">
+                            <label class="text-light">City</label>
+                            <input type="text" class="form-control dark-input" id="lblCity" placeholder=" " disabled />
+                        </div>
+                    </div>
+
+                    <div class="col-sm">
+                        <div class="form-group">
+                            <label class="text-light">State</label>
+                            <input type="text" class="form-control dark-input" id="lblState" placeholder=" " disabled />
+                        </div>
+                    </div>
+
+                </div>
+                <div class="row mt-4">
+
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label class="text-light">Site ID</label>
+                            <input type="text" class="form-control dark-input" id="lblSiteID" placeholder=" " disabled />
+                        </div>
+                    </div>
+
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label class="text-light">Visit Date</label>
+                            <input type="text" class="form-control dark-input" id="VisitDate" placeholder=" " disabled />
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <div class="form-group">
+                            <label class="text-light">Address</label>
+                            <input type="text" class="form-control dark-input" id="lblAddress" placeholder=" " disabled />
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-md">
+                        <label class="text-white fw-semibold mb-1">
+                            All Camera
+                        </label>
+                        <select class="form-select dark-select" id="cmbMainPanel">
+                            <option value="0">No</option>
+                            <option value="1">Yes</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md">
+                        <label class="text-white fw-semibold mb-1">
+                            NVR/DVR
+                        </label>
+                        <select class="form-select dark-select" id="cmbDVR">
+                            <option value="0">Not Working</option>
+                            <option value="1">Working</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md">
+                        <label class="text-white fw-semibold mb-1">
+                            HDD
+                        </label>
+                        <select class="form-select dark-select" id="cmbHDDAvailable">
+                            <option value="0">No</option>
+                            <option value="1">Yes</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md">
+                        <label class="text-white fw-semibold mb-1">
+                            Fire Panel
+                        </label>
+                        <select class="form-select dark-select" id="cmbFirePanel">
+                            <option value="0">Not Working</option>
+                            <option value="1">Working</option>
+                        </select>
+                    </div>
+
+                </div>
+                <div class="row mt-4">
+
+                    <div class="col-md">
+                        <label class="text-white fw-semibold mb-1">
+                            Intrusion Panel
+                        </label>
+                        <select class="form-select dark-select" id="cmbIntrusionPanel">
+                            <option value="0">Not Working</option>
+                            <option value="1">Working</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md">
+                        <label class="text-white fw-semibold mb-1">
+                            ATM / Branch / Locker Smoke Sensor
+                        </label>
+                        <select class="form-select dark-select" id="cmbATMBranchLockerSmokeSensor">
+                            <option value="0">Not Working</option>
+                            <option value="1">Working</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md">
+                        <label class="text-white fw-semibold mb-1">
+                            ATM/Branch/Locker PIR Sensor
+                        </label>
+                        <select class="form-select dark-select" id="cmbATMBranchLockerPIRSensor">
+                            <option value="0">Not Working</option>
+                            <option value="1">Working</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md">
+                        <label class="text-white fw-semibold mb-1">
+                            ATM/Branch Glass Break Sensor
+                        </label>
+                        <select class="form-select dark-select" id="cmbATMBranchGlassBreakSensor">
+                            <option value="0">Not Working</option>
+                            <option value="1">Working</option>
+                        </select>
+                    </div>
+
+                </div>
+                <div class="row mt-4">
+
+                    <div class="col-md">
+                        <label class="text-white fw-semibold mb-1">
+                            ATM Machine Door/Vibration/Thermal/Removal sensor
+                        </label>
+                        <select class="form-select dark-select" id="cmbATMMachineDoorVibrationThermalRemovalsensor">
+                            <option value="0">Not Working</option>
+                            <option value="1">Working</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md">
+                        <label class="text-white fw-semibold mb-1">
+                            Branch/ATM Shutter Sensor
+                        </label>
+                        <select class="form-select dark-select" id="cmbBranchATM">
+                            <option value="0">Not Working</option>
+                            <option value="1">Working</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md">
+                        <label class="text-white fw-semibold mb-1">
+                            Sounder for Alarm
+                        </label>
+                        <select class="form-select dark-select" id="cmbsounder">
+                            <option value="0">Not Working</option>
+                            <option value="1">Working</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md">
+                        <label class="text-white fw-semibold mb-1">
+                            Manual Call Point
+                        </label>
+                        <select class="form-select dark-select" id="cmbmanual">
+                            <option value="0">Not Working</option>
+                            <option value="1">Working</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+
+                    <div class="col-md">
+                        <label class="text-white fw-semibold mb-1">
+                            ATM/Branch Panic/Help Button
+                        </label>
+                        <select class="form-select dark-select" id="cmbBranchPanic">
+                            <option value="0">Not Working</option>
+                            <option value="1">Working</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md">
+                        <label class="text-white fw-semibold mb-1">
+                            Server room/Gold Loan Magnetic Lock
+                        </label>
+                        <select class="form-select dark-select" id="cmbserverroom">
+                            <option value="0">Not Working</option>
+                            <option value="1">Working</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md">
+                        <label class="text-white fw-semibold mb-1">
+                            Locker Door/Vibration Sensor
+                        </label>
+                        <select class="form-select dark-select" id="cmbLockerdoor">
+                            <option value="0">No</option>
+                            <option value="1">Yes</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md">
+                        <label class="text-white fw-semibold mb-1">
+                            ATM/Branch Two-way communication
+                        </label>
+                        <select class="form-select dark-select" id="cmbATMbranch">
+                            <option value="0">No</option>
+                            <option value="1">Yes</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-md">
+                        <label class="text-white fw-semibold mb-1">
+                            Site Online
+                        </label>
+                        <select class="form-select dark-select" id="cmbsiteonline">
+                            <option value="0">No</option>
+                            <option value="1">Yes</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md">
+                        <label class="text-white fw-semibold mb-1">
+                            Monitor on Manager Desk/Server
+                        </label>
+                        <select class="form-select dark-select" id="cmbdeskserver">
+                            <option value="0">No</option>
+                            <option value="1">Yes</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md">
+                        <label class="text-white fw-semibold mb-1">
+                            Battery Backup Available
+                        </label>
+                        <select class="form-select dark-select" id="cmbBattery_Backup">
+                            <option value="0">No</option>
+                            <option value="1">Yes</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md">
+                        <div class="form-group">
+                            <label class="text-light">Final Remark</label>
+                            <input type="text" class="form-control dark-input" id="FinalRemark" placeholder="Enter Final Remark" />
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="row mt-4">
+
+                    <div class="col-md">
+                        <div class="form-group">
+                            <label class="text-light">Engineer Name</label>
+                            <input type="text" class="form-control dark-input" id="EngineerName" placeholder="Enter Engineer Name" />
+                        </div>
+                    </div>
+
+                    <div class="col-md">
+                        <div class="form-group">
+                            <label class="text-light">Contact No</label>
+                            <input type="text" class="form-control dark-input" id="ContactNo" placeholder="Enter Contact No" />
+                        </div>
+                    </div>
+
+                    <div class="col-md">
+                        <div class="form-group">
+                            <label class="text-light">Customer Name</label>
+                            <input type="text" class="form-control dark-input" id="CustomerName" placeholder="Enter Customer Name" />
+                        </div>
+                    </div>
+
+                    <div class="col-md">
+                        <div class="form-group">
+                            <label class="text-light">Employee Code </label>
+                            <input type="text" class="form-control dark-input" id="EmployeeCode" placeholder="Enter Employee Code " />
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="row mt-4">
+
+                    <div class="col-md">
+                        <div class="form-group">
+                            <label class="text-light">Employee Contact No </label>
+                            <input type="text" class="form-control dark-input" id="EmployeeContactNo" placeholder="Enter Employee Contact No" />
+                        </div>
+                    </div>
+
+                    <div class="col-md">
+                        <label class="text-white fw-semibold mb-1">
+                            Type of service
+                        </label>
+                        <select class="form-select dark-select" id="ddlTypeService">
+                        </select>
+                    </div>
+
+                    <div class="col-md">
+                        <label class="text-white fw-semibold mb-1">
+                            Site Type
+                        </label>
+                        <select class="form-select dark-select" id="cmbSitetype">
+                        </select>
+                    </div>
+
+                    <div class="col-md">
+                        <label class="text-white fw-semibold mb-1">
+                            Intrusion System
+                        </label>
+                        <select class="form-select dark-select" id="cmbintrusionSystem">
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="row mt-4">
+
+                    <div class="col-md">
+                        <label class="text-white fw-semibold mb-1">
+                            Fire System
+                        </label>
+                        <select class="form-select dark-select" id="cmbFireSystem">
+                        </select>
+                    </div>
+
+                    <div class="col-md">
+                        <label class="text-white fw-semibold mb-1">
+                            CCTV System
+                        </label>
+                        <select class="form-select dark-select" id="cmbCCTVSytem">
+                        </select>
+                    </div>
+
+                    <div class="col-md">
+                        <label class="text-white fw-semibold mb-1">
+                            No of Zone
+                        </label>
+                        <select class="form-select dark-select" id="ddlZone">
+                            <option value="">SELECT</option>
+                            <option value="4">4</option>
+                            <option value="8">8</option>
+                            <option value="16">16</option>
+                            <option value="32">32</option>
+                            <option value="64">64</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md">
+                        <label class="text-white fw-semibold mb-1">
+                            No of Zones
+                        </label>
+                        <select class="form-select dark-select" id="ddlZone">
+                            <option value="">SELECT</option>
+                            <option value="4">4</option>
+                            <option value="8">8</option>
+                            <option value="12">12</option>
+                            <option value="16">16</option>
+                            <option value="32">32</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-md-3">
+                        <label class="text-white fw-semibold mb-1">
+                            No of Zones
+                        </label>
+                        <select class="form-select dark-select" id="ddlZone">
+                            <option value="">SELECT</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                            <option value="7">7</option>
+                            <option value="8">8</option>
+                            <option value="9">9</option>
+                            <option value="10">10</option>
+                            <option value="11">11</option>
+                            <option value="12">12</option>
+                            <option value="13">13</option>
+                            <option value="14">14</option>
+                            <option value="15">15</option>
+                            <option value="16">16</option>
+                            <option value="17">17</option>
+                            <option value="18">18</option>
+                            <option value="19">19</option>
+                            <option value="20">20</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-12 d-flex justify-content-center gap-3">
+                        <div id="SaveBtnDiv" style="display:none;">
+                            <button class="btn btn-success px-4" id="saveBtn">
+                                <i class="bi bi-save"></i> Save
+                            </button>
+                        </div>
+                        <button class="btn btn-danger px-4" id="cancelBtn">
+                            <i class="bi bi-x-lg"></i> Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/PMCAddEdit.js"></script>
+}

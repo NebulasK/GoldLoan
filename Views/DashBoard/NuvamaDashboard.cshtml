@@ -1,0 +1,674 @@
+﻿@{
+    ViewData["Title"] = "NuvamaDashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<head>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+
+        /* ================================
+                   MAIN
+          ================================= */
+
+        body {
+            background: #070d18;
+            color: #ffffff;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        .dashboard-wrapper {
+            padding: 22px;
+        }
+
+
+        /* ================================
+                   HEADER
+          ================================= */
+
+        .dashboard-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 28px;
+            padding: 18px 22px;
+            background: linear-gradient(135deg, #111827, #0b1220);
+            border: 1px solid rgba(255,255,255,.08);
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0,0,0,.25);
+        }
+
+        .client-dashboard-title {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            width: 100%;
+        }
+
+        .dashboard-title {
+            margin: 0;
+            color: #f8fafc;
+            font-size: 24px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .client-label {
+            margin-left: 15px;
+            color: #94a3b8;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .dark-select {
+            width: 150px;
+            height: 38px;
+            background: #111827 !important;
+            color: #ffffff !important;
+            border: 1px solid #374151 !important;
+            border-radius: 8px;
+            font-weight: 500;
+            box-shadow: none !important;
+        }
+
+            .dark-select:disabled {
+                opacity: 1 !important;
+                color: #ffffff !important;
+                -webkit-text-fill-color: #ffffff !important;
+                cursor: not-allowed;
+            }
+
+        /* ================================
+                   SECTION
+         ================================= */
+
+        .monitor-section {
+            margin-bottom: 30px;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .section-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            font-size: 19px;
+            flex-shrink: 0;
+        }
+
+        .section-heading h5 {
+            margin: 0;
+            color: #f1f5f9;
+            font-size: 17px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .section-line {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient( to right, rgba(255,255,255,.12), transparent );
+        }
+
+
+        /* ================================
+                   SECTION COLORS
+          ================================= */
+
+        .dvr-icon {
+            color: #60a5fa;
+            background: rgba(59,130,246,.13);
+            border: 1px solid rgba(59,130,246,.18);
+        }
+
+        .fire-icon {
+            color: #fb7185;
+            background: rgba(239,68,68,.13);
+            border: 1px solid rgba(239,68,68,.18);
+        }
+
+        .access-icon {
+            color: #facc15;
+            background: rgba(234,179,8,.13);
+            border: 1px solid rgba(234,179,8,.18);
+        }
+
+
+        /* ================================
+                   KPI GRID
+         ================================= */
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+
+        /* ================================
+                   MONITOR CARD
+          ================================= */
+
+        .monitor-card {
+            position: relative;
+            min-height: 50px;
+            padding: 3px;
+            padding-bottom: 10px;
+            background: linear-gradient( 145deg, rgba(255,255,255,.075), rgba(255,255,255,.025) );
+            border: 1px solid rgba(255,255,255,.08);
+            border-radius: 15px;
+            overflow: hidden;
+            transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+        }
+
+            .monitor-card:hover {
+                transform: translateY(-4px);
+                border-color: rgba(96,165,250,.45);
+                box-shadow: 0 12px 35px rgba(0,0,0,.35), 0 0 25px rgba(59,130,246,.06);
+            }
+
+
+        /* ================================
+                   CARD HEADER
+                   ICON + LABEL SAME ROW
+         ================================= */
+
+        .card-header-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            font-size: 19px;
+            flex-shrink: 0;
+        }
+
+        .green-icon {
+            color: #4ade80;
+            background: rgba(34,197,94,.14);
+            border: 1px solid rgba(34,197,94,.18);
+        }
+
+        .red-icon {
+            color: #f87171;
+            background: rgba(239,68,68,.14);
+            border: 1px solid rgba(239,68,68,.18);
+        }
+
+
+        /* ================================
+                   TOTAL SITE CARD
+         ================================= */
+
+        .total-card-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        .total-card-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            font-size: 19px;
+            flex-shrink: 0;
+        }
+
+        .total-card .card-label {
+            margin-top: 0;
+            color: #cbd5e1;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .total-card .card-value {
+            margin-top: 15px;
+            margin-left: 50px;
+            font-size: 30px;
+            font-weight: 700;
+        }
+
+
+        /* ================================
+                   ONLINE / OFFLINE LABEL
+        ================================= */
+
+        .status-card-label {
+            color: #cbd5e1;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+
+        /* ================================
+                   CARD VALUE
+        ================================= */
+
+        .card-value {
+            margin-top: 15px;
+            font-size: 30px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .value-blue {
+            color: #60a5fa;
+        }
+
+        .value-green {
+            color: #4ade80;
+        }
+
+        .value-red {
+            color: #f87171;
+        }
+
+
+        /* ================================
+                   MORE INFO
+         ================================= */
+
+        .more-info {
+            position: absolute;
+            left: 50%;
+            bottom: 15px;
+            transform: translateX(-50%);
+            color: #60a5fa;
+            font-size: 12px;
+            font-weight: 500;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: color .2s ease, transform .2s ease;
+        }
+
+            .more-info:hover {
+                color: #93c5fd;
+                text-decoration: none;
+                transform: translateX(-50%) translateY(-2px);
+            }
+
+
+        /* ================================
+                   CARD GLOW
+         ================================= */
+
+        .monitor-card::after {
+            content: "";
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            right: -45px;
+            top: -45px;
+            border-radius: 50%;
+            opacity: .05;
+            pointer-events: none;
+        }
+
+        .total-card::after {
+            background: #3b82f6;
+        }
+
+        .online-card::after {
+            background: #22c55e;
+        }
+
+        .offline-card::after {
+            background: #ef4444;
+        }
+
+
+        /* ================================
+                   RESPONSIVE
+         ================================= */
+
+        @@media (max-width: 992px) {
+
+            .kpi-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+
+        @@media (max-width: 768px) {
+
+            .dashboard-wrapper {
+                padding: 12px;
+            }
+
+            .dashboard-header {
+                padding: 15px;
+            }
+
+            .client-dashboard-title {
+                flex-wrap: wrap;
+            }
+
+            .dashboard-title {
+                font-size: 20px;
+            }
+
+            .client-label {
+                margin-left: 0;
+            }
+
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+
+        @@media (max-width: 480px) {
+
+            .client-dashboard-title {
+                gap: 8px;
+            }
+
+            .dashboard-title {
+                width: 100%;
+            }
+
+            .client-label {
+                width: auto;
+            }
+
+            .dark-select {
+                width: 130px;
+            }
+
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .monitor-card {
+                min-height: 160px;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<div class="dashboard-wrapper">
+
+
+    <!-- =====================================
+         HEADER
+    ====================================== -->
+
+    <div class="dashboard-header">
+    <h5 class="mb-0"> Nuvama Dashboard</h5>
+    <span class="client-label">CLIENT</span>
+     <select id="clientDropdown"class="form-select dark-select"disabled>
+    <option value="Nuvama" selected>Nuvama</option></select></div>
+    </div>
+
+    <!-- =====================================
+         DVR MONITORING
+    ====================================== -->
+
+    <div class="monitor-section">
+        <div class="section-heading">
+            <div class="section-icon dvr-icon">
+                <i class="bi bi-camera-video-fill"></i>
+            </div>
+            <h5>DVR</h5>
+            <div class="section-line"></div>
+        </div>
+
+        <div class="kpi-grid">
+            <!-- DVR TOTAL SITES -->
+
+            <div class="monitor-card total-card">
+                <div class="total-card-title">
+                    <div class="total-card-icon dvr-icon">
+                        <i class="bi bi-camera-video-fill"></i>
+                    </div>
+                    <div class="card-label"> Total Sites </div>
+                </div>
+                <div class="card-value value-blue" id="totalSites"> 0 </div>
+                <a href="#" id="totalSitesMoreInfo" class="more-info">More info<i class="bi bi-arrow-right"></i> </a>
+            </div>
+
+
+            <!-- DVR ONLINE -->
+
+            <div class="monitor-card online-card">
+                <div class="card-header-row">
+                    <div class="card-icon green-icon"><i class="bi bi-camera-video-fill"></i></div>
+                    <div class="status-card-label">DVR Online</div> </div>
+                <div class="card-value value-green"id="dvrOnline"> 0</div>
+                <a href="#" id="dvrOnlineMoreInfo"class="more-info"> More info <i class="bi bi-arrow-right"></i></a>
+            </div>
+
+
+            <!-- DVR OFFLINE -->
+
+            <div class="monitor-card offline-card">
+                <div class="card-header-row">
+                    <div class="card-icon red-icon"><i class="bi bi-camera-video-off-fill"></i></div>
+
+                    <div class="status-card-label">DVR Offline</div> </div>
+
+                <div class="card-value value-red" id="dvrOffline"> 0 </div>
+
+                <a href="#" id="dvrOfflineMoreInfo" class="more-info">More info <i class="bi bi-arrow-right"></i></a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================
+         FIRE PANEL MONITORING
+    ====================================== -->
+
+    <div class="monitor-section">
+
+        <div class="section-heading">
+
+            <div class="section-icon fire-icon"> <i class="bi bi-fire"></i></div>
+            <h5> Fire Panel</h5> <div class="section-line"></div></div>
+
+
+        <div class="kpi-grid">
+
+
+            <!-- FIRE TOTAL SITES -->
+
+            <div class="monitor-card total-card">
+
+                <div class="total-card-title">
+
+                    <div class="total-card-icon fire-icon">
+                        <i class="bi bi-fire"></i>
+                    </div>
+
+                    <div class="card-label"> Total Sites </div>
+
+                </div>
+
+                <div class="card-value value-blue" id="totalFireSites"> 0 </div>
+
+                <a href="#" id="totalFireSitesMoreInfo" class="more-info">More info <i class="bi bi-arrow-right"></i> </a>
+
+            </div>
+
+
+            <!-- FIRE ONLINE -->
+
+            <div class="monitor-card online-card">
+
+                <div class="card-header-row">
+
+                    <div class="card-icon green-icon">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+
+                    <div class="status-card-label">Fire Online</div>
+                </div>
+
+                <div class="card-value value-green" id="fireOnline"> 0 </div>
+
+                <a href="#" id="fireOnlineMoreInfo" class="more-info">More info<i class="bi bi-arrow-right"></i></a>
+
+            </div>
+
+
+            <!-- FIRE OFFLINE -->
+
+            <div class="monitor-card offline-card">
+
+                <div class="card-header-row">
+
+                    <div class="card-icon red-icon">
+                        <i class="bi bi-shield-x"></i>
+                    </div>
+
+                    <div class="status-card-label">
+                        Fire Offline
+                    </div>
+
+                </div>
+
+                <div class="card-value value-red"  id="fireOffline"> 0 </div>
+
+                <a href="#" id="fireOfflineMoreInfo"class="more-info"> More info <i class="bi bi-arrow-right"></i></a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================
+         ACCESS CONTROL
+    ====================================== -->
+
+    <div class="monitor-section">
+
+        <div class="section-heading">
+
+            <div class="section-icon access-icon">
+                <i class="bi bi-shield-lock-fill"></i>
+            </div>
+
+            <h5>
+                Access Control Panel
+            </h5>
+
+            <div class="section-line"></div>
+
+        </div>
+
+
+        <div class="kpi-grid">
+
+
+            <!-- ACCESS TOTAL SITES -->
+
+            <div class="monitor-card total-card">
+
+                <div class="total-card-title">
+
+                    <div class="total-card-icon access-icon">
+                        <i class="bi bi-shield-lock-fill"></i>
+                    </div>
+
+                    <div class="card-label">
+                        Total Sites
+                    </div>
+
+                </div>
+
+                <div class="card-value value-blue" id="totalAccessSites"> 0 </div>
+                <a href="#" id="totalAccessSitesMoreInfo" class="more-info"> More info <i class="bi bi-arrow-right"></i></a>
+
+            </div>
+
+
+            <!-- ACCESS ONLINE -->
+
+            <div class="monitor-card online-card">
+
+                <div class="card-header-row">
+
+                    <div class="card-icon green-icon">
+                        <i class="bi bi-lock-fill"></i>
+                    </div>
+
+                    <div class="status-card-label">
+                        Access Control Online
+                    </div>
+
+                </div>
+
+                <div class="card-value value-green"
+                     id="accessOnline">
+                    0
+                </div>
+
+                <a href="#" id="accessOnlineMoreInfo" class="more-info"> More info <i class="bi bi-arrow-right"></i></a>
+
+            </div>
+
+
+            <!-- ACCESS OFFLINE -->
+
+            <div class="monitor-card offline-card">
+
+                <div class="card-header-row">
+
+                    <div class="card-icon red-icon">
+                        <i class="bi bi-unlock-fill"></i>
+                    </div>
+
+                    <div class="status-card-label">
+                        Access Control Offline
+                    </div>
+
+                </div>
+
+                <div class="card-value value-red" id="accessOffline"> 0 </div>
+
+                <a href="#" id="accessOfflineMoreInfo" class="more-info">  More info <i class="bi bi-arrow-right"></i>
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/js/NuvamaDashboard.js"></script>
