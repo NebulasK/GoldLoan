@@ -1060,16 +1060,16 @@ $(document).on("click", ".editDVR", function () {
     editDVRIndex = row.data("index");
     var index = row.data("index");
     var dvr = dvrList[index];
-    $("#txtDVRNamechild").val(dvr.dvrName);
-    $("#dVRModelchild").val(dvr.dvrModel);
-    $("#txtDVRIPchild").val(dvr.dvrIP);
-    $("#txtDVRPortchild").val(dvr.dvrPort);
-    $("#txtDVRUserNamechild").val(dvr.dvrUser);
-    $("#txtPasswordchild").val(dvr.dvrPassword);
-    $("#dVRChannelschild").val(dvr.dvrChannels);
-    $("#txtAlternateDVRIPchild").val(dvr.alternateDVRIP);
-    $("#txtDigitalChannelchild").val(dvr.digitalChannel);
-    $("#txtLiveCamerachild").val(dvr.liveCamera);
+    $("#txtDVRNamechild").val(dvr.dvrName || dvr.dvrname || "");
+    $("#dVRModelchild").val(dvr.dvrModel || dvr.dvrmodel || "");
+    $("#txtDVRIPchild").val(dvr.dvrIP || dvr.dvrip || "");
+    $("#txtDVRPortchild").val(dvr.dvrPort || dvr.dvrport || "");
+    $("#txtDVRUserNamechild").val(dvr.dvrUser || dvr.username || "");
+    $("#txtPasswordchild").val(dvr.dvrPassword || dvr.password || "");
+    $("#dVRChannelschild").val(dvr.dvrChannels || dvr.noofcamera || "");
+    $("#txtAlternateDVRIPchild").val(dvr.alternateDVRIP || dvr.alternatedvrip || "");
+    $("#txtDigitalChannelchild").val(dvr.digitalChannel || dvr.digitalch || "");
+    $("#txtLiveCamerachild").val(dvr.liveCamera || dvr.selectedcameras || "");
 
     // Hide Add
     $("#addBtn").hide();
@@ -1807,18 +1807,16 @@ function getloadforupdate() {
             $.each(dvrList, function (index, dvr) {
 
                 var row = `
-                    <tr>                                 
+                    <tr data-index="${index}">                                 
                         <td>
                             <button type="button"
-                                    class="btn btn-sm btn-primary"
-                                    onclick="editDVR(${index})">
+                                    class="btn btn-sm btn-primary editDVR">
                                 <i class="bi bi-pencil"></i>
                             </button>
                         </td>
                         <td>
                             <button type="button"
-                                    class="btn btn-sm btn-danger"
-                                    onclick="deleteDVR(${index})">
+                                    class="btn btn-sm btn-danger deleteDVR">
                                 <i class="bi bi-trash"></i>
                             </button>
                         </td>
