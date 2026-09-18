@@ -49,77 +49,40 @@ namespace ICMS.Controllers
 
 				DataSet ds = new DataSet();
 
-				using (SqlConnection con = new SqlConnection(
-					_configuration.GetConnectionString("CAMSConnection")))
+				using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
 				{
-					string query = @"
-                SELECT 
-                    DVR_Model,
-                    DVR_IP,
-                    Live_Cameras
-                FROM PanelDVRDetails
-                WHERE DVR_IP = @DVRIP
-                  AND DVR_Port = @DVRPort";
+					string query = @" SELECT DVR_Model,DVR_IP,Live_Cameras FROM PanelDVRDetails  WHERE DVR_IP = @DVRIP AND DVR_Port = @DVRPort";
+					SqlDataAdapter da =new SqlDataAdapter(query, con);
 
-					SqlDataAdapter da =
-						new SqlDataAdapter(query, con);
-
-					da.SelectCommand.Parameters.AddWithValue(
-						"@DVRIP",
-						dvrIp);
-
-					da.SelectCommand.Parameters.AddWithValue(
-						"@DVRPort",
-						dvrPort);
-
+					da.SelectCommand.Parameters.AddWithValue("@DVRIP",dvrIp);
+					da.SelectCommand.Parameters.AddWithValue("@DVRPort",dvrPort);
 					da.Fill(ds);
 				}
 
-				if (ds.Tables.Count == 0 ||
-					ds.Tables[0].Rows.Count == 0)
+				if (ds.Tables.Count == 0 ||ds.Tables[0].Rows.Count == 0)
 				{
 					return Ok("DVR Details Not Found");
 				}
 
-				string dvrModel =
-					ds.Tables[0].Rows[0]["DVR_Model"]
-					.ToString()
-					.ToUpper();
-
-				string liveCameras =
-					ds.Tables[0].Rows[0]["Live_Cameras"]
-					.ToString();
-
-				string[] LiveCams =
-					liveCameras.Split(',');
+				string dvrModel =ds.Tables[0].Rows[0]["DVR_Model"].ToString().ToUpper();
+				string liveCameras =ds.Tables[0].Rows[0]["Live_Cameras"].ToString();
+				string[] LiveCams =liveCameras.Split(',');
 
 				// =====================================================
 				// HONEYWELL / SPARSH
 				// =====================================================
 
-				if (dvrModel == "HONEYWELL" ||
-					dvrModel == "SPARSH")
+				if (dvrModel == "HONEYWELL" || dvrModel == "SPARSH")
 				{
-					string folder =
-						dvrModel == "HONEYWELL"
-							? "Honeywell_Ticket"
-							: "Tickets";
+					string folder =dvrModel == "HONEYWELL" ? "Honeywell_Ticket": "Tickets";
 
 					foreach (string cam in LiveCams)
 					{
 						if (string.IsNullOrWhiteSpace(cam))
 							continue;
 
-						string filePath =
-							Path.Combine(
-								TicketPath,
-								folder,
-								$"{DVR_IPPORT}_{cam.Trim()}.neb"
-							);
-
-						string directory =
-							Path.GetDirectoryName(filePath);
-
+						string filePath =Path.Combine(TicketPath,folder,$"{DVR_IPPORT}_{cam.Trim()}.neb");
+						string directory =Path.GetDirectoryName(filePath);
 						if (!Directory.Exists(directory))
 						{
 							Directory.CreateDirectory(directory);
@@ -137,19 +100,9 @@ namespace ICMS.Controllers
 				}
 				else
 				{
-					// =================================================
 					// OTHER DVR
-					// =================================================
-
-					string filePath =
-						Path.Combine(
-							TicketPath,
-							"Tickets",
-							$"{DVR_IPPORT}.neb"
-						);
-
-					string directory =
-						Path.GetDirectoryName(filePath);
+					string filePath =Path.Combine(TicketPath,"Tickets",$"{DVR_IPPORT}.neb");
+					string directory =Path.GetDirectoryName(filePath);
 
 					if (!Directory.Exists(directory))
 					{
@@ -179,6 +132,7 @@ namespace ICMS.Controllers
 			}
 		}
 
+
 		[HttpGet]
 		public IActionResult GetImage(string DVRIP, string DVRPORT, string CAMNO)
 		{
@@ -199,7 +153,6 @@ namespace ICMS.Controllers
 				}
 
 				var stream = new FileStream(imagePath, FileMode.Open, FileAccess.Read);
-
 				return File(stream, "image/jpeg");
 			}
 			catch (Exception ex)

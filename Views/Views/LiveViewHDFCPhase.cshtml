@@ -3,30 +3,18 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<link rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
-<link rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@latest/tabler-icons.min.css">
-
+<link rel="stylesheet"href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet"href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@latest/tabler-icons.min.css">
 
 <style>
-
-    /* =========================================================
-           PAGE
-        ========================================================= */
 
     .page-wrapper {
         width: 100%;
         padding: 20px;
     }
 
-
-    /* =========================================================
-           INPUT
-        ========================================================= */
-
-    .dark-input {
+    .dark-input 
+    {
         background-color: #111827 !important;
         color: #ffffff !important;
         border: 1px solid rgba(255,255,255,0.20) !important;
@@ -43,11 +31,6 @@
             background: #111827;
             color: #ffffff;
         }
-
-
-    /* =========================================================
-           PAGE LOADER
-        ========================================================= */
 
     .loader-overlay {
         position: fixed;
@@ -87,11 +70,6 @@
             transform: rotate(360deg);
         }
     }
-
-
-    /* =========================================================
-           SITE INFORMATION
-        ========================================================= */
 
     .dashboard-card {
         background: linear-gradient(180deg, #111827, #0f172a);
@@ -208,10 +186,6 @@
         }
 
 
-    /* =========================================================
-           LIVE STATUS / TIMER
-        ========================================================= */
-
     #liveStatusContainer {
         width: 100%;
         display: block;
@@ -271,21 +245,11 @@
             font-size: 20px;
         }
 
-
-    /* =========================================================
-           CAMERA CONTAINER
-        ========================================================= */
-
     .camera-container {
         width: 100%;
         margin-top: 0;
         margin-bottom: 20px;
     }
-
-
-    /* =========================================================
-           CAMERA GROUP
-        ========================================================= */
 
     .camera-group-container {
         width: 100%;
@@ -304,11 +268,6 @@
         width: 100%;
         white-space: nowrap;
     }
-
-
-    /* =========================================================
-           CAMERA GROUP BUTTON
-        ========================================================= */
 
     .camera-group-btn {
         width: 130px;
@@ -352,10 +311,6 @@
             }
 
 
-    /* =========================================================
-           CAMERA GRID
-        ========================================================= */
-
     .camera-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -363,11 +318,6 @@
         width: 100%;
         margin-top: 20px;
     }
-
-
-    /* =========================================================
-           CAMERA CARD
-        ========================================================= */
 
     .camera-card {
         width: 100%;
@@ -389,11 +339,6 @@
             border-color: #22c55e;
             box-shadow: 0 0 0 2px rgba(34,197,94,.15), 0 10px 30px rgba(34,197,94,.15);
         }
-
-
-    /* =========================================================
-           CAMERA HEADER
-        ========================================================= */
 
     .camera-header {
         height: 45px;
@@ -444,11 +389,6 @@
             color: #ffffff;
         }
 
-
-    /* =========================================================
-           CAMERA IMAGE
-        ========================================================= */
-
     .camera-image {
         width: 100%;
         padding: 10px;
@@ -465,11 +405,6 @@
             border-radius: 8px;
         }
 
-
-    /* =========================================================
-           CAMERA FOOTER
-        ========================================================= */
-
     .camera-footer {
         height: 42px;
         display: flex;
@@ -481,11 +416,6 @@
         background: rgba(2,6,23,.55);
         border-top: 1px solid rgba(255,255,255,.06);
     }
-
-
-    /* =========================================================
-           EMPTY CAMERA
-        ========================================================= */
 
     .no-camera-message,
     .camera-empty {
@@ -506,10 +436,6 @@
         }
 
 
-    /* =========================================================
-           EXPANDED CAMERA
-        ========================================================= */
-
     .camera-card.camera-expanded {
         grid-column: 1 / -1;
         width: 100%;
@@ -520,19 +446,9 @@
             height: 650px;
         }
 
-
-    /* =========================================================
-           CAMERA DISPLAY
-        ========================================================= */
-
     #cameraGrid .camera-card {
         display: block;
     }
-
-
-    /* =========================================================
-           RESPONSIVE
-        ========================================================= */
 
     @@media (max-width: 1200px) {
 
@@ -634,40 +550,17 @@
 
     <div class="page-wrapper">
 
-
-        <!-- =====================================================
-             PAGE TITLE
-        ====================================================== -->
-
         <div class="d-flex align-items-center mb-4">
-
             <i class="bi bi-camera-reels text-primary fs-4 me-2"></i>
-
-            <h4 class="mb-0">
-                Live View HDFC Phase 4
-            </h4>
-
+            <h4 class="mb-0">Live View HDFC Phase 4 </h4>
         </div>
 
+        <hr style="border:none; height:1px;background:rgba(255,255,255,0.20); margin:10px 0 20px 0;">
 
-        <hr style="
-            border:none;
-            height:1px;
-            background:rgba(255,255,255,0.20);
-            margin:10px 0 20px 0;">
-
-
-        <!-- =====================================================
-             LOADER
-        ====================================================== -->
-
-        <div id="pageLoader"
-             class="loader-overlay">
+        <div id="pageLoader" class="loader-overlay">
 
             <div class="loader-box">
-
                 <div class="loader-spinner"></div>
-
                 <div class="loader-text">
                     Loading data...
                 </div>
@@ -676,10 +569,6 @@
 
         </div>
 
-
-        <!-- =====================================================
-             FILTERS
-        ====================================================== -->
 
         <div class="row mb-3">
 
@@ -696,8 +585,7 @@
 
                 </label>
 
-                <select id="clientDropdown"
-                        class="form-select dark-input">
+                <select id="clientDropdown" class="form-select dark-input">
 
                     @foreach (var item in ViewBag.ClientList)
                     {
@@ -723,13 +611,8 @@
 
                 </label>
 
-                <select id="branchCodeDropDown"
-                        class="form-select dark-input">
-
-                    <option value="">
-                        Select
-                    </option>
-
+                <select id="branchCodeDropDown" class="form-select dark-input">
+                    <option value=""> Select </option>
                 </select>
 
             </div>
@@ -747,12 +630,9 @@
 
                 </label>
 
-                <select id="siteDropDown"
-                        class="form-select dark-input">
+                <select id="siteDropDown"class="form-select dark-input">
 
-                    <option value="">
-                        Select
-                    </option>
+                    <option value="">Select </option>
 
                 </select>
 
@@ -771,12 +651,9 @@
 
                 </label>
 
-                <select id="panelIDDropDown"
-                        class="form-select dark-input">
+                <select id="panelIDDropDown"class="form-select dark-input">
 
-                    <option value="">
-                        Select
-                    </option>
+                    <option value="">Select </option>
 
                 </select>
 
@@ -795,12 +672,9 @@
 
                 </label>
 
-                <select id="DVRIDDropDown"
-                        class="form-select dark-input">
+                <select id="DVRIDDropDown" class="form-select dark-input">
 
-                    <option value="">
-                        Select
-                    </option>
+                    <option value="">Select</option>
 
                 </select>
 
@@ -811,12 +685,8 @@
 
             <div class="col-md-1 pt-4">
 
-                <button type="button"
-                        id="showBtn"
-                        class="btn btn-primary w-100">
-
+                <button type="button" id="showBtn" class="btn btn-primary w-100">
                     <i class="bi bi-search"></i>
-
                     Show
 
                 </button>
@@ -828,13 +698,9 @@
 
             <div class="col-md-1 pt-4">
 
-                <button type="button"
-                        id="clearBtn"
-                        class="btn btn-danger w-100">
+                <button type="button"id="clearBtn" class="btn btn-danger w-100">
 
-                    <i class="bi bi-x-lg"></i>
-
-                    Clear
+                    <i class="bi bi-x-lg"></i> Clear
 
                 </button>
 
@@ -843,16 +709,7 @@
         </div>
 
 
-        <hr style="
-            border:none;
-            height:1px;
-            background:rgba(255,255,255,0.20);
-            margin:10px 0 20px 0;">
-
-
-        <!-- =====================================================
-             SITE INFORMATION
-        ====================================================== -->
+        <hr style=" border:none;height:1px; background:rgba(255,255,255,0.20);margin:10px 0 20px 0;">
 
         <div class="dashboard-card">
 
@@ -937,10 +794,7 @@
                                 Address
                             </div>
 
-                            <div id="lblAddress"
-                                 class="info-value">
-                                -
-                            </div>
+                            <div id="lblAddress"  class="info-value"> - </div>
 
                         </div>
 
@@ -967,13 +821,8 @@
                                 Status
                             </div>
 
-                            <div id="statusID"
-                                 class="status-badge">
-                                -
-                            </div>
-
+                            <div id="statusID" class="status-badge"> - </div>
                         </div>
-
                     </div>
 
                 </div>
@@ -993,14 +842,8 @@
 
                         <div>
 
-                            <div class="info-title">
-                                Cameras
-                            </div>
-
-                            <div id="lblCameraCount"
-                                 class="info-value">
-                                -
-                            </div>
+                            <div class="info-title">Cameras</div>
+                            <div id="lblCameraCount"class="info-value">-</div>
 
                         </div>
 
@@ -1013,52 +856,13 @@
         </div>
 
 
-        <hr style="
-            border:none;
-            height:1px;
-            background:rgba(255,255,255,0.20);
-            margin:10px 0 20px 0;">
+        <hr style="border:none; height:1px; background:rgba(255,255,255,0.20); margin:10px 0 20px 0;">
 
-
-        <!-- =====================================================
-             LIVE CAMERA SECTION
-        ====================================================== -->
-
-        <div class="row"
-             style="
-                margin-bottom:20px;
-                margin-left:4px;">
-
+        <div class="row" style=" margin-bottom:20px;margin-left:4px;">
             <div class="col-12">
 
-
-                <!-- =================================================
-                     TIMER
-
-                     IMPORTANT:
-                     Keep this OUTSIDE cameraContainer.
-                ================================================== -->
-
-
-                <div id="liveStatusContainer">
-                </div>
-
-                <div id="cameraContainer"
-                     class="camera-container">
-                </div>
-
-
-
-                <!-- =================================================
-                     CAMERA CONTAINER
-
-                     ONLY ONE cameraContainer
-                ================================================== -->
-
-@*                 <div id="cameraContainer"
-                     class="camera-container">
-                </div> *@
-
+                <div id="liveStatusContainer"> </div>
+                <div id="cameraContainer"class="camera-container"> </div>
 
             </div>
 
