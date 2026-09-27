@@ -1,0 +1,1278 @@
+﻿@{
+    ViewData["Title"] = "QC|Site Health QC";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<head>
+    <title>Site Health QC</title>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@latest/tabler-icons.min.css">
+
+    <style>
+
+            .page-wrapper {
+                width: 100%;
+                padding: 20px;
+            }
+
+            .page-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 15px;
+            }
+
+            .dark-input {
+                background-color: #111827;
+                color: white;
+                border: 1px solid rgba(255,255,255,0.2);
+            }
+
+                .dark-input:focus {
+                    background-color: #111827;
+                    color: white;
+                    border-color: #3b82f6;
+                    box-shadow: none;
+                }
+
+            /* Drop Down */
+
+            .dark-select {
+                background-color: #111827;
+                color: #fff;
+                border: 1px solid rgba(255,255,255,0.2);
+            }
+
+                .dark-select:focus {
+                    background-color: #111827;
+                    color: #fff;
+                    border-color: #3b82f6;
+                    box-shadow: none;
+                }
+
+                .dark-select option {
+                    background-color: #111827;
+                    color: #fff;
+                }
+
+            /* DataTables dark fix */
+            .dataTables_wrapper {
+                color: white;
+            }
+
+                .dataTables_wrapper .dataTables_filter {
+                    float: right !important;
+                    text-align: right !important;
+                    margin-bottom: 10px;
+                }
+
+            table.dataTable {
+                color: white !important;
+            }
+
+            .pagination .page-link {
+                background: #111827;
+                color: white;
+                border: 1px solid rgba(255,255,255,0.1);
+            }
+
+            .pagination .page-item.active .page-link {
+                background: #3b82f6;
+                border-color: #3b82f6;
+            }
+
+            .btn-dark-green {
+                background-color: #16a34a;
+                color: white;
+                border: none;
+            }
+
+                .btn-dark-green:hover {
+                    background-color: #15803d;
+                    color: white;
+                }
+
+            .dataTables_length label {
+                display: flex !important;
+                align-items: center;
+                gap: 8px;
+                color: white;
+                white-space: nowrap; /* ✅ prevents breaking/wrapping */
+            }
+
+            .dataTables_length select {
+                width: auto !important; /* ✅ IMPORTANT */
+                display: inline-block !important;
+                background: #111827 !important;
+                color: white !important;
+                border: 1px solid rgba(255,255,255,0.2) !important;
+                padding: 4px 8px;
+                border-radius: 4px;
+            }
+
+            .card-box {
+                background: rgba(255,255,255,0.05);
+                border: 1px solid rgba(255,255,255,0.1);
+                border-radius: 10px;
+                padding: 20px;
+                text-align: center;
+            }
+
+            table.dataTable thead {
+                background: #0f172a;
+            }
+
+                table.dataTable thead th {
+                    color: #ffffff;
+                    border-bottom: 1px solid rgba(255,255,255,0.1);
+                    position: relative;
+                    padding-right: 20px;
+                }
+
+                /* Sorting arrows */
+                table.dataTable thead .sorting:after {
+                    content: "⇅";
+                    color: #64748b;
+                    font-size: 10px;
+                    margin-left: 6px;
+                }
+
+                table.dataTable thead .sorting_asc:after {
+                    content: "▲";
+                    color: #3b82f6;
+                    margin-left: 6px;
+                }
+
+                table.dataTable thead .sorting_desc:after {
+                    content: "▼";
+                    color: #3b82f6;
+                    margin-left: 6px;
+                }
+
+                table.dataTable thead th {
+                    background: #111827 !important;
+                    color: #ffffff !important;
+                    border-bottom: 2px solid #3b82f6 !important;
+                    font-weight: 600;
+                    padding: 12px 10px;
+                }
+
+            /* subtle row separation */
+            table.dataTable tbody tr {
+                border-bottom: 1px solid rgba(255,255,255,0.05);
+            }
+
+            table.dataTable th,
+            table.dataTable td {
+                white-space: nowrap;
+            }
+
+                table.dataTable th:nth-child(1),
+                table.dataTable td:nth-child(1) {
+                    min-width: 220px;
+                }
+
+            table.dataTable th,
+            table.dataTable td {
+                text-align: left !important;
+            }
+
+            table.dataTable {
+                border-collapse: collapse;
+            }
+
+                table.dataTable th,
+                table.dataTable td {
+                    text-align: left !important;
+                    padding: 10px;
+                    border-right: 1px solid rgba(255,255,255,0.08);
+                    border-bottom: 1px solid rgba(255,255,255,0.05);
+                }
+
+                    table.dataTable th:last-child,
+                    table.dataTable td:last-child {
+                        border-right: none;
+                    }
+
+            /* Loader Overlay */
+            .loader-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(15, 23, 42, 0.75); /* dark transparent */
+                backdrop-filter: blur(4px);
+                display: none;
+                justify-content: center;
+                align-items: center;
+                z-index: 99999;
+            }
+
+            /* Loader Box */
+            .loader-box {
+                text-align: center;
+            }
+
+            /* Spinner */
+            .loader-spinner {
+                width: 60px;
+                height: 60px;
+                border: 5px solid rgba(255,255,255,0.15);
+                border-top: 5px solid #3b82f6;
+                border-radius: 50%;
+                animation: spin 0.8s linear infinite;
+                margin: auto;
+            }
+
+            /* Text */
+            .loader-text {
+                color: white;
+                margin-top: 12px;
+                font-size: 14px;
+                font-weight: 500;
+                letter-spacing: 0.5px;
+            }
+
+            @@keyframes spin {
+                100% {
+                    transform: rotate(360deg);
+                }
+            }
+
+            .dark-modal {
+                background: #111827;
+                border: 1px solid rgba(255,255,255,0.08);
+                border-radius: 14px;
+                color: white;
+            }
+
+            .dark-modal-header {
+                background: #0f172a;
+                border-bottom: 1px solid rgba(255,255,255,0.08);
+            }
+
+            .page-blur {
+                filter: blur(6px);
+                transition: filter 0.2s ease-in-out;
+                pointer-events: none;
+                user-select: none;
+            }
+
+            .camera-image-frame {
+                background: rgba(255,255,255,0.03);
+                padding: 10px;
+                border-radius: 14px;
+                border: 1px solid rgba(255,255,255,0.08);
+            }
+
+            .modal-content.dark-modal {
+                background: #111827;
+                border: 1px solid rgba(255,255,255,0.08);
+                border-radius: 14px;
+                overflow: hidden;
+            }
+
+            .dark-modal-header {
+                background: #0f172a;
+                border-bottom: 1px solid rgba(255,255,255,0.08);
+            }
+
+            .dark-input {
+                background-color: #111827;
+                color: white;
+                border: 1px solid rgba(255,255,255,0.2);
+            }
+
+
+            .ticket-tab {
+                position: relative;
+                background: none;
+                border: none;
+                color: #cbd5e1;
+                padding: 14px 22px;
+                cursor: pointer;
+                font-weight: 600;
+                font-size: 15px;
+                transition: .3s;
+            }
+
+                .ticket-tab:hover {
+                    color: #fff;
+                }
+
+                .ticket-tab.active {
+                    color: #fff;
+                }
+
+                    .ticket-tab.active::after {
+                        content: "";
+                        position: absolute;
+                        left: 0;
+                        right: 0;
+                        bottom: -1px;
+                        height: 3px;
+                        border-radius: 10px;
+                        background: #3b82f6;
+                    }
+
+                    .ticket-tab.active::before {
+                        content: "";
+                        position: absolute;
+                        left: 50%;
+                        transform: translateX(-50%);
+                        bottom: 0;
+                        width: 90%;
+                        height: 26px;
+                        background: linear-gradient( to top, rgba(59,130,246,.45), rgba(59,130,246,.18), transparent );
+                        filter: blur(8px);
+                        pointer-events: none;
+                    }
+
+                .ticket-tab::before,
+                .ticket-tab::after {
+                    transition: .35s ease;
+                }
+
+            .tabs-wrapper {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .tab-divider {
+                width: 1px;
+                height: 42px;
+                background: linear-gradient( to bottom, transparent, rgba(59,130,246,.7), transparent );
+                box-shadow: 0 0 8px rgba(59,130,246,.4);
+            }
+
+            .ticket-tabs {
+                display: flex;
+                align-items: center;
+                gap: 4px;
+                margin: 0;
+                border: none;
+            }
+
+            /* KPI CONTAINER */
+            .kpi-values {
+                display: flex;
+                justify-content: space-between;
+                gap: 10px;
+                margin-bottom: 14px;
+            }
+
+            /* KPI BOX */
+            .kpi-box {
+                flex: 1;
+                text-align: center;
+                padding: 10px;
+                border-radius: 12px;
+                font-weight: 600;
+                color: #fff;
+                text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+            }
+
+                /* ACTIVE (BLUE) */
+                .kpi-box.blue {
+                    background: rgba(59,130,246,0.15);
+                    border: 1px solid rgba(59,130,246,0.4);
+                    box-shadow: 0 0 10px rgba(59,130,246,0.2);
+                }
+
+                /* CLOSED (GREEN) */
+                .kpi-box.green {
+                    background: rgba(34,197,94,0.15);
+                    border: 1px solid rgba(34,197,94,0.4);
+                    box-shadow: 0 0 10px rgba(34,197,94,0.2);
+                }
+
+                /* LABEL INSIDE BOX */
+                .kpi-box .label {
+                    font-size: 12px;
+                    opacity: 0.8;
+                }
+
+                /* VALUE INSIDE BOX */
+                .kpi-box .value {
+                    font-size: 20px;
+                    margin-top: 4px;
+                    font-weight: 700;
+                }
+
+  
+            /* =========================================
+                                       DATATABLE DARK THEME
+                                    ========================================= */
+            .info-modal .dataTables_wrapper {
+                color: #aeb7c4;
+                font-size: 12px;
+            }
+
+            .info-modal .dataTables_length,
+            .info-modal .dataTables_filter {
+                margin-bottom: 10px;
+            }
+
+                .info-modal .dataTables_length select,
+                .info-modal .dataTables_filter input {
+                    background: #202731 !important;
+                    color: #dce3eb !important;
+                    border: 1px solid #3a4350 !important;
+                    border-radius: 3px;
+                    outline: none;
+                }
+
+                .info-modal .dataTables_filter input {
+                    margin-left: 5px;
+                    padding: 4px 8px;
+                }
+
+            .info-modal .dataTables_info {
+                color: #8f9aa8;
+            }
+
+            .info-modal .dataTables_paginate .paginate_button {
+                color: #aeb7c4 !important;
+                background: #1c232c !important;
+                border: 1px solid #3a4350 !important;
+            }
+
+                .info-modal .dataTables_paginate .paginate_button:hover {
+                    color: #fff !important;
+                    background: #2b3541 !important;
+                    border-color: #4a5563 !important;
+                }
+
+                .info-modal .dataTables_paginate .paginate_button.current {
+                    color: #fff !important;
+                    background: #287fc4 !important;
+                    border-color: #287fc4 !important;
+                }
+
+
+            /* DATATABLE TABLE */
+
+            .info-modal table.dataTable {
+                border-collapse: collapse !important;
+            }
+
+                .info-modal table.dataTable thead th {
+                    background: #303841 !important;
+                    color: #e8edf3 !important;
+                    border-bottom: 1px solid #454e5a !important;
+                }
+
+                .info-modal table.dataTable tbody td {
+                    background: #1b2129 !important;
+                    color: #cbd3dd !important;
+                    border-bottom: 1px solid #2c333d !important;
+                }
+
+                .info-modal table.dataTable tbody tr:hover td {
+                    background: #27313c !important;
+                }
+
+
+                /* REMOVE DEFAULT DATATABLE ARROWS COLOR ISSUE */
+
+                .info-modal table.dataTable thead th {
+                    background-image: none !important;
+                }
+
+
+            /* DAY BADGE */
+
+            .day-badge {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                min-width: 32px;
+                height: 22px;
+                padding: 0 7px;
+                border-radius: 4px;
+                background: rgba(111, 211, 139, 0.10);
+                color: #6fd38b;
+                font-weight: 600;
+            }
+
+            /* =========================================
+                                       DARK INFO MODAL
+                                    ========================================= */
+
+            .info-modal {
+                width: 700px;
+                max-width: 95vw;
+                background: #151a21;
+                color: #d9dee7;
+                border: 1px solid #303844;
+                border-radius: 6px;
+                box-shadow: 0 15px 45px rgba(0, 0, 0, 0.65);
+                font-family: "Segoe UI", Arial, sans-serif;
+                overflow: hidden;
+                /* IMPORTANT */
+                margin: auto;
+            }
+
+            /* =========================================
+                           CENTER MODAL ON SCREEN
+                        ========================================= */
+
+            .modal {
+                padding-left: 0 !important;
+            }
+
+            .modal-dialog {
+                margin: 0 auto !important;
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+                .modal-dialog .info-modal {
+                    width: 700px;
+                    max-width: 95vw;
+                    margin: auto;
+                }
+
+
+            /* =========================================
+                           MOBILE
+                        ========================================= */
+
+            @@media (max-width: 768px) {
+
+                .modal-dialog {
+                    width: 100%;
+                    max-width: 100%;
+                    padding: 10px;
+                    min-height: 100vh;
+                }
+
+                    .modal-dialog .info-modal {
+                        width: 100%;
+                        max-width: 100%;
+                    }
+            }
+
+            /* =========================================
+                                       HEADER
+                                    ========================================= */
+
+            .info-header {
+                height: 52px;
+                padding: 0 14px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                background: #1c232d;
+                border-bottom: 1px solid #343c48;
+            }
+
+            .info-title {
+                display: flex;
+                align-items: center;
+                color: #f1f4f8;
+                font-size: 16px;
+                font-weight: 600;
+            }
+
+                .info-title i {
+                    margin-right: 8px;
+                    color: #4da3ff;
+                    font-size: 17px;
+                }
+
+
+            /* CLOSE BUTTON */
+
+            .close-btn {
+                width: 27px;
+                height: 27px;
+                padding: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border: none;
+                border-radius: 4px;
+                background: #303844;
+                color: #aeb7c4;
+                font-size: 20px;
+                line-height: 1;
+                cursor: pointer;
+                transition: 0.2s ease;
+            }
+
+                .close-btn:hover {
+                    background: #e05252;
+                    color: #fff;
+                }
+
+
+            /* =========================================
+                                       STORAGE SECTION
+                                    ========================================= */
+
+            .storage-section {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 18px;
+                padding: 22px 24px 18px;
+            }
+
+            .storage-card {
+                min-width: 0;
+            }
+
+            .storage-label {
+                margin-bottom: 7px;
+                color: #9da7b5;
+                font-size: 12px;
+                font-weight: 400;
+            }
+
+            .storage-value {
+                font-size: 14px;
+                font-weight: 600;
+            }
+
+                .storage-value.total {
+                    color: #5fcf82;
+                }
+
+                .storage-value.free {
+                    color: #ffcc4d;
+                }
+
+                .storage-value.used {
+                    color: #ff6b6b;
+                }
+
+
+            /* =========================================
+                                       DIVIDER
+                                    ========================================= */
+
+            .section-divider {
+                height: 1px;
+                margin: 0 24px;
+                background: #343c48;
+            }
+
+
+            /* =========================================
+                                       CAMERA HEADER
+                                    ========================================= */
+
+            .camera-header {
+                min-height: 52px;
+                padding: 0 24px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                color: #dce3eb;
+                font-size: 14px;
+                font-weight: 500;
+            }
+
+            .camera-title {
+                display: flex;
+                align-items: center;
+            }
+
+                .camera-title i {
+                    margin-right: 7px;
+                    color: #4da3ff;
+                }
+
+
+            /* EXCEL */
+
+            .excel-btn {
+                width: 32px;
+                height: 32px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border: 1px solid transparent;
+                border-radius: 4px;
+                background: transparent;
+                color: #61c875;
+                font-size: 18px;
+                cursor: pointer;
+                transition: 0.2s ease;
+            }
+
+                .excel-btn:hover {
+                    background: rgba(97, 200, 117, 0.10);
+                    color: #8be69a;
+                    border-color: rgba(97, 200, 117, 0.25);
+                }
+
+
+            /* =========================================
+                                       TABLE CONTROLS
+                                    ========================================= */
+
+            .table-controls {
+                min-height: 35px;
+                padding: 0 24px 12px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                color: #aeb7c4;
+                font-size: 12px;
+            }
+
+            .entries {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+            }
+
+                .entries select {
+                    height: 28px;
+                    padding: 3px 25px 3px 8px;
+                    border: 1px solid #3a4350;
+                    border-radius: 3px;
+                    background: #202731;
+                    color: #dce3eb;
+                    outline: none;
+                    cursor: pointer;
+                }
+
+                    .entries select:focus {
+                        border-color: #4da3ff;
+                    }
+
+
+            /* SEARCH */
+
+            .search-box {
+                display: flex;
+                align-items: center;
+                gap: 7px;
+            }
+
+                .search-box label {
+                    color: #aeb7c4;
+                }
+
+                .search-box input {
+                    width: 140px;
+                    height: 28px;
+                    padding: 4px 8px;
+                    border: 1px solid #3a4350;
+                    border-radius: 3px;
+                    outline: none;
+                    background: #202731;
+                    color: #e5eaf0;
+                    font-size: 12px;
+                    transition: 0.2s ease;
+                }
+
+                    .search-box input::placeholder {
+                        color: #687382;
+                    }
+
+                    .search-box input:focus {
+                        border-color: #4da3ff;
+                        box-shadow: 0 0 0 2px rgba(77, 163, 255, 0.12);
+                    }
+
+
+            /* =========================================
+                                       TABLE
+                                    ========================================= */
+
+            .table-wrapper {
+                padding: 0 24px;
+                overflow-x: auto;
+            }
+
+            .camera-table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 12px;
+            }
+
+                .camera-table thead th {
+                    padding: 9px 8px;
+                    background: #303841;
+                    color: #e8edf3;
+                    text-align: left;
+                    font-weight: 600;
+                    border-right: 1px solid #454e5a;
+                    white-space: nowrap;
+                }
+
+                    .camera-table thead th:last-child {
+                        border-right: none;
+                    }
+
+                .camera-table tbody tr {
+                    background: #1b2129;
+                    transition: 0.15s ease;
+                }
+
+                    .camera-table tbody tr:nth-child(even) {
+                        background: #20262f;
+                    }
+
+                    .camera-table tbody tr:hover {
+                        background: #27313c;
+                    }
+
+                .camera-table tbody td {
+                    padding: 9px 8px;
+                    color: #cbd3dd;
+                    border-bottom: 1px solid #2c333d;
+                    border-right: 1px solid #2c333d;
+                    white-space: nowrap;
+                }
+
+                    .camera-table tbody td:last-child {
+                        border-right: none;
+                    }
+
+
+            /* =========================================
+                                       DAY BADGE
+                                    ========================================= */
+
+            .day-badge {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                min-width: 32px;
+                height: 22px;
+                padding: 0 7px;
+                border-radius: 4px;
+                background: rgba(111, 211, 139, 0.10);
+                color: #6fd38b;
+                font-weight: 600;
+            }
+
+
+            /* =========================================
+                                       TABLE FOOTER
+                         ========================================= */
+
+            .table-footer {
+                min-height: 55px;
+                padding: 14px 24px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                color: #8f9aa8;
+                font-size: 11px;
+            }
+
+
+            /* =========================================
+                                       PAGINATION
+                        ========================================= */
+
+            .pagination {
+                display: flex;
+            }
+
+                .pagination button {
+                    height: 32px;
+                    padding: 0 12px;
+                    border: 1px solid #3a4350;
+                    border-right: none;
+                    background: #1c232c;
+                    color: #aeb7c4;
+                    font-size: 11px;
+                    cursor: pointer;
+                    transition: 0.15s ease;
+                }
+
+                    .pagination button:first-child {
+                        border-radius: 3px 0 0 3px;
+                    }
+
+                    .pagination button:last-child {
+                        border-right: 1px solid #3a4350;
+                        border-radius: 0 3px 3px 0;
+                    }
+
+                    .pagination button:hover {
+                        background: #2b3541;
+                        color: #fff;
+                    }
+
+                    .pagination button.active {
+                        background: #287fc4;
+                        color: #fff;
+                        border-color: #287fc4;
+                    }
+
+
+            /* =========================================
+                                       MODAL FOOTER
+                                    ========================================= */
+
+            .modal-footer {
+                height: 55px;
+                padding: 0 18px;
+                display: flex;
+                align-items: center;
+                justify-content: flex-end;
+                background: #181e26;
+                border-top: 1px solid #343c48;
+            }
+
+            .ok-btn {
+                min-width: 55px;
+                height: 30px;
+                padding: 0 15px;
+                border: 1px solid #596371;
+                border-radius: 4px;
+                background: #272e38;
+                color: #dce2e9;
+                font-size: 12px;
+                cursor: pointer;
+                transition: 0.2s ease;
+            }
+
+                .ok-btn:hover {
+                    background: #343e4b;
+                    border-color: #6d7886;
+                    color: #fff;
+                }
+
+
+            /* =========================================
+                                       RESPONSIVE
+                                    ========================================= */
+
+            @@media (max-width: 600px) {
+
+                .info-modal {
+                    width: 95vw;
+                }
+
+                .storage-section {
+                    grid-template-columns: 1fr;
+                    gap: 12px;
+                    padding: 16px;
+                }
+
+                .section-divider {
+                    margin: 0 16px;
+                }
+
+                .camera-header,
+                .table-controls,
+                .table-footer {
+                    padding-left: 16px;
+                    padding-right: 16px;
+                }
+
+                .table-wrapper {
+                    padding: 0 16px;
+                }
+
+                .table-controls {
+                    flex-direction: column;
+                    align-items: flex-start;
+                    gap: 10px;
+                }
+
+                .search-box {
+                    width: 100%;
+                }
+
+                    .search-box input {
+                        flex: 1;
+                        width: auto;
+                    }
+
+                .table-footer {
+                    flex-direction: column;
+                    align-items: flex-start;
+                    gap: 12px;
+                }
+            }
+
+    </style>
+</head>
+
+<div id="mainContent">
+    <div class="page-wrapper">
+
+        
+        <!-- ===========================
+             Page Header
+        =========================== -->
+
+        <div class="d-flex align-items-center mb-4">
+            <i class="bi bi-building text-primary fs-4 me-2"></i>
+            <h5 class="mb-0">Site Health QC</h5>
+        </div>
+
+        <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+
+        <!-- KPI CARDS -->
+        <div class="row g-3 mt-3">
+
+            <div class="col-md">
+                <div class="card-box">
+                    <i class="bi bi-camera-video-fill" style="font-size:25px;color:#22c55e;"></i>
+                    <h6>DVR Online</h6>
+                    <h3 class="ok" id="DVROnline"></h3>
+                </div>
+            </div>
+
+            <div class="col-md">
+                <div class="card-box">
+                    <i class="bi bi-camera-video-off-fill" style="font-size:25px;color:#ef4444;"></i>
+                    <h6>DVR Offline</h6>
+                    <h3 class="DVROffline" id="DVROffline"></h3>
+                </div>
+            </div>
+
+            <div class="col-md">
+                <div class="card-box">
+                    <i class="bi bi-pc-display panel-online" style="font-size:25px;color:#22c55e;"></i>
+                    <h6>Panel Online</h6>
+                    <h3 class="PanelActive" id="PanelActive"></h3>
+                </div>
+            </div>
+
+            <div class="col-md">
+                <div class="card-box">
+                    <i class="bi bi-pc-display panel-online" style="font-size:25px;color:#ef4444;"></i>
+                    <h6>Panel Offline</h6>
+                    <h3 id="PanelInActive"></h3>
+                </div>
+            </div>
+
+        </div>
+
+        <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+
+        <div class="d-flex align-items-center justify-content-between mb-4">
+
+            <!-- Left: Heading -->
+            <div class="d-flex align-items-center">
+                <i class="bi bi-camera-video-fill text-primary fs-4 me-2"></i>
+                <h5 class="mb-0">DVR Health Details - Online</h5>
+            </div>
+
+            <!-- Right: Excel Button -->
+            <div>
+                <button class="btn btn-success" id="excelBtn">
+                    <i class="bi bi-file-earmark-excel-fill me-1"></i>
+                    Excel
+                </button>
+            </div>
+        </div>
+
+        <!-- ===========================
+             Loader
+        =========================== -->
+
+        <div id="pageLoader" class="loader-overlay">
+            <div class="loader-box">
+                <div class="loader-spinner"></div>
+                <div class="loader-text">Loading data...</div>
+            </div>
+        </div>
+
+        <div class="card-box">
+            <div class="table-responsive">
+                <table id="tblDVRData" class="table table-dark table-striped table-hover w-100 datatable">
+                    <thead>
+                        <tr>
+                            <th> Sr. No. </th>
+                            <th> Client </th>
+                            <th> Site Name </th>
+                            <th> DVR Name </th>
+                            <th> DVR IP </th>
+                            <th> DVR Status </th>
+                            <th> Panel Status </th>
+                            <th> HDD Status </th>
+                            <th> Last DVR Communication </th>
+                            <th> Last Panel Communication </th>
+                            <th> Last Scanned </th>
+                            <th> </th>
+                            <th> Alternate DVRIP </th>
+                            <th> Current DVRIP </th>
+                            <th> Branch Code </th>
+                            <th> State </th>
+                            <th> Zone </th>
+                        </tr>
+                    </thead>
+                    <tbody> </tbody>
+                </table>
+            </div>
+        </div>
+
+        <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+
+        <div class="d-flex align-items-center justify-content-between mb-4">
+
+            <!-- Left: Heading -->
+            <div class="d-flex align-items-center">
+                <i class="bi bi-camera-video-fill text-primary fs-4 me-2"></i>
+                <h5 class="mb-0">DVR Health Details - Offline</h5>
+            </div>
+
+            <!-- Right: Excel Button -->
+            <div>
+                <button class="btn btn-success" id="excelBtnOff">
+                    <i class="bi bi-file-earmark-excel-fill me-1"></i>
+                    Excel
+                </button>
+            </div>
+        </div>
+
+        <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
+
+        <div class="card-box">
+            <div class="table-responsive">
+                <table id="tblDVRDataOffline" class="table table-dark table-striped table-hover w-100 datatable">
+                    <thead>
+                        <tr>
+                            <th> Sr. No. </th>
+                            <th> Client </th>
+                            <th> Site Name </th>
+                            <th> DVR Name </th>
+                            <th> DVR IP </th>
+                            <th> DVR Status </th>
+                            <th> Panel Status </th>
+                            <th> HDD Status </th>
+                            <th> Last DVR Communication </th>
+                            <th> Last Panel Communication </th>
+                            <th> Last Scanned </th>
+                            <th> </th>
+                            <th> Alternate DVRIP </th>
+                            <th> Current DVRIP </th>
+                            <th> Branch Code </th>
+                            <th> State </th>
+                            <th> Zone </th>
+                        </tr>
+                    </thead>
+                    <tbody> </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ==============================
+     INFO MODAL
+================================= -->
+
+        <div class="modal fade" id="dvrInfoModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-dialog-centered">
+                <div class="modal-content info-modal">
+                    <!-- HEADER -->
+                    <div class="info-header">
+                        <div class="info-title">
+                            <i class="bi bi-hdd-network"></i>
+                            <span>
+                                Info - <span id="modalSiteName"></span>
+                            </span>
+                        </div>
+
+                        <button type="button" class="close-btn" data-bs-dismiss="modal">
+                            &times;
+                        </button>
+
+                    </div>
+
+
+                    <!-- STORAGE SUMMARY -->
+                    <div class="storage-section">
+                        <div class="storage-card">
+                            <div class="storage-label">
+                                Total Space
+                            </div>
+
+                            <div class="storage-value total" id="modalTotalSpace">
+                                0 GB
+                            </div>
+                        </div>
+
+
+                        <div class="storage-card">
+                            <div class="storage-label">
+                                Free Space
+                            </div>
+                            <div class="storage-value free" id="modalFreeSpace">
+                                0 GB
+                            </div>
+                        </div>
+
+                        <div class="storage-card">
+                            <div class="storage-label">
+                                Used Space
+                            </div>
+
+                            <div class="storage-value used" id="modalUsedSpace">
+                                0 GB
+                            </div>
+                        </div>
+                    </div>
+                    <div class="section-divider"></div>
+
+                    <!-- CAMERA HEADER -->
+                    <div class="camera-header">
+                        <div class="camera-title">
+                            <i class="bi bi-camera-video"></i>
+                            <span>
+                                Camera Info
+                            </span>
+
+                        </div>
+
+                        <button type="button" class="excel-btn" id="btnExportCameraExcel" title="Export Excel">
+                            <i class="bi bi-file-earmark-excel"></i>
+                        </button>
+                    </div>
+
+                    <!-- DATATABLE -->
+                    <div class="table-wrapper">
+                        <table id="infoTable" class="camera-table table">
+                            <thead>
+                                <tr>
+                                    <th>Channel No.</th>
+                                    <th>Oldest Recording Date</th>
+                                    <th>Latest Recording Date</th>
+                                    <th>Day Difference</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+
+                        </table>
+                    </div>
+
+                    <!-- FOOTER -->
+                    <div class="modal-footer">
+                        <button type="button" class="ok-btn" data-bs-dismiss="modal">
+                            OK
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+
+    <!-- DataTable JS -->
+    <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+
+    <!-- Bootstrap DataTable -->
+    <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+
+    <!-- Page Specific JavaScript -->
+    <script src="~/js/SiteHealthQC.js"></script>
+
+}
