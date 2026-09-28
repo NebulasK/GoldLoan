@@ -131,62 +131,72 @@ $("#excelBtn").click(function () {
     // Save original HTML
     const originalHtml = btn.html();
 
+    // Excel Formula Injection Protection
+    function sanitizeExcelValue(value) {
+
+        if (value === null || value === undefined) {
+            return "";
+        }
+
+        const str = String(value);
+        const trimmed = str.trimStart();
+
+        if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
+            return "'" + str;
+        }
+
+        return str;
+    }
+
     // Show loading state
     btn.prop("disabled", true);
-    btn.html(`
-        <span class="spinner-border spinner-border-sm me-1"></span>
-        Downloading...
-    `);
+    btn.html(`        <span class="spinner-border spinner-border-sm me-1"></span>        Downloading...    `);
+
     setTimeout(() => {
 
         const excelData = tableData.map(item => ({
-            "SrNo": String(item.srno ?? ""),
-            "Site Name": String(item.sitename ?? ""),
-            "Branch Code": String(item.branchcode ?? ""),
-            "Address": String(item.address ?? ""),
-            "State": String(item.state ?? ""),
-            "DVR IP / Panel": String(item.dvrip ?? ""),
-            "Zone": String(item.zone ?? ""),
-            "DVR Port": String(item.dvrport ?? ""),
-            "DVR Model": String(item.dvrmodel ?? ""),
-            "DVR User": String(item.dvruser ?? ""),
-            "DVR Pass": String(item.dvrpass ?? ""),
-            "Contact Name": String(item.contactname ?? ""),
-            "Contact No": String(item.contactnumber ?? ""),
-            "Latitude": String(item.latitude ?? ""),
-            "Longitude": String(item.longitude ?? ""),
-            "Panel ID": String(item.panelid ?? ""),
-            "NoofCamera": String(item.noofcamera ?? ""),
-            "Active Cameras": String(item.activecameras ?? ""),
-            "Door_Facing_Camera": String(item.doorfacingcamera ?? ""),
-            "State ID": String(item.stateid ?? ""),
-            "Selected Cameras": String(item.selectedcameras ?? ""),
-            "Live Cameras": String(item.livecameras ?? ""),
-            "ATM ID": String(item.atM1ID ?? "")
+            "SrNo": sanitizeExcelValue(item.srno),
+            "Site Name": sanitizeExcelValue(item.sitename),
+            "Branch Code": sanitizeExcelValue(item.branchcode),
+            "Address": sanitizeExcelValue(item.address),
+            "State": sanitizeExcelValue(item.state),
+            "DVR IP / Panel": sanitizeExcelValue(item.dvrip),
+            "Zone": sanitizeExcelValue(item.zone),
+            "DVR Port": sanitizeExcelValue(item.dvrport),
+            "DVR Model": sanitizeExcelValue(item.dvrmodel),
+            "DVR User": sanitizeExcelValue(item.dvruser),
+            "DVR Pass": sanitizeExcelValue(item.dvrpass),
+            "Contact Name": sanitizeExcelValue(item.contactname),
+            "Contact No": sanitizeExcelValue(item.contactnumber),
+            "Latitude": sanitizeExcelValue(item.latitude),
+            "Longitude": sanitizeExcelValue(item.longitude),
+            "Panel ID": sanitizeExcelValue(item.panelid),
+            "NoofCamera": sanitizeExcelValue(item.noofcamera),
+            "Active Cameras": sanitizeExcelValue(item.activecameras),
+            "Door_Facing_Camera": sanitizeExcelValue(item.doorfacingcamera),
+            "State ID": sanitizeExcelValue(item.stateid),
+            "Selected Cameras": sanitizeExcelValue(item.selectedcameras),
+            "Live Cameras": sanitizeExcelValue(item.livecameras),
+            "ATM ID": sanitizeExcelValue(item.atM1ID)
         }));
 
         const worksheet = XLSX.utils.json_to_sheet(excelData);
 
+        // Force all worksheet cells to string type
         Object.keys(worksheet).forEach(cell => {
 
-            if (cell.startsWith('!'))
+            if (cell.startsWith("!")) {
                 return;
+            }
 
-            worksheet[cell].t = 's';
+            worksheet[cell].t = "s";
         });
 
         const workbook = XLSX.utils.book_new();
 
-        XLSX.utils.book_append_sheet(
-            workbook,
-            worksheet,
-            "List Move Site Data"
-        );
+        XLSX.utils.book_append_sheet(workbook, worksheet, "List Move Site Data");
 
-        XLSX.writeFile(
-            workbook,
-            `ListMoveSiteData_${new Date().toISOString().split('T')[0]}.xlsx`
-        );
+        XLSX.writeFile(workbook, `ListMoveSiteData_${new Date().toISOString().split('T')[0]}.xlsx`);
 
         // Restore button
         btn.prop("disabled", false);

@@ -1,0 +1,1129 @@
+﻿@{
+    ViewData["Title"] = "Site Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+
+<style>
+
+    /* =========================================================
+               MAIN DASHBOARD
+            ========================================================= */
+
+    .site-dashboard {
+        width: 100%;
+        min-height: calc(100vh - 60px);
+        padding: 22px 24px 35px;
+        background: #0b1220;
+        color: #ffffff;
+        font-family: Arial, Helvetica, sans-serif;
+    }
+
+    
+    /* Drop Down */
+
+    .dark-select {
+        background-color: #111827;
+        color: #fff;
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+
+        .dark-select:focus {
+            background-color: #111827;
+            color: #fff;
+            border-color: #3b82f6;
+            box-shadow: none;
+        }
+
+        .dark-select option {
+            background-color: #111827;
+            color: #fff;
+        }
+
+    /* =========================================================
+               HEADER
+            ========================================================= */
+
+    .dashboard-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+    }
+
+
+    .dashboard-header-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+
+    .dashboard-header-icon {
+        width: 42px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(59, 130, 246, 0.14);
+        border: 1px solid rgba(59, 130, 246, 0.25);
+        border-radius: 10px;
+        color: #3b82f6;
+        font-size: 21px;
+    }
+
+
+    .dashboard-title {
+        margin: 0;
+        font-size: 23px;
+        font-weight: 600;
+        color: #f8fafc;
+    }
+
+
+    /* =========================================================
+               HEADER BUTTON
+            ========================================================= */
+
+    .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+
+    .header-btn {
+        height: 36px;
+        padding: 0 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        border-radius: 7px;
+        border: 1px solid rgba(255,255,255,0.12);
+        background: #111827;
+        color: #dbeafe;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+
+        .header-btn:hover {
+            background: #1e293b;
+            border-color: rgba(59,130,246,0.45);
+            color: #ffffff;
+        }
+
+
+        .header-btn i {
+            font-size: 15px;
+        }
+
+
+    /* =========================================================
+               REFRESH ANIMATION
+            ========================================================= */
+
+    #refreshIcon.spin {
+        animation: refreshSpin 0.75s linear infinite;
+    }
+
+
+    @@keyframes refreshSpin {
+
+        from {
+            transform: rotate(0deg);
+        }
+
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+
+    /* =========================================================
+               DIVIDER
+            ========================================================= */
+
+    .dashboard-line {
+        width: 100%;
+        height: 1px;
+        background: rgba(255,255,255,0.09);
+        margin: 18px 0;
+    }
+
+
+    /* =========================================================
+               SUMMARY CARDS
+            ========================================================= */
+
+    .summary-row {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(160px, 1fr));
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+
+
+    .summary-card {
+        position: relative;
+        overflow: hidden;
+        min-height: 82px;
+        padding: 15px 17px;
+        background: #111827;
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 10px;
+    }
+
+
+    .summary-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+
+    .summary-label {
+        font-size: 12px;
+        color: #94a3b8;
+        font-weight: 500;
+    }
+
+
+    .summary-icon {
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        font-size: 15px;
+    }
+
+
+    .summary-value {
+        margin-top: 5px;
+        font-size: 22px;
+        font-weight: 600;
+        color: #f8fafc;
+    }
+
+
+    .summary-total .summary-icon {
+        background: rgba(59,130,246,0.12);
+        color: #3b82f6;
+    }
+
+
+    .summary-online .summary-icon {
+        background: rgba(34,197,94,0.12);
+        color: #22c55e;
+    }
+
+
+    .summary-offline .summary-icon {
+        background: rgba(239,68,68,0.12);
+        color: #ef4444;
+    }
+
+
+    .summary-alert .summary-icon {
+        background: rgba(245,158,11,0.12);
+        color: #f59e0b;
+    }
+
+
+    /* =========================================================
+               FILTER PANEL
+            ========================================================= */
+
+    .filter-panel {
+        background: #111827;
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 10px;
+        padding: 14px 16px;
+        margin-bottom: 20px;
+    }
+
+
+    .filter-panel-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+
+    .filter-left {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+
+    .filter-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #cbd5e1;
+        margin-right: 4px;
+    }
+
+
+    /* =========================================================
+               FILTER BUTTONS
+            ========================================================= */
+
+    .filter-btn {
+        height: 32px;
+        padding: 0 15px;
+        border-radius: 17px;
+        border: 1px solid rgba(255,255,255,0.10);
+        background: #182234;
+        color: #94a3b8;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+
+        .filter-btn:hover {
+            background: #243148;
+            color: #ffffff;
+        }
+
+
+        .filter-btn.active {
+            background: #3b82f6;
+            border-color: #3b82f6;
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(59,130,246,0.25);
+        }
+
+
+    /* =========================================================
+               SEARCH
+            ========================================================= */
+
+    .search-wrapper {
+        position: relative;
+        width: 240px;
+    }
+
+
+        .search-wrapper i {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+            font-size: 14px;
+            pointer-events: none;
+        }
+
+
+    .site-search {
+        width: 100%;
+        height: 34px;
+        padding: 0 12px 0 34px;
+        background: #0f172a;
+        border: 1px solid rgba(255,255,255,0.10);
+        border-radius: 7px;
+        outline: none;
+        color: #ffffff;
+        font-size: 12px;
+    }
+
+
+        .site-search::placeholder {
+            color: #64748b;
+        }
+
+
+        .site-search:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59,130,246,0.10);
+        }
+
+
+    /* =========================================================
+               LOADING
+            ========================================================= */
+
+    .dashboard-loading {
+        display: none;
+        padding: 45px 20px;
+        text-align: center;
+        color: #94a3b8;
+    }
+
+
+        .dashboard-loading .spinner-border {
+            width: 32px;
+            height: 32px;
+        }
+
+
+    .loading-text {
+        margin-top: 12px;
+        font-size: 13px;
+    }
+
+
+    /* =========================================================
+               SITE GRID
+            ========================================================= */
+
+    .site-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(230px, 1fr));
+        gap: 18px;
+        width: 100%;
+    }
+
+
+    /* =========================================================
+               SITE CARD
+            ========================================================= */
+
+    .site-card {
+        position: relative;
+        overflow: hidden;
+        background: #111827;
+        border: 1px solid rgba(255,255,255,0.09);
+        border-radius: 11px;
+        box-shadow: 0 5px 18px rgba(0,0,0,0.16);
+        transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+
+        .site-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(59,130,246,0.35);
+            box-shadow: 0 9px 25px rgba(0,0,0,0.25);
+        }
+
+
+    /* =========================================================
+               CARD HEADER
+            ========================================================= */
+
+    .site-card-header {
+        padding: 14px 15px 13px;
+        background: linear-gradient( 135deg, #172033, #111827 );
+        border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+
+
+
+        /* ACTIVE = GREEN */
+
+        .site-card-header.active {
+            color: #22c55e;
+            background: rgba(34,197,94,0.12);
+            border: 1px solid rgba(34,197,94,0.20);
+        }
+
+
+            .site-card-header.active i {
+                color: #22c55e;
+            }
+
+
+        /* INACTIVE = RED */
+
+        .site-card-header.inactive {
+            color: #ef4444;
+            background: rgba(239,68,68,0.12);
+            border: 1px solid rgba(239,68,68,0.20);
+        }
+
+
+            .site-card-header.inactive i {
+                color: #ef4444;
+            }
+
+
+    .site-card-title-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+
+    .site-title-area {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+    }
+
+
+    .site-icon {
+        width: 36px;
+        height: 36px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9px;
+        background: rgba(59,130,246,0.13);
+        border: 1px solid rgba(59,130,246,0.18);
+        color: #60a5fa;
+        font-size: 17px;
+    }
+
+
+    .site-name {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 600;
+        color: #f8fafc;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+
+    /* =========================================================
+               ACTIVE / INACTIVE STATUS BADGE
+            ========================================================= */
+
+    .panel-status-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        height: 23px;
+        padding: 3px 8px;
+        border-radius: 12px;
+        font-size: 8px;
+        line-height: 1;
+        font-weight: 600;
+        letter-spacing: 0.2px;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+
+        /* ACTIVE = GREEN */
+
+        .panel-status-badge.active {
+            color: #22c55e;
+            background: rgba(34,197,94,0.12);
+            border: 1px solid rgba(34,197,94,0.20);
+        }
+
+
+            .panel-status-badge.active i {
+                color: #22c55e;
+                font-size: 8px;
+            }
+
+
+        /* INACTIVE = RED */
+
+        .panel-status-badge.inactive {
+            color: #ef4444;
+            background: rgba(239,68,68,0.12);
+            border: 1px solid rgba(239,68,68,0.20);
+        }
+
+
+            .panel-status-badge.inactive i {
+                color: #ef4444;
+                font-size: 8px;
+            }
+
+
+    /* =========================================================
+               COMMUNICATION
+            ========================================================= */
+
+    .communication-bar {
+        margin-top: 12px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 11px;
+        color: #94a3b8;
+    }
+
+
+        .communication-bar i {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+
+    .communication-time {
+        color: #cbd5e1;
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+
+    /* =========================================================
+               CARD BODY
+            ========================================================= */
+
+    .site-card-body {
+        padding: 13px 15px 15px;
+    }
+
+
+    /* =========================================================
+               INFO ROW
+            ========================================================= */
+
+    .site-info-row {
+        min-height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        border-bottom: 1px solid rgba(255,255,255,0.055);
+    }
+
+
+        .site-info-row:last-child {
+            border-bottom: none;
+        }
+
+
+    .site-info-left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+    }
+
+
+    .site-info-icon {
+        width: 25px;
+        height: 25px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border-radius: 6px;
+        background: #182234;
+        color: #94a3b8;
+        font-size: 12px;
+    }
+
+
+    .site-info-label {
+        font-size: 11px;
+        color: #94a3b8;
+    }
+
+
+    .site-info-value {
+        max-width: 150px;
+        text-align: right;
+        font-size: 11px;
+        color: #e2e8f0;
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+
+    /* =========================================================
+               ALERT COUNT
+            ========================================================= */
+
+    .alert-count {
+        min-width: 32px;
+        height: 25px;
+        padding: 0 9px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 13px;
+        background: rgba(245,158,11,0.12);
+        border: 1px solid rgba(245,158,11,0.20);
+        color: #fbbf24;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+
+    .alert-value {
+        color: #fbbf24;
+    }
+
+
+    /* =========================================================
+               FOOTER
+            ========================================================= */
+
+    .site-card-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 15px;
+        background: rgba(0,0,0,0.10);
+        border-top: 1px solid rgba(255,255,255,0.05);
+    }
+
+
+    .footer-text {
+        font-size: 10px;
+        color: #64748b;
+    }
+
+
+    .view-site-btn {
+        border: none;
+        background: transparent;
+        color: #60a5fa;
+        font-size: 11px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 0;
+    }
+
+
+        .view-site-btn:hover {
+            color: #93c5fd;
+        }
+
+
+    /* =========================================================
+               NO SITES
+            ========================================================= */
+
+    .no-sites {
+        display: none;
+        padding: 50px 20px;
+        text-align: center;
+        color: #64748b;
+    }
+
+
+        .no-sites i {
+            display: block;
+            font-size: 35px;
+            margin-bottom: 10px;
+        }
+
+
+    .no-sites-text {
+        font-size: 13px;
+    }
+
+
+    /* =========================================================
+               RESPONSIVE
+            ========================================================= */
+
+    @@media (max-width: 1500px) {
+
+        .site-grid {
+            grid-template-columns: repeat(3, minmax(230px, 1fr));
+        }
+    }
+
+
+    @@media (max-width: 1100px) {
+
+        .summary-row {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+
+        .site-grid {
+            grid-template-columns: repeat(2, minmax(230px, 1fr));
+        }
+    }
+
+
+    @@media (max-width: 750px) {
+
+        .site-dashboard {
+            padding: 18px 15px 30px;
+        }
+
+
+        .dashboard-header {
+            align-items: flex-start;
+        }
+
+
+        .search-wrapper {
+            width: 100%;
+        }
+
+
+        .filter-panel-inner {
+            align-items: stretch;
+        }
+
+
+        .filter-left {
+            width: 100%;
+        }
+
+
+        .site-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+
+    @@media (max-width: 500px) {
+
+        .summary-row {
+            grid-template-columns: 1fr;
+        }
+
+
+        .dashboard-title {
+            font-size: 18px;
+        }
+
+
+        .header-btn span {
+            display: none;
+        }
+
+
+        .header-btn {
+            width: 36px;
+            padding: 0;
+        }
+    }
+
+</style>
+
+
+<!-- =========================================================
+     SITE DASHBOARD
+========================================================= -->
+
+<div class="site-dashboard">
+
+
+    <!-- =====================================================
+         HEADER
+    ====================================================== -->
+
+    <div class="dashboard-header">
+
+        <div class="dashboard-header-left">
+
+            <div class="dashboard-header-icon">
+
+                <i class="bi bi-buildings"></i>
+
+            </div>
+
+
+            <h2 class="dashboard-title">
+                Site Dashboard
+            </h2>
+
+        </div>
+
+
+        <div class="header-actions">
+
+            <button type="button"
+                    class="header-btn"
+                    id="btnRefresh">
+
+                <i class="bi bi-arrow-clockwise"
+                   id="refreshIcon"></i>
+
+                <span>
+                    Refresh
+                </span>
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <div class="dashboard-line"></div>
+
+
+    <div class="row mb-3">
+        <div class="col-md-2">
+            <label class="text-white fw-semibold mb-1">
+                <i class="ti ti-user-square fs-5 me-1"></i> Select Client
+            </label>
+            <select class="form-select dark-select" id="clientDropdown">
+                @foreach (var item in ViewBag.ClientList)
+                {
+                    <option value="@item.ClientCode">
+                        @item.ClientName
+                    </option>
+                }
+            </select>
+        </div>
+    </div>
+
+
+    <!-- =====================================================
+         SUMMARY
+    ====================================================== -->
+
+    <div class="summary-row">
+
+
+        <div class="summary-card summary-total">
+
+            <div class="summary-card-header">
+
+                <span class="summary-label">
+                    Total Sites
+                </span>
+
+                <div class="summary-icon">
+
+                    <i class="bi bi-buildings"></i>
+
+                </div>
+
+            </div>
+
+
+            <div class="summary-value"
+                 id="totalSites">
+
+                0
+
+            </div>
+
+        </div>
+
+
+        <div class="summary-card summary-online">
+
+            <div class="summary-card-header">
+
+                <span class="summary-label">
+                    Panel Online
+                </span>
+
+                <div class="summary-icon">
+
+                    <i class="bi bi-wifi"></i>
+
+                </div>
+
+            </div>
+
+
+            <div class="summary-value"
+                 id="onlineSites">
+
+                0
+
+            </div>
+
+        </div>
+
+
+        <div class="summary-card summary-offline">
+
+            <div class="summary-card-header">
+
+                <span class="summary-label">
+                    Panel Offline
+                </span>
+
+                <div class="summary-icon">
+
+                    <i class="bi bi-wifi-off"></i>
+
+                </div>
+
+            </div>
+
+
+            <div class="summary-value"
+                 id="offlineSites">
+
+                0
+
+            </div>
+
+        </div>
+
+
+        <div class="summary-card summary-alert">
+
+            <div class="summary-card-header">
+
+                <span class="summary-label">
+                    Today's Alerts
+                </span>
+
+                <div class="summary-icon">
+
+                    <i class="bi bi-bell"></i>
+
+                </div>
+
+            </div>
+
+
+            <div class="summary-value"
+                 id="totalAlerts">
+
+                0
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         FILTER
+    ====================================================== -->
+
+    <div class="filter-panel">
+
+        <div class="filter-panel-inner">
+
+
+            <div class="filter-left">
+
+                <span class="filter-label">
+                    Category:
+                </span>
+
+
+                <button type="button"
+                        class="filter-btn active"
+                        data-category="all">
+
+                    All Sites
+
+                </button>
+
+
+                <button type="button"
+                        class="filter-btn"
+                        data-category="online">
+
+                    Online
+
+                </button>
+
+
+                <button type="button"
+                        class="filter-btn"
+                        data-category="offline">
+
+                    Offline
+
+                </button>
+
+
+                <button type="button"
+                        class="filter-btn"
+                        data-category="alert">
+
+                    Alert Sites
+
+                </button>
+
+            </div>
+
+
+            <div class="search-wrapper">
+
+                <i class="bi bi-search"></i>
+
+                <input type="text"
+                       class="site-search"
+                       id="siteSearch"
+                       autocomplete="off"
+                       placeholder="Search site name..." />
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         LOADING
+    ====================================================== -->
+
+    <div id="dashboardLoading"
+         class="dashboard-loading">
+
+        <div class="spinner-border"
+             role="status">
+
+            <span class="visually-hidden">
+                Loading...
+            </span>
+
+        </div>
+
+
+        <div class="loading-text">
+            Loading site dashboard...
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         SITE GRID
+         THIS WAS MISSING IN YOUR OLD HTML
+    ====================================================== -->
+
+    <div id="siteGrid"
+         class="site-grid">
+    </div>
+
+
+    <!-- =====================================================
+         NO DATA
+    ====================================================== -->
+
+    <div class="no-sites"
+         id="noSites">
+
+        <i class="bi bi-search"></i>
+
+
+        <div class="no-sites-text">
+            No sites found
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+
+    <!-- ONLY THIS JS -->
+    <script src="~/js/SiteDashboard.js"></script>
+
+}

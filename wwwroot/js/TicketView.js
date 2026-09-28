@@ -25,9 +25,7 @@ $(document).ready(function () {
 });
 
 $("#clientDropdown").change(function () {
-
     sessionStorage.setItem("selectedClient", $(this).val());
-
 });
 
 $("#showBtn").click(function () {
@@ -57,50 +55,81 @@ $("#excelBtn").click(function () {
 
     // Show loading state
     btn.prop("disabled", true);
-    btn.html(`
-        <span class="spinner-border spinner-border-sm me-1"></span>
-        Downloading...
-    `);
+    btn.html(`        <span class="spinner-border spinner-border-sm me-1"></span>        Downloading...    `);
 
     setTimeout(() => {
+        // =====================================================
+        // Excel / CSV Formula Injection Protection
+        // =====================================================
+        function sanitizeExcelValue(value) {
 
+            if (value === null || value === undefined) {
+                return "";
+            }
+
+            const str = String(value);
+
+            // Check after removing leading whitespace
+            const trimmed = str.trimStart();
+
+            // Prevent Excel from interpreting the value as a formula
+            if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
+                // Prefix with apostrophe so Excel treats it as text
+                return "'" + str;
+            }
+
+            return str;
+        }
+
+        // =====================================================
+        // Prepare Excel Data
+        // =====================================================
         const excelData = tableData.map(item => ({
-            "ID": String(item.id ?? ""),
-            "Location": String(item.location ?? ""),
-            "Alert Type": String(item.alerT_TYPE ?? ""),
-            "Ticket Date Time": String(item.ticketDateTime ?? ""),
-            "Ticket Receive Date Time": String(item.ticketReceiveDateTime ?? ""),
-            "Closure Date Time": String(item.statuS_DATETIME ?? ""),
-            "DVR IP": String(item.dvR_IP ?? ""),
-            "Alarm Status": String(item.alarmStatus ?? ""),
-            "Remark": String(item.remark ?? ""),
-            "Ticket ID": String(item.tickeT_ID ?? "")
+            "ID": sanitizeExcelValue(item.id),
+            "Location": sanitizeExcelValue(item.location),
+            "Alert Type": sanitizeExcelValue(item.alerT_TYPE),
+            "Ticket Date Time": sanitizeExcelValue(item.ticketDateTime),
+            "Ticket Receive Date Time": sanitizeExcelValue(item.ticketReceiveDateTime),
+            "Closure Date Time": sanitizeExcelValue(item.statuS_DATETIME),
+            "DVR IP": sanitizeExcelValue(item.dvR_IP),
+            "Alarm Status": sanitizeExcelValue(item.alarmStatus),
+            "Remark": sanitizeExcelValue(item.remark),
+            "Ticket ID": sanitizeExcelValue(item.tickeT_ID)
         }));
 
+        // =====================================================
+        // Create Worksheet
+        // =====================================================
         const worksheet = XLSX.utils.json_to_sheet(excelData);
 
+        // =====================================================
+        // Force all worksheet cells to TEXT
+        // =====================================================
         Object.keys(worksheet).forEach(cell => {
 
-            if (cell.startsWith('!'))
+            // Skip SheetJS metadata
+            if (cell.startsWith("!")) {
                 return;
+            }
 
-            worksheet[cell].t = 's';
+            worksheet[cell].t = "s";
         });
 
+        // =====================================================
+        // Create Workbook
+        // =====================================================
         const workbook = XLSX.utils.book_new();
 
-        XLSX.utils.book_append_sheet(
-            workbook,
-            worksheet,
-            "Ticket View Data"
-        );
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Ticket View Data");
 
-        XLSX.writeFile(
-            workbook,
-            `TicketViewData_${new Date().toISOString().split('T')[0]}.xlsx`
-        );
+        // =====================================================
+        // Download Excel File
+        // =====================================================
+        XLSX.writeFile(workbook, `TicketViewData_${new Date().toISOString().split("T")[0]}.xlsx`);
 
-        // Restore button
+        // =====================================================
+        // Restore Button
+        // =====================================================
         btn.prop("disabled", false);
         btn.html(originalHtml);
 
@@ -141,10 +170,10 @@ function getPortalValue() {
 
     if (selectedPortalValue === "All") {
         selectedPortalValue = "'Test,Qc,Live,Dismantle,Service,Low Priority'";
-        MultiSingle = "Multi"; 
+        MultiSingle = "Multi";
     } else {
         selectedPortalValue = `${selectedPortalValue}`;
-        MultiSingle = "Single"; 
+        MultiSingle = "Single";
     }
 
     return selectedPortalValue;
@@ -157,8 +186,7 @@ function getPortalValue() {
 document.querySelectorAll(".ticket-tab").forEach(tab => {
     tab.addEventListener("click", function () {
 
-        document.querySelector(".ticket-tab.active")
-            .classList.remove("active");
+        document.querySelector(".ticket-tab.active").classList.remove("active");
 
         this.classList.add("active");
 
@@ -186,8 +214,7 @@ function loadTable() {
         alarm_type = 'V';
         alarmstatus = 'VAll';
     }
-    else
-    {
+    else {
         alarm_type = selectedTabValue;
         alarmstatus = 'VAll';
     }
@@ -243,15 +270,7 @@ function loadTable() {
                 item.alarmStatus,
                 item.remark,
                 item.tickeT_ID,
-                `<a href="javascript:void(0)"
-                    class="camera-feed-link"
-                    data-url="${item.cameraFeedUrl}"
-                    data-id="${item.id}"
-                    data-ticket="${item.tickeT_ID}"
-                    data-time="${item.ticketDateTime}"
-                    data-location="${item.location}">
-                    Camera Feed
-                </a>`
+                `<a href="javascript:void(0)" class="camera-feed-link" data-url="${item.cameraFeedUrl}" data-id="${item.id}" data-ticket="${item.tickeT_ID}" data-time="${item.ticketDateTime}" data-location="${item.location}"> Camera Feed </a>`
             ]);
 
             table.clear();

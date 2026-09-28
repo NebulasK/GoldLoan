@@ -4,10 +4,7 @@ var clientName = sessionStorage.getItem("MoreInfoClientName");
 
 $(document).ready(function () {
 
-    $("#headerCH").html
-    (
-        '<i class="bi bi-hdd-fill me-2" style="font-size:25px;color:#ef4444;"></i>' + 'HDD Fail - ' + clientName
-    );
+    $("#headerCH").html('<i class="bi bi-hdd-fill me-2" style="font-size:25px;color:#ef4444;"></i>' + 'HDD Fail - ' + clientName);
 
     loadHDDData();
 
@@ -86,45 +83,77 @@ $("#excelBtn").click(function () {
 
     // Show loading state
     btn.prop("disabled", true);
-    btn.html(`
-        <span class="spinner-border spinner-border-sm me-1"></span>
-        Downloading...
-    `);
+    btn.html(`        <span class="spinner-border spinner-border-sm me-1"></span>        Downloading...    `);
 
     setTimeout(() => {
 
+        // =====================================================
+        // Excel / CSV Formula Injection Protection
+        // =====================================================
+        function sanitizeExcelValue(value) {
+
+            if (value === null || value === undefined) {
+                return "";
+            }
+
+            const str = String(value);
+
+            // Check after removing leading whitespace
+            const trimmed = str.trimStart();
+
+            // Prevent Excel from interpreting the value as a formula
+            if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
+                // Prefix with apostrophe so Excel treats it as text
+                return "'" + str;
+            }
+
+            return str;
+        }
+
+        // =====================================================
+        // Prepare Excel Data
+        // =====================================================
         const excelData = tableData.map(item => ({
-            "Site Name": String(item.siteName ?? ""),
-            "ATM ID": String(item.atM1ID ?? ""),
-            "HDD Status": String(item.hddStatus1 ?? ""),
-            "Last Communication": String(item.last_Login_Sucess ?? ""),
-            "Last Scanned": String(item.lastUpdate ?? "")
+            "Site Name": sanitizeExcelValue(item.siteName),
+            "ATM ID": sanitizeExcelValue(item.atM1ID),
+            "HDD Status": sanitizeExcelValue(item.hddStatus1),
+            "Last Communication": sanitizeExcelValue(item.last_Login_Sucess),
+            "Last Scanned": sanitizeExcelValue(item.lastUpdate)
         }));
 
+        // =====================================================
+        // Create Worksheet
+        // =====================================================
         const worksheet = XLSX.utils.json_to_sheet(excelData);
 
+        // =====================================================
+        // Force all worksheet cells to TEXT
+        // =====================================================
         Object.keys(worksheet).forEach(cell => {
 
-            if (cell.startsWith('!'))
+            // Skip SheetJS metadata cells
+            if (cell.startsWith("!")) {
                 return;
+            }
 
-            worksheet[cell].t = 's';
+            worksheet[cell].t = "s";
         });
 
+        // =====================================================
+        // Create Workbook
+        // =====================================================
         const workbook = XLSX.utils.book_new();
 
-        XLSX.utils.book_append_sheet(
-            workbook,
-            worksheet,
-            "HDD Fail Data"
-        );
+        XLSX.utils.book_append_sheet(workbook, worksheet, "HDD Fail Data");
 
-        XLSX.writeFile(
-            workbook,
-            `HDDFailData_${new Date().toISOString().split('T')[0]}.xlsx`
-        );
+        // =====================================================
+        // Download Excel File
+        // =====================================================
+        XLSX.writeFile(workbook, `HDDFailData_${new Date().toISOString().split("T")[0]}.xlsx`);
 
-        // Restore button
+        // =====================================================
+        // Restore Button
+        // =====================================================
         btn.prop("disabled", false);
         btn.html(originalHtml);
 

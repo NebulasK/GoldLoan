@@ -39,7 +39,7 @@ function loadSiteDownReportCountData() {
         {
             clientCode: $("#clientDropdown").val()
         },
-        success: function (res) {           
+        success: function (res) {
             $("#dvrOnline").text(res.dvrOnline);
             $("#dvrOffline").text(res.dvrOffline);
             $("#panelOnline").text(res.panelOnline);
@@ -124,50 +124,59 @@ $("#excelBtn").click(function () {
     // Save original HTML
     const originalHtml = btn.html();
 
+    // Excel Formula Injection Protection
+    function sanitizeExcelValue(value) {
+
+        if (value === null || value === undefined) {
+            return "";
+        }
+
+        const str = String(value);
+        const trimmed = str.trimStart();
+
+        if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
+            return "'" + str;
+        }
+
+        return str;
+    }
+
     // Show loading state
     btn.prop("disabled", true);
-    btn.html(`
-        <span class="spinner-border spinner-border-sm me-1"></span>
-        Downloading...
-    `);
+    btn.html(`        <span class="spinner-border spinner-border-sm me-1"></span>        Downloading...    `);
 
     setTimeout(() => {
 
         const excelData = tableData.map(item => ({
-            "Sr No": String(item.id ?? ""),
-            "Bank Name": String(item.client_Site ?? ""),
-            "Panel Number": String(item.panel_ID ?? ""),
-            "ATM ID": String(item.atmid ?? ""),
-            "Address": String(item.address ?? ""),
-            "State": String(item.state ?? ""),
-            "City": String(item.city ?? ""),
-            "IP": String(item.panel_IP ?? ""),
-            "Last Communication Date": String(item.last_Panel_Success ?? ""),
-            "Status": String(item.panelStatus ?? "")
+            "Sr No": sanitizeExcelValue(item.id),
+            "Bank Name": sanitizeExcelValue(item.client_Site),
+            "Panel Number": sanitizeExcelValue(item.panel_ID),
+            "ATM ID": sanitizeExcelValue(item.atmid),
+            "Address": sanitizeExcelValue(item.address),
+            "State": sanitizeExcelValue(item.state),
+            "City": sanitizeExcelValue(item.city),
+            "IP": sanitizeExcelValue(item.panel_IP),
+            "Last Communication Date": sanitizeExcelValue(item.last_Panel_Success),
+            "Status": sanitizeExcelValue(item.panelStatus)
         }));
 
         const worksheet = XLSX.utils.json_to_sheet(excelData);
 
+        // Force all worksheet cells to string type
         Object.keys(worksheet).forEach(cell => {
 
-            if (cell.startsWith('!'))
+            if (cell.startsWith("!")) {
                 return;
+            }
 
-            worksheet[cell].t = 's';
+            worksheet[cell].t = "s";
         });
 
         const workbook = XLSX.utils.book_new();
 
-        XLSX.utils.book_append_sheet(
-            workbook,
-            worksheet,
-            "Site Down Report Data"
-        );
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Site Down Report Data");
 
-        XLSX.writeFile(
-            workbook,
-            `SiteDownReportData_${new Date().toISOString().split('T')[0]}.xlsx`
-        );
+        XLSX.writeFile(workbook, `SiteDownReportData_${new Date().toISOString().split('T')[0]}.xlsx`);
 
         // Restore button
         btn.prop("disabled", false);

@@ -47,7 +47,6 @@ $("#clientDropdown").change(function () {
     LoadATMList();
     LoadSiteList();
     LoadAlarmList();
-
 });
 
 $("#ATMDropDown").change(function () {
@@ -104,51 +103,83 @@ $("#excelBtn").click(function () {
 
     // Show loading state
     btn.prop("disabled", true);
-    btn.html(`
-        <span class="spinner-border spinner-border-sm me-1"></span>
-        Downloading...
-    `);
+    btn.html(`        <span class="spinner-border spinner-border-sm me-1"></span>        Downloading...    `);
 
     setTimeout(() => {
 
+        // =====================================================
+        // Excel / CSV Formula Injection Protection
+        // =====================================================
+        function sanitizeExcelValue(value) {
+
+            if (value === null || value === undefined) {
+                return "";
+            }
+
+            const str = String(value);
+
+            // Check after removing leading whitespace
+            const trimmed = str.trimStart();
+
+            // Prevent Excel from interpreting the value as a formula
+            if (                trimmed.startsWith("=") ||                trimmed.startsWith("+") ||                trimmed.startsWith("-") ||               trimmed.startsWith("@")            ) {
+                // Prefix with apostrophe so Excel treats it as text
+                return "'" + str;
+            }
+
+            return str;
+        }
+
+        // =====================================================
+        // Prepare Excel Data
+        // =====================================================
         const excelData = tableData.map(item => ({
-            "ID": String(item.id ?? ""),
-            "Location": String(item.location ?? ""),
-            "Alert Type": String(item.alerttype ?? ""),
-            "Start Date Time": String(item.startdatetime ?? ""),
-            "Ticket Receive Date Time": String(item.ticketreceivedatetime ?? ""),
-            "Status Date Time": String(item.statusdatetime ?? ""),
-            "DVR IP": String(item.dvrip ?? ""),
-            "Panel ID": String(item.panelid ?? ""),
-            "Remark": String(item.remark ?? ""),
-            "Ticket ID": String(item.ticketid ?? ""),
-            "Closed By": String(item.closedbyuser ?? "")
+            "ID": sanitizeExcelValue(item.id),
+            "Location": sanitizeExcelValue(item.location),
+            "Alert Type": sanitizeExcelValue(item.alerttype),
+            "Start Date Time": sanitizeExcelValue(item.startdatetime),
+            "Ticket Receive Date Time": sanitizeExcelValue(item.ticketreceivedatetime),
+            "Status Date Time": sanitizeExcelValue(item.statusdatetime),
+            "DVR IP": sanitizeExcelValue(item.dvrip),
+            "Panel ID": sanitizeExcelValue(item.panelid),
+            "Remark": sanitizeExcelValue(item.remark),
+            "Ticket ID": sanitizeExcelValue(item.ticketid),
+            "Closed By": sanitizeExcelValue(item.closedbyuser)
         }));
 
+        // =====================================================
+        // Create Worksheet
+        // =====================================================
         const worksheet = XLSX.utils.json_to_sheet(excelData);
 
+        // =====================================================
+        // Force all worksheet cells to TEXT
+        // =====================================================
         Object.keys(worksheet).forEach(cell => {
 
-            if (cell.startsWith('!'))
+            // Skip SheetJS metadata
+            if (cell.startsWith("!")) {
                 return;
+            }
 
-            worksheet[cell].t = 's';
+            worksheet[cell].t = "s";
         });
 
+        // =====================================================
+        // Create Workbook
+        // =====================================================
         const workbook = XLSX.utils.book_new();
 
-        XLSX.utils.book_append_sheet(
-            workbook,
-            worksheet,
-            "Query Ticket Data"
-        );
+        XLSX.utils.book_append_sheet(            workbook,            worksheet,            "Query Ticket Data"        );
 
-        XLSX.writeFile(
-            workbook,
-            `QueryTicketData_${new Date().toISOString().split('T')[0]}.xlsx`
-        );
+        // =====================================================
+        // Download Excel File
+        // =====================================================
+        XLSX.writeFile(            workbook,            `QueryTicketData_${new Date().toISOString().split("T")[0]}.xlsx`        );
 
-        // Restore button
+        // =====================================================
+        // Restore Button
+        // =====================================================
         btn.prop("disabled", false);
         btn.html(originalHtml);
 
@@ -287,18 +318,14 @@ function LoadAlarmList() {
             ddl.append('<option value="0">All</option>');
 
             $.each(response, function (i, item) {
-
                 ddl.append(
                     $('<option>', {
                         value: item.alerT_TYPE,
                         text: item.alerT_TYPE
                     })
                 );
-
             });
-
             ddl.trigger('change.select2');
-
         },
 
         error: function () {
@@ -306,12 +333,8 @@ function LoadAlarmList() {
         },
 
         complete: function () {
-
             $("#alarmLoader").hide();
-
-            $("#alarmDropDown")
-                .prop("disabled", false);
-
+            $("#alarmDropDown")                .prop("disabled", false);
         }
     });
 }
@@ -373,15 +396,7 @@ function loadTable() {
                 item.panelid,
                 item.remark,
                 item.ticketid,
-                `<a href="javascript:void(0)"
-                    class="camera-feed-link"
-                    data-url="${item.cameraFeedUrl}"
-                    data-id="${item.id}"
-                    data-ticket="${item.ticketid}"
-                    data-time="${item.startdatetime}"
-                    data-location="${item.location}">
-                    Camera Feed
-                </a>`,
+                `<a href="javascript:void(0)" class="camera-feed-link" data-url="${item.cameraFeedUrl}" data-id="${item.id}" data-ticket="${item.ticketid}" data-time="${item.startdatetime}" data-location="${item.location}"> Camera Feed </a>`,
                 item.closedbyuser
             ]);
 
@@ -536,9 +551,7 @@ function renderAutoPlayButton() {
         }
     }
 
-    let icon = isAutoPlay
-        ? `<i class="bi bi-pause-fill"></i>`
-        : `<i class="bi bi-play-fill"></i>`;
+    let icon = isAutoPlay        ? `<i class="bi bi-pause-fill"></i>`        : `<i class="bi bi-play-fill"></i>`;
 
     let title = isAutoPlay ? "Pause Auto Play" : "Start Auto Play";
 

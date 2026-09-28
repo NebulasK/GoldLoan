@@ -192,7 +192,6 @@ function loadTable() {
         }
     });
 }
-
 $("#excelBtn").click(function () {
 
     if (!tableData || tableData.length === 0) {
@@ -205,49 +204,59 @@ $("#excelBtn").click(function () {
     // Save original HTML
     const originalHtml = btn.html();
 
+    // Excel Formula Injection Protection
+    function sanitizeExcelValue(value) {
+
+        if (value === null || value === undefined) {
+            return "";
+        }
+
+        const str = String(value);
+        const trimmed = str.trimStart();
+
+        if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
+            return "'" + str;
+        }
+
+        return str;
+    }
+
     // Show loading state
     btn.prop("disabled", true);
-    btn.html(`
-        <span class="spinner-border spinner-border-sm me-1"></span>
-        Downloading...
-    `);
+    btn.html(`        <span class="spinner-border spinner-border-sm me-1"></span>        Downloading...    `);
+
     setTimeout(() => {
 
         const excelData = tableData.map(item => ({
-            "ID": String(item.escsrno ?? ""),
-            "Name": String(item.escalationname ?? ""),
-            "Designation": String(item.designation ?? ""),
-            "Mobile": String(item.mobile ?? ""),
-            "Landline": String(item.landline ?? ""),
-            "Email": String(item.email ?? ""),
-            "Escalation Email": String(item.escemail ?? ""),
-            "Priority": String(item.priority ?? ""),
-            "Duration": String(item.duration ?? ""),
-            "Repeat Interval": String(item.interval ?? "")
+            "ID": sanitizeExcelValue(item.escsrno),
+            "Name": sanitizeExcelValue(item.escalationname),
+            "Designation": sanitizeExcelValue(item.designation),
+            "Mobile": sanitizeExcelValue(item.mobile),
+            "Landline": sanitizeExcelValue(item.landline),
+            "Email": sanitizeExcelValue(item.email),
+            "Escalation Email": sanitizeExcelValue(item.escemail),
+            "Priority": sanitizeExcelValue(item.priority),
+            "Duration": sanitizeExcelValue(item.duration),
+            "Repeat Interval": sanitizeExcelValue(item.interval)
         }));
 
         const worksheet = XLSX.utils.json_to_sheet(excelData);
 
+        // Force all worksheet cells to string type
         Object.keys(worksheet).forEach(cell => {
 
-            if (cell.startsWith('!'))
+            if (cell.startsWith("!")) {
                 return;
+            }
 
-            worksheet[cell].t = 's';
+            worksheet[cell].t = "s";
         });
 
         const workbook = XLSX.utils.book_new();
 
-        XLSX.utils.book_append_sheet(
-            workbook,
-            worksheet,
-            "Escalation Matrix Data"
-        );
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Escalation Matrix Data");
 
-        XLSX.writeFile(
-            workbook,
-            `ListEscalationMatrixData_${new Date().toISOString().split('T')[0]}.xlsx`
-        );
+        XLSX.writeFile(workbook, `ListEscalationMatrixData_${new Date().toISOString().split('T')[0]}.xlsx`);
 
         // Restore button
         btn.prop("disabled", false);

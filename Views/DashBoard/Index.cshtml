@@ -388,13 +388,5 @@
 
 </div>
 
-
-<script>
-    var globalLogin = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["GlobalLogin"]));
-
-    sessionStorage.setItem("GlobalLogin", globalLogin);
-
-    console.log("GlobalLogin:", globalLogin);
-</script>
 <script src="~/lib/jquery/dist/jquery.min.js"></script>
 <script src="~/js/dashboard.js"></script>

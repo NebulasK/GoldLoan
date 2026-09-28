@@ -99,24 +99,66 @@ $("#excelBtn").click(function () {
 
     setTimeout(() => {
 
+        // =====================================================
+        // Excel / CSV Formula Injection Protection
+        // =====================================================
+        function sanitizeExcelValue(value) {
+
+            if (value === null || value === undefined) {
+                return "";
+            }
+
+            let str = String(value);
+
+            // Remove leading whitespace only for checking
+            const trimmed = str.trimStart();
+
+            // Excel formula injection characters
+            if (
+                trimmed.startsWith("=") ||
+                trimmed.startsWith("+") ||
+                trimmed.startsWith("-") ||
+                trimmed.startsWith("@")
+            ) {
+                // Force Excel to treat the value as text
+                return "'" + str;
+            }
+
+            return str;
+        }
+
+        // =====================================================
+        // Prepare Excel Data
+        // =====================================================
         const excelData = tableData.map(item => ({
-            "Site Name": String(item.siteName ?? ""),
-            "ATM ID": String(item.atM1ID ?? ""),
-            "Panel ID": String(item.panel_ID ?? ""),
-            "Last Communication": String(item.last_Login_Sucess ?? ""),
-            "Last Scanned": String(item.lastUpdate ?? "")
+            "Site Name": sanitizeExcelValue(item.siteName),
+            "ATM ID": sanitizeExcelValue(item.atM1ID),
+            "Panel ID": sanitizeExcelValue(item.panel_ID),
+            "Last Communication": sanitizeExcelValue(item.last_Login_Sucess),
+            "Last Scanned": sanitizeExcelValue(item.lastUpdate)
         }));
 
+        // =====================================================
+        // Create Worksheet
+        // =====================================================
         const worksheet = XLSX.utils.json_to_sheet(excelData);
 
+        // =====================================================
+        // Force all worksheet cells to TEXT
+        // =====================================================
         Object.keys(worksheet).forEach(cell => {
 
-            if (cell.startsWith('!'))
+            // Skip SheetJS metadata
+            if (cell.startsWith("!")) {
                 return;
+            }
 
-            worksheet[cell].t = 's';
+            worksheet[cell].t = "s";
         });
 
+        // =====================================================
+        // Create Workbook
+        // =====================================================
         const workbook = XLSX.utils.book_new();
 
         XLSX.utils.book_append_sheet(
@@ -125,12 +167,17 @@ $("#excelBtn").click(function () {
             "DVR Status Data"
         );
 
+        // =====================================================
+        // Download Excel File
+        // =====================================================
         XLSX.writeFile(
             workbook,
-            `DVRStatusData_${new Date().toISOString().split('T')[0]}.xlsx`
+            `DVRStatusData_${new Date().toISOString().split("T")[0]}.xlsx`
         );
 
-        // Restore button
+        // =====================================================
+        // Restore Button
+        // =====================================================
         btn.prop("disabled", false);
         btn.html(originalHtml);
 

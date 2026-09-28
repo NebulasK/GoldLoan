@@ -95,46 +95,56 @@ $("#excelBtn").click(function () {
     // Save original HTML
     const originalHtml = btn.html();
 
+    // Excel Formula Injection Protection
+    function sanitizeExcelValue(value) {
+
+        if (value === null || value === undefined) {
+            return "";
+        }
+
+        const str = String(value);
+        const trimmed = str.trimStart();
+
+        if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
+            return "'" + str;
+        }
+
+        return str;
+    }
+
     // Show loading state
     btn.prop("disabled", true);
-    btn.html(`
-        <span class="spinner-border spinner-border-sm me-1"></span>
-        Downloading...
-    `);
+    btn.html(`        <span class="spinner-border spinner-border-sm me-1"></span>        Downloading...    `);
+
     setTimeout(() => {
 
         const excelData = tableData.map(item => ({
-            "Entry Date": String(item.entrydatE1 ?? ""),
-            "Client Site": String(item.clientsite ?? ""),
-            "Panel Model": String(item.paneL_MODEL ?? ""),
-            "Panel Type": String(item.name ?? ""),
-            "Panel ID": String(item.panelid ?? ""),
-            "Branch Code": String(item.branchcode ?? ""),
-            "Site Name": String(item.sitename ?? "")
+            "Entry Date": sanitizeExcelValue(item.entrydatE1),
+            "Client Site": sanitizeExcelValue(item.clientsite),
+            "Panel Model": sanitizeExcelValue(item.paneL_MODEL),
+            "Panel Type": sanitizeExcelValue(item.name),
+            "Panel ID": sanitizeExcelValue(item.panelid),
+            "Branch Code": sanitizeExcelValue(item.branchcode),
+            "Site Name": sanitizeExcelValue(item.sitename)
         }));
 
         const worksheet = XLSX.utils.json_to_sheet(excelData);
 
+        // Force all worksheet cells to string type
         Object.keys(worksheet).forEach(cell => {
 
-            if (cell.startsWith('!'))
+            if (cell.startsWith("!")) {
                 return;
+            }
 
-            worksheet[cell].t = 's';
+            worksheet[cell].t = "s";
         });
 
         const workbook = XLSX.utils.book_new();
 
-        XLSX.utils.book_append_sheet(
-            workbook,
-            worksheet,
-            "Panel Configuration List"
-        );
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Panel Configuration List");
 
-        XLSX.writeFile(
-            workbook,
-            `PanelConfiguration_${new Date().toISOString().split('T')[0]}.xlsx`
-        );
+        XLSX.writeFile(workbook, `PanelConfiguration_${new Date().toISOString().split('T')[0]}.xlsx`);
 
         // Restore button
         btn.prop("disabled", false);

@@ -3,21 +3,11 @@
 var clientName = sessionStorage.getItem("MoreInfoClientName");
 var status = sessionStorage.getItem("MoreInfoStatus");
 
-
-
 $(document).ready(function () {
     let statusText = status == "1" ? "Panel Online" : "Panel Offline";
-
-    $("#headerPN").html(
-        '<i class="bi bi-hdd-rack-fill-' + (status == "1" ? "fill text-success" : "off-fill text-danger") + ' me-2"></i>' + 'Panel Status - ' + clientName
-    );
-
-    $("#headerStatus").html(
-        '<i class="bi bi-hdd-rack-fill"></i> ' + statusText
-    );
-
+    $("#headerPN").html('<i class="bi bi-hdd-rack-fill-' + (status == "1" ? "fill text-success" : "off-fill text-danger") + ' me-2"></i>' + 'Panel Status - ' + clientName);
+    $("#headerStatus").html('<i class="bi bi-hdd-rack-fill"></i> ' + statusText);
     loadPanelData();
-
 });
 
 function loadPanelData() {
@@ -92,44 +82,76 @@ $("#excelBtn").click(function () {
 
     // Show loading state
     btn.prop("disabled", true);
-    btn.html(`
-        <span class="spinner-border spinner-border-sm me-1"></span>
-        Downloading...
-    `);
+    btn.html(`        <span class="spinner-border spinner-border-sm me-1"></span>        Downloading...    `);
 
     setTimeout(() => {
 
+        // =====================================================
+        // Excel / CSV Formula Injection Protection
+        // =====================================================
+        function sanitizeExcelValue(value) {
+
+            if (value === null || value === undefined) {
+                return "";
+            }
+
+            const str = String(value);
+
+            // Check after removing leading whitespace
+            const trimmed = str.trimStart();
+
+            // Prevent Excel from interpreting the value as a formula
+            if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
+                // Prefix with apostrophe so Excel treats it as text
+                return "'" + str;
+            }
+
+            return str;
+        }
+
+        // =====================================================
+        // Prepare Excel Data
+        // =====================================================
         const excelData = tableData.map(item => ({
-            "Site Name": String(item.sitename ?? ""),
-            "ATM ID": String(item.atmid ?? ""),
-            "Panel ID": String(item.panelid ?? ""),
-            "Panel Status": String(item.panelstatus ?? "")
+            "Site Name": sanitizeExcelValue(item.sitename),
+            "ATM ID": sanitizeExcelValue(item.atmid),
+            "Panel ID": sanitizeExcelValue(item.panelid),
+            "Panel Status": sanitizeExcelValue(item.panelstatus)
         }));
 
+        // =====================================================
+        // Create Worksheet
+        // =====================================================
         const worksheet = XLSX.utils.json_to_sheet(excelData);
 
+        // =====================================================
+        // Force all worksheet cells to TEXT
+        // =====================================================
         Object.keys(worksheet).forEach(cell => {
 
-            if (cell.startsWith('!'))
+            // Skip SheetJS metadata cells
+            if (cell.startsWith("!")) {
                 return;
+            }
 
-            worksheet[cell].t = 's';
+            worksheet[cell].t = "s";
         });
 
+        // =====================================================
+        // Create Workbook
+        // =====================================================
         const workbook = XLSX.utils.book_new();
 
-        XLSX.utils.book_append_sheet(
-            workbook,
-            worksheet,
-            "Panel Status Data"
-        );
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Panel Status Data");
 
-        XLSX.writeFile(
-            workbook,
-            `PanelStatusData_${new Date().toISOString().split('T')[0]}.xlsx`
-        );
+        // =====================================================
+        // Download Excel File
+        // =====================================================
+        XLSX.writeFile(workbook, `PanelStatusData_${new Date().toISOString().split("T")[0]}.xlsx`);
 
-        // Restore button
+        // =====================================================
+        // Restore Button
+        // =====================================================
         btn.prop("disabled", false);
         btn.html(originalHtml);
 
