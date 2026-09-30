@@ -206,43 +206,26 @@ function AddCameraPageStyles() {
 
                 min-width: 0;
 
-                background:
-                    linear-gradient(
-                        180deg,
-                        #111827,
-                        #0f172a
-                    );
-
-                border:
-                    1px solid rgba(255,255,255,.08);
-
+                background: linear-gradient( 180deg, #111827, #0f172a);
+                border:1px solid rgba(255,255,255,.08);
                 border-radius: 14px;
-
                 overflow: hidden;
-
-                box-shadow:
-                    0 8px 25px rgba(0,0,0,.25);
-
-                transition:
-                    all .2s ease;
+                box-shadow:0 8px 25px rgba(0,0,0,.25);
+                transition:all .2s ease;
             }
 
             .camera-card:hover {
 
-                border-color:
-                    rgba(59,130,246,.45);
+                border-color: rgba(59,130,246,.45);
 
-                box-shadow:
-                    0 10px 30px rgba(0,0,0,.35);
+                box-shadow: 0 10px 30px rgba(0,0,0,.35);
             }
 
             .camera-card.selected-camera {
 
                 border-color: #22c55e;
 
-                box-shadow:
-                    0 0 0 2px rgba(34,197,94,.15),
-                    0 10px 30px rgba(34,197,94,.15);
+                box-shadow:0 0 0 2px rgba(34,197,94,.15),0 10px 30px rgba(34,197,94,.15);
             }
 
 
@@ -250,9 +233,7 @@ function AddCameraPageStyles() {
                CAMERA HEADER
                ========================= */
 
-            .camera-header {
-
-                height: 45px;
+            .camera-header {height: 45px;
 
                 padding: 0 12px;
 
@@ -262,11 +243,9 @@ function AddCameraPageStyles() {
 
                 justify-content: space-between;
 
-                background:
-                    rgba(2,6,23,.55);
+                background: rgba(2,6,23,.55);
 
-                border-bottom:
-                    1px solid rgba(255,255,255,.06);
+                border-bottom:1px solid rgba(255,255,255,.06);
             }
 
             .camera-live {
@@ -287,49 +266,33 @@ function AddCameraPageStyles() {
             .camera-live i {
 
                 color: #ef4444;
-
                 font-size: 9px;
             }
 
             .camera-actions {
 
                 display: flex;
-
                 gap: 6px;
             }
 
             .camera-action-btn {
 
                 width: 30px;
-
                 height: 30px;
-
                 display: flex;
-
                 align-items: center;
-
                 justify-content: center;
-
-                background:
-                    rgba(255,255,255,.06);
-
+                background:rgba(255,255,255,.06);
                 color: #fff;
-
-                border:
-                    1px solid rgba(255,255,255,.10);
-
+                border:1px solid rgba(255,255,255,.10);
                 border-radius: 7px;
-
                 cursor: pointer;
-
-                transition:
-                    all .2s ease;
+                transition:all .2s ease;
             }
 
             .camera-action-btn:hover {
 
                 background: #2563eb;
-
                 border-color: #3b82f6;
             }
 
@@ -383,11 +346,9 @@ function AddCameraPageStyles() {
 
                 font-weight: 600;
 
-                background:
-                    rgba(2,6,23,.55);
+                background: rgba(2,6,23,.55);
 
-                border-top:
-                    1px solid rgba(255,255,255,.06);
+                border-top:1px solid rgba(255,255,255,.06);
             }
 
 
@@ -405,16 +366,8 @@ function AddCameraPageStyles() {
 
                 color: #94a3b8;
 
-                background:
-                    linear-gradient(
-                        180deg,
-                        #111827,
-                        #0f172a
-                    );
-
-                border:
-                    1px solid rgba(255,255,255,.08);
-
+                background: linear-gradient(180deg,#111827,#0f172a);
+                border:1px solid rgba(255,255,255,.08);
                 border-radius: 14px;
             }
 
@@ -503,28 +456,45 @@ function AddCameraPageStyles() {
    EVENTS
    ========================================================= */
 
-$(document).on(
-    "change",
-    "#clientDropdown",
+$(document).on( "change", "#clientDropdown",
     function () {
 
         const value = $(this).val();
-
-        sessionStorage.setItem(
-            "selectedClient",
-            value || ""
-        );
-
+        sessionStorage.setItem("selectedClient",value || "");
         ClearCameraArea();
-
         LoadDropdownData();
     }
 );
 
 
-$(document).on(
-    "change",
-    "#branchCodeDropDown",
+$(document).on( "change","#branchCodeDropDown",
+    function ()
+    {
+
+        const srno = $(this).val();
+        if (!srno) {
+            return;
+        }
+        SyncDropdowns(srno);
+        LoadDVRData(srno);
+    }
+);
+
+$(document).on("change","#siteDropDown",
+        function ()
+    {
+
+        const srno = $(this).val();
+
+        if (!srno) {
+            return;
+        }
+        SyncDropdowns(srno);
+        LoadDVRData(srno);
+    }
+);
+
+$(document).on("change","#panelIDDropDown",
     function () {
 
         const srno = $(this).val();
@@ -534,113 +504,55 @@ $(document).on(
         }
 
         SyncDropdowns(srno);
-
         LoadDVRData(srno);
     }
 );
 
-
-$(document).on(
-    "change",
-    "#siteDropDown",
+$(document).on("change","#DVRIDDropDown",
     function () {
-
-        const srno = $(this).val();
-
-        if (!srno) {
-            return;
-        }
-
-        SyncDropdowns(srno);
-
-        LoadDVRData(srno);
-    }
-);
-
-
-$(document).on(
-    "change",
-    "#panelIDDropDown",
-    function () {
-
-        const srno = $(this).val();
-
-        if (!srno) {
-            return;
-        }
-
-        SyncDropdowns(srno);
-
-        LoadDVRData(srno);
-    }
-);
-
-
-$(document).on(
-    "change",
-    "#DVRIDDropDown",
-    function () {
-
         const dvrValue = $(this).val();
 
         if (!dvrValue) {
             return;
         }
-
         LoadSiteInfo();
     }
 );
 
-
-$(document).on(
-    "click",
-    "#showBtn",
-    function () {
-
+$(document).on("click","#showBtn",
+    function ()
+    {
         StartLiveView();
     }
 );
 
-
-$(document).on(
-    "click",
-    "#clearBtn",
-    function () {
+$(document).on("click","#clearBtn",
+    function ()
+    {
 
         ClearLiveView();
     }
 );
 
 
-$(document).on(
-    "click",
-    ".camera-group-btn",
-    function () {
-
-        const group =
-            $(this).attr("data-group");
-
+$(document).on("click",".camera-group-btn",
+    function ()
+    {
+        const group =$(this).attr("data-group");
         SelectCameraGroup(group);
     }
 );
 
-
-$(document).on(
-    "click",
-    ".camera-card",
+$(document).on("click",".camera-card",
     function (e) {
 
-        if (
-            $(e.target)
-                .closest(".camera-action-btn")
-                .length
-        ) {
+        if ($(e.target).closest(".camera-action-btn").length)
+        {
 
             return;
         }
 
-        const camNo =
-            $(this).attr("data-camera");
+        const camNo =$(this).attr("data-camera");
 
         SelectCamera(camNo);
     }
@@ -652,77 +564,26 @@ $(document).on(
    ========================================================= */
 
 function StartLiveView() {
-
-    console.log("Starting live view.");
-
-    const dvrValue =
-        $("#DVRIDDropDown").val();
+    const dvrValue =$("#DVRIDDropDown").val();
 
     if (!dvrValue) {
-
         alert("Please select DVR.");
-
         return;
     }
 
-
-    /*
-        Stop any previous session.
-    */
-
     StopLiveIntervals();
+    $("#pageLoader").css("display", "flex");
 
-
-    /*
-        Show loader.
-    */
-
-    $("#pageLoader").css(
-        "display",
-        "flex"
-    );
-
-
-    /*
-        IMPORTANT:
-        Start timer immediately.
-
-        Timer does NOT wait for:
-        GetSiteInfo()
-        CreateNebFile()
-        camera loading
-    */
-
-    StartLiveTimer(
-        LIVE_DURATION_MINUTES
-    );
-
-
-    /*
-        Create NEB file.
-    */
-
+    StartLiveTimer(LIVE_DURATION_MINUTES);
     CreateNebFile();
-
-
-    /*
-        Load site information.
-    */
-
     LoadSiteInfo();
 
-
-    /*
-        Hide loader after a short time.
-    */
-
-    setTimeout(
-        function () {
+    setTimeout(function ()
+    {
 
             $("#pageLoader").hide();
 
-        },
-        1200
+        },1200
     );
 }
 
@@ -733,22 +594,15 @@ function StartLiveView() {
 
 function StopLiveIntervals() {
 
-    if (liveTimerInterval !== null) {
-
-        clearInterval(
-            liveTimerInterval
-        );
-
+    if (liveTimerInterval !== null)
+    {
+        clearInterval(liveTimerInterval);
         liveTimerInterval = null;
     }
 
-
-    if (imageRefreshInterval !== null) {
-
-        clearInterval(
-            imageRefreshInterval
-        );
-
+    if (imageRefreshInterval !== null)
+    {
+        clearInterval(imageRefreshInterval);
         imageRefreshInterval = null;
     }
 }
@@ -758,19 +612,11 @@ function StopLiveIntervals() {
    DROPDOWN SYNC
    ========================================================= */
 
-function SyncDropdowns(srno) {
-
-    $("#branchCodeDropDown")
-        .val(srno)
-        .trigger("change.select2");
-
-    $("#siteDropDown")
-        .val(srno)
-        .trigger("change.select2");
-
-    $("#panelIDDropDown")
-        .val(srno)
-        .trigger("change.select2");
+function SyncDropdowns(srno)
+{
+    $("#branchCodeDropDown").val(srno) .trigger("change.select2");
+    $("#siteDropDown").val(srno).trigger("change.select2");
+    $("#panelIDDropDown") .val(srno).trigger("change.select2");
 }
 
 
@@ -780,132 +626,58 @@ function SyncDropdowns(srno) {
 
 function LoadDropdownData() {
 
-    const clientSite =
-        $("#clientDropdown").val();
-
-    if (!clientSite) {
-
-        console.log(
-            "Client not selected."
-        );
-
+    const clientSite = $("#clientDropdown").val();
+    if (!clientSite)
+    {
+        console.log("Client not selected.");
         return;
     }
 
 
     $.ajax({
 
-        url:
-            "/LiveView/GetBranchList",
-
-        type:
-            "GET",
-
-        data: {
-
-            clientSite:
-                clientSite
+        url:"/LiveView/GetBranchList",
+        type: "GET",
+        data:
+        {
+            clientSite: clientSite
         },
+        dataType:"json",
+        success: function (response)
+        {
+            console.log("GetBranchList:", response);
 
-        dataType:
-            "json",
-
-        success:
-            function (response) {
-
-                console.log(
-                    "GetBranchList:",
-                    response
-                );
-
-
-                if (
-                    response &&
-                    response.data &&
-                    Array.isArray(response.data)
-                ) {
-
-                    response =
-                        response.data;
-                }
-
-
-                if (!Array.isArray(response)) {
-
-                    console.error(
-                        "Invalid branch response."
-                    );
-
+            if (response && response.data && Array.isArray(response.data))
+            {
+                 response = response.data;
+            }
+            if (!Array.isArray(response))
+            {
+                console.error("Invalid branch response.");
+                return;
+            }
+                branchData =response;
+                const branchDDL =$("#branchCodeDropDown");
+                const siteDDL =  $("#siteDropDown");
+                const panelDDL =$("#panelIDDropDown");
+                const dvrDDL = $("#DVRIDDropDown");
+                branchDDL.empty();
+                siteDDL.empty();
+                panelDDL.empty();
+                dvrDDL.empty();
+                branchDDL.append(new Option("Select", ""));
+                siteDDL.append( new Option("Select",""));
+                panelDDL.append(new Option("Select", ""));
+                dvrDDL.append(new Option( "Select",""));
+            $.each(response, function (i, item)
+            {
+                if (!item)
+                {
                     return;
                 }
 
 
-                branchData =
-                    response;
-
-
-                const branchDDL =
-                    $("#branchCodeDropDown");
-
-                const siteDDL =
-                    $("#siteDropDown");
-
-                const panelDDL =
-                    $("#panelIDDropDown");
-
-                const dvrDDL =
-                    $("#DVRIDDropDown");
-
-
-                branchDDL.empty();
-
-                siteDDL.empty();
-
-                panelDDL.empty();
-
-                dvrDDL.empty();
-
-
-                branchDDL.append(
-                    new Option(
-                        "Select",
-                        ""
-                    )
-                );
-
-                siteDDL.append(
-                    new Option(
-                        "Select",
-                        ""
-                    )
-                );
-
-                panelDDL.append(
-                    new Option(
-                        "Select",
-                        ""
-                    )
-                );
-
-                dvrDDL.append(
-                    new Option(
-                        "Select",
-                        ""
-                    )
-                );
-
-
-                $.each(
-                    response,
-                    function (i, item) {
-
-                        if (!item) {
-                            return;
-                        }
-
-
-                        const srno =
-                            item.srno ??
+                const srno =item.srno ??
                             item.SrNo ??
                             item.SRNo ??
                             "";
@@ -934,11 +706,7 @@ function LoadDropdownData() {
                         }
 
 
-                        branchDDL.append(
-                            new Option(
-                                branchCode,
-                                srno
-                            )
+                        branchDDL.append( new Option(branchCode,srno)
                         );
 
 
@@ -1023,32 +791,20 @@ function LoadDVRData(SrNo) {
 
     $.ajax({
 
-        url:
-            "/LiveView/GetDVRList",
+        url: "/LiveView/GetDVRList",
+        type: "GET",
 
-        type:
-            "GET",
-
-        data: {
-
-            SrNo:
-                SrNo
+        data:
+        {
+            SrNo:SrNo
         },
 
-        dataType:
-            "json",
+        dataType:"json",
+        success: function (response)
+        {
 
-        success:
-            function (response) {
-
-                console.log(
-                    "GetDVRList:",
-                    response
-                );
-
-
-                ddl.empty();
-
+            console.log("GetDVRList:",response);
+            ddl.empty();
 
                 if (
                     response &&
@@ -1175,63 +931,33 @@ function LoadDVRData(SrNo) {
 
 function LoadSiteInfo() {
 
-    const dvrValue =
-        $("#DVRIDDropDown").val();
-
+    const dvrValue =$("#DVRIDDropDown").val();
     if (!dvrValue) {
         return;
     }
-
-
-    const split =
-        dvrValue.split("_");
-
-
-    const DVRIP =
-        split[0];
-
-    const DVRPORT =
-        split[1];
-
-
-    if (!DVRIP || !DVRPORT) {
-
-        console.error(
-            "Invalid DVR value:",
-            dvrValue
-        );
-
+    const split =dvrValue.split("_");
+    const DVRIP = split[0];
+    const DVRPORT =split[1];
+    if (!DVRIP || !DVRPORT)
+    {
+        console.error( "Invalid DVR value:", dvrValue);
         return;
     }
 
-
     $.ajax({
 
-        url:
-            "/LiveView/GetSiteInfo",
-
-        type:
-            "GET",
-
-        data: {
-
-            DVRIP:
-                DVRIP,
-
-            DVRPORT:
-                DVRPORT
+        url:"/LiveView/GetSiteInfo",
+        type:"GET",
+        data:
+        {
+            DVRIP:DVRIP,
+            DVRPORT:DVRPORT
         },
 
-        dataType:
-            "json",
-
-        success:
-            function (response) {
-
-                console.log(
-                    "GetSiteInfo:",
-                    response
-                );
+        dataType:"json",
+        success: function (response)
+        {
+                console.log("GetSiteInfo:",response);
 
 
                 if (
