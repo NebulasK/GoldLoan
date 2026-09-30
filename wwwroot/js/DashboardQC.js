@@ -166,80 +166,92 @@ $("#excelBtn").click(function () {
     // Save original HTML
     const originalHtml = btn.html();
 
+    // Excel Formula Injection Protection
+    function sanitizeExcelValue(value) {
+
+        if (value === null || value === undefined) {
+            return "";
+        }
+
+        const str = String(value);
+        const trimmed = str.trimStart();
+
+        if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
+            return "'" + str;
+        }
+
+        return str;
+    }
+
     // Show loading state
     btn.prop("disabled", true);
-    btn.html(`
-        <span class="spinner-border spinner-border-sm me-1"></span>
-        Downloading...
-    `);
-    setTimeout(() => {						
+    btn.html(`        <span class="spinner-border spinner-border-sm me-1"></span>        Downloading...    `);
 
-        // ==========================================
-        // DVR ICON
-        // ==========================================
+    setTimeout(() => {
 
-        let dvrIcon;
+        const excelData = tableData.map(item => {
 
-        if (item.dvrstatus === "DVR LOGIN SUCCESSFULL") {
-            dvrIcon = '🟢 Online';
+            // ==========================================
+            // DVR ICON
+            // ==========================================
 
-        } else {
-            dvrIcon = '🔴 Offline';
-        }
+            let dvrIcon;
 
-        // ==========================================
-        // PANEL ICON
-        // ==========================================
+            if (item.dvrstatus === "DVR LOGIN SUCCESSFULL") {
+                dvrIcon = "🟢 Online";
+            } else {
+                dvrIcon = "🔴 Offline";
+            }
 
-        let panelIcon;
+            // ==========================================
+            // PANEL ICON
+            // ==========================================
 
-        if (item.panelstatus === "ACTIVE") {
-            panelIcon = '🟢 Online';
-        } else {
-            panelIcon = '🔴 Offline';
-        }
+            let panelIcon;
 
-        const excelData = tableData.map(item => ({
-            "Sr.No.": String(item.srno ?? ""),
-            "Client": String(item.clientname ?? ""),
-            "Site Name": String(item.location ?? ""),
-            "DVR Name": String(item.dvrname ?? ""),
-            "DVR IP": String(item.dvrip ?? ""),
-            "DVR Status": String(dvrIcon ?? ""),
-            "Panel Status": String(panelIcon ?? ""),
-            "HDD Status": String(item.hodstatus ?? ""),
-            "Last DVR Communication": String(item.lastloginsucess ?? ""),
-            "Last Panel Communication": String(item.lastpanelsucess ?? ""),
-            "Last Scanned": String(item.lastupdate ?? ""),
-            "Alternate DVRIP": String(item.alternatedvrip ?? ""),
-            "Current DVRIP": String(item.currentdvrip ?? ""),
-            "Branch Code": String(item.branchcode ?? ""),
-            "State": String(item.statename ?? ""),
-            "Zone": String(item.zone ?? "")
-        }));
+            if (item.panelstatus === "ACTIVE") {
+                panelIcon = "🟢 Online";
+            } else {
+                panelIcon = "🔴 Offline";
+            }
+
+            return {
+                "Sr.No.": sanitizeExcelValue(item.srno),
+                "Client": sanitizeExcelValue(item.clientname),
+                "Site Name": sanitizeExcelValue(item.location),
+                "DVR Name": sanitizeExcelValue(item.dvrname),
+                "DVR IP": sanitizeExcelValue(item.dvrip),
+                "DVR Status": sanitizeExcelValue(dvrIcon),
+                "Panel Status": sanitizeExcelValue(panelIcon),
+                "HDD Status": sanitizeExcelValue(item.hodstatus),
+                "Last DVR Communication": sanitizeExcelValue(item.lastloginsucess),
+                "Last Panel Communication": sanitizeExcelValue(item.lastpanelsucess),
+                "Last Scanned": sanitizeExcelValue(item.lastupdate),
+                "Alternate DVRIP": sanitizeExcelValue(item.alternatedvrip),
+                "Current DVRIP": sanitizeExcelValue(item.currentdvrip),
+                "Branch Code": sanitizeExcelValue(item.branchcode),
+                "State": sanitizeExcelValue(item.statename),
+                "Zone": sanitizeExcelValue(item.zone)
+            };
+        });
 
         const worksheet = XLSX.utils.json_to_sheet(excelData);
 
+        // Force all worksheet cells to string type
         Object.keys(worksheet).forEach(cell => {
 
-            if (cell.startsWith('!'))
+            if (cell.startsWith("!")) {
                 return;
+            }
 
-            worksheet[cell].t = 's';
+            worksheet[cell].t = "s";
         });
 
         const workbook = XLSX.utils.book_new();
 
-        XLSX.utils.book_append_sheet(
-            workbook,
-            worksheet,
-            "DVR Report"
-        );
+        XLSX.utils.book_append_sheet(workbook, worksheet, "DVR Report");
 
-        XLSX.writeFile(
-            workbook,
-            `DVRReport_${new Date().toISOString().split('T')[0]}.xlsx`
-        );
+        XLSX.writeFile(workbook, `DVRReport_${new Date().toISOString().split('T')[0]}.xlsx`);
 
         // Restore button
         btn.prop("disabled", false);

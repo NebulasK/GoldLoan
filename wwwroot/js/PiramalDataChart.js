@@ -243,7 +243,7 @@ $('#btnShow').click(function () {
 });
 
 var tableData = [];
-var masterTicketData =[];  // store all rows
+var masterTicketData = [];  // store all rows
 
 function LoadReport(param, param2, param3, dvrIp) {
     //============================================================
@@ -645,46 +645,70 @@ $("#excelBtn").click(function () {
         alert("No data available.");
         return;
     }
+
     const btn = $(this);
+
     // Save original HTML
     const originalHtml = btn.html();
+
+    // Excel Formula Injection Protection
+    function sanitizeExcelValue(value) {
+
+        if (value === null || value === undefined) {
+            return "";
+        }
+
+        const str = String(value);
+        const trimmed = str.trimStart();
+
+        if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
+            return "'" + str;
+        }
+
+        return str;
+    }
+
     // Show loading state
     btn.prop("disabled", true);
+
     setTimeout(() => {
+
         const excelData = tableData.map(item => ({
-            "ID": String(item.id ?? ""),
-            "Location": String(item.location ?? ""),
-            "Alert Type": String(item.alerttype ?? ""),
-            "Start DateTime": String(item.startdatetime ?? ""),
-            "Ticket Receive DateTime": String(item.ticketreceievedatetime ?? ""),
-            "Status Datetime": String(item.statusdatetime ?? ""),
-            "DVR IP": String(item.dvrip ?? ""),
-            "Panel ID": String(item.panelid ?? ""),
-            "Remark": String(item.remark ?? ""),
-            "TicketID": String(item.ticketid ?? ""),
-            "Closed By": String(item.closedbyuser ?? "")
+            "ID": sanitizeExcelValue(item.id),
+            "Location": sanitizeExcelValue(item.location),
+            "Alert Type": sanitizeExcelValue(item.alerttype),
+            "Start DateTime": sanitizeExcelValue(item.startdatetime),
+            "Ticket Receive DateTime": sanitizeExcelValue(item.ticketreceievedatetime),
+            "Status Datetime": sanitizeExcelValue(item.statusdatetime),
+            "DVR IP": sanitizeExcelValue(item.dvrip),
+            "Panel ID": sanitizeExcelValue(item.panelid),
+            "Remark": sanitizeExcelValue(item.remark),
+            "TicketID": sanitizeExcelValue(item.ticketid),
+            "Closed By": sanitizeExcelValue(item.closedbyuser)
         }));
 
         const worksheet = XLSX.utils.json_to_sheet(excelData);
 
+        // Force all worksheet cells to string type
         Object.keys(worksheet).forEach(cell => {
-            if (cell.startsWith('!'))
+
+            if (cell.startsWith('!')) {
                 return;
+            }
+
             worksheet[cell].t = 's';
         });
 
         const workbook = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(
-            workbook,
-            worksheet,
-            "Ticket View Details"
-        );
+
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Ticket View Details");
 
         XLSX.writeFile(workbook, `Ticket_View_Details_${new Date().toISOString().split('T')[0]}.xlsx`);
 
         // Restore button
         btn.prop("disabled", false);
         btn.html(originalHtml);
+
     }, 300);
 });
 

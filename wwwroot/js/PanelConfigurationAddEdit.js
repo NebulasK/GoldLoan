@@ -18,7 +18,7 @@ $(document).ready(function () {
     const panelType = params.get("PanelTypeCode");
     const panelid = params.get("PanelID");
     const SiteName = params.get("SiteName");
-    const paneltype1= params.get("paneltype")
+    const paneltype1 = params.get("paneltype")
 
     if (savedClient) {
         $("#clientDropdown").val(savedClient);
@@ -527,41 +527,74 @@ function escapeHtml(value) {
 // EXCEL EXPORT
 // ======================================================
 $("#excelBtn").click(function () {
+
     if (!tableData || tableData.length === 0) {
         alert("No data available.");
         return;
     }
+
     const btn = $(this);
     const originalHtml = btn.html();
+
+    // Excel Formula Injection Protection
+    function sanitizeExcelValue(value) {
+
+        if (value === null || value === undefined) {
+            return "";
+        }
+
+        const str = String(value);
+        const trimmed = str.trimStart();
+
+        if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
+            return "'" + str;
+        }
+
+        return str;
+    }
+
+    // Show loading state
     btn.prop("disabled", true);
     btn.html(`        <span class="spinner-border spinner-border-sm me-1"></span>        Downloading...    `);
 
     setTimeout(function () {
+
         const excelData = tableData.map(function (item) {
+
             return {
-                "Alarm Code": String(item.alarmcode ?? ""),
-                "Alarm Name": String(item.alarmname ?? ""),
-                "Description": String(item.alarmdesc ?? ""),
-                "Camera No": String(item.camerano ?? ""),
-                "Alarm Type": item.alarmtype == "V" ? "Video Required" : "Notification",
-                "Is Critical": item.iscritical == 1 ? "Yes" : "No",
-                "Is Motion": item.ismotion == 1 ? "Yes" : "No",
-                "Notify Email": item.sendmail == 1 ? "Yes" : "No"
+                "Alarm Code": sanitizeExcelValue(item.alarmcode),
+                "Alarm Name": sanitizeExcelValue(item.alarmname),
+                "Description": sanitizeExcelValue(item.alarmdesc),
+                "Camera No": sanitizeExcelValue(item.camerano),
+                "Alarm Type": sanitizeExcelValue(item.alarmtype == "V" ? "Video Required" : "Notification"),
+                "Is Critical": sanitizeExcelValue(item.iscritical == 1 ? "Yes" : "No"),
+                "Is Motion": sanitizeExcelValue(item.ismotion == 1 ? "Yes" : "No"),
+                "Notify Email": sanitizeExcelValue(item.sendmail == 1 ? "Yes" : "No")
             };
         });
 
         const worksheet = XLSX.utils.json_to_sheet(excelData);
+
+        // Force all worksheet cells to string type
         Object.keys(worksheet).forEach(function (cell) {
+
             if (cell.startsWith("!")) {
                 return;
             }
+
             worksheet[cell].t = "s";
         });
+
         const workbook = XLSX.utils.book_new();
+
         XLSX.utils.book_append_sheet(workbook, worksheet, "Zone Configuration Data List");
+
         XLSX.writeFile(workbook, "PanelConfigurationData_" + new Date().toISOString().split("T")[0] + ".xlsx");
+
+        // Restore button
         btn.prop("disabled", false);
         btn.html(originalHtml);
+
     }, 300);
 });
 

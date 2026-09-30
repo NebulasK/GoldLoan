@@ -1,4 +1,5 @@
-﻿using ICMS.Services;
+﻿using DocumentFormat.OpenXml.Spreadsheet;
+using ICMS.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Rewrite;
@@ -12,12 +13,16 @@ namespace ICMS.Controllers
 
 		private readonly ClientService _clientService;
 		private readonly IConfiguration _configuration;
-		public UserListController(ClientService clientService, IConfiguration configuration)
+        private readonly EncryptionService _encryptionService;
+
+        public UserListController(ClientService clientService, IConfiguration configuration, EncryptionService encryptionService)
 		{
 			_clientService = clientService;
 			_configuration = configuration;
-		}
-		public IActionResult UserList()
+            _encryptionService = encryptionService;
+
+        }
+        public IActionResult UserList()
 		{
 			ViewBag.ClientList = _clientService.GetClients();
 			return View("~/Views/Configuration/UserList.cshtml");
@@ -179,7 +184,10 @@ namespace ICMS.Controllers
 				{
 					con.Open();
 
-					using (SqlCommand cmd = new SqlCommand(@"INSERT INTO MST_USER ([FirstName], [LastName], [EMail], [ContactNo], [UserType], [Role_Code], [Password],[Is_Active],[Zone]) VALUES (@FirstName, @LastName, @EMail, @ContactNo, @UserType, @Role_Code, 'Secure@123', 1,@Zone)", con))
+                    string password = _encryptionService.Encrypt("Secure@123");
+
+
+                    using (SqlCommand cmd = new SqlCommand(@"INSERT INTO MST_USER ([FirstName], [LastName], [EMail], [ContactNo], [UserType], [Role_Code], [Password],[Is_Active],[Zone]) VALUES (@FirstName, @LastName, @EMail, @ContactNo, @UserType, @Role_Code, @password, 1,@Zone)", con))
 
 					{
 						cmd.Parameters.AddWithValue("@FirstName", FirstName);
@@ -188,6 +196,7 @@ namespace ICMS.Controllers
 						cmd.Parameters.AddWithValue("@ContactNo", ContactNo);
 						//cmd.Parameters.AddWithValue("@ClientCode", ClientCode);
 						cmd.Parameters.AddWithValue("@UserType", UserType);
+						cmd.Parameters.AddWithValue("@password", password);
 						cmd.Parameters.AddWithValue("@Role_Code", Role_Code);
 						cmd.Parameters.AddWithValue("@Zone", Zone);
 						cmd.ExecuteNonQuery();

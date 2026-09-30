@@ -342,57 +342,62 @@ $("#excelBtn").click(function () {
     // Save original HTML
     const originalHtml = btn.html();
 
+    // Excel Formula Injection Protection
+    function sanitizeExcelValue(value) {
+
+        if (value === null || value === undefined) {
+            return "";
+        }
+
+        const str = String(value);
+        const trimmed = str.trimStart();
+
+        if (            trimmed.startsWith("=") ||            trimmed.startsWith("+") ||            trimmed.startsWith("-") ||            trimmed.startsWith("@")        ) {
+            return "'" + str;
+        }
+
+        return str;
+    }
+
     // Show loading state
     btn.prop("disabled", true);
-    btn.html(`
-        <span class="spinner-border spinner-border-sm me-1"></span>
-        Downloading...    `);
+    btn.html(`        <span class="spinner-border spinner-border-sm me-1"></span>        Downloading...    `);
+
     setTimeout(() => {
 
         const excelData = tableData.map(item => {
+
             // ==========================================
             // RETURN EXCEL DATA
             // ==========================================
 
             return {
-                "Sr. No.": String(item.tranno ?? ""),
-                "Client Name": String(item.clientsite ?? ""),
-                "Visit Date": String(item.strvisitdate ?? ""),
-                "Visit Engineer": String(item.engineername ?? ""),
-                "Visit Engineer Contact No": String(item.contactno ?? ""),
-                "Branch Manager": String(item.customername ?? ""),
-                "Branch Manager Contact No": String(item.employeecontactno ?? ""),
-                "Site Name": String(item.sitename ?? ""),
-                "Branch ID": String(item.branchcode ?? ""),
-                "City": String(item.city ?? ""),
-                "State": String(item.state ?? ""),
-                "Visit Type": String(item.servicetype ?? "")
+                "Sr. No.": sanitizeExcelValue(item.tranno),
+                "Client Name": sanitizeExcelValue(item.clientsite),
+                "Visit Date": sanitizeExcelValue(item.strvisitdate),
+                "Visit Engineer": sanitizeExcelValue(item.engineername),
+                "Visit Engineer Contact No": sanitizeExcelValue(item.contactno),
+                "Branch Manager": sanitizeExcelValue(item.customername),
+                "Branch Manager Contact No": sanitizeExcelValue(item.employeecontactno),
+                "Site Name": sanitizeExcelValue(item.sitename),
+                "Branch ID": sanitizeExcelValue(item.branchcode),
+                "City": sanitizeExcelValue(item.city),
+                "State": sanitizeExcelValue(item.state),
+                "Visit Type": sanitizeExcelValue(item.servicetype)
             };
         });
-
         const worksheet = XLSX.utils.json_to_sheet(excelData);
 
+        // Force all worksheet cells to string type
         Object.keys(worksheet).forEach(cell => {
-
-            if (cell.startsWith('!'))
+            if (cell.startsWith('!')) {
                 return;
-
+            }
             worksheet[cell].t = 's';
         });
-
         const workbook = XLSX.utils.book_new();
-
-        XLSX.utils.book_append_sheet(
-            workbook,
-            worksheet,
-            "PMC"
-        );
-
-        XLSX.writeFile(
-            workbook,
-            `PMC_${new Date().toISOString().split('T')[0]}.xlsx`
-        );
-
+        XLSX.utils.book_append_sheet(            workbook,            worksheet,            "PMC"        );
+        XLSX.writeFile(            workbook,            `PMC_${new Date().toISOString().split('T')[0]}.xlsx`        );
         // Restore button
         btn.prop("disabled", false);
         btn.html(originalHtml);

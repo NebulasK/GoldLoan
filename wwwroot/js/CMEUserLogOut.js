@@ -33,7 +33,7 @@ function loadTable() {
         },
 
         success: function (response) {
-            
+
             tableData = response; // Save for Excel export
 
             if (!response || response.length === 0) {
@@ -46,7 +46,7 @@ function loadTable() {
                 item.loginstatus,
                 item.logtime,
                 item.loginip,
-                item.loginport == '4469' ? 'AD' : item.loginport == '4470' ? 'PIR': '',
+                item.loginport == '4469' ? 'AD' : item.loginport == '4470' ? 'PIR' : '',
                 '<button class="btn btn-sm btn-primary" onclick="LogOut(' + item.id + ')"><b>Logout</b></button>'
             ]);
 
@@ -78,45 +78,55 @@ $("#excelBtn").click(function () {
     // Save original HTML
     const originalHtml = btn.html();
 
+    // Excel Formula Injection Protection
+    function sanitizeExcelValue(value) {
+
+        if (value === null || value === undefined) {
+            return "";
+        }
+
+        const str = String(value);
+        const trimmed = str.trimStart();
+
+        if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
+            return "'" + str;
+        }
+
+        return str;
+    }
+
     // Show loading state
     btn.prop("disabled", true);
-    btn.html(`
-        <span class="spinner-border spinner-border-sm me-1"></span>
-        Downloading...
-    `);
+    btn.html(`        <span class="spinner-border spinner-border-sm me-1"></span>        Downloading...    `);
+
     setTimeout(() => {
 
         const excelData = tableData.map(item => ({
-            "Name": String(item.name ?? ""),
-            "Login User": String(item.loginuser ?? ""),
-            "Login Status": String(item.loginstatus ?? ""),
-            "Login Time": String(item.logtime ?? ""),
-            "Login IP": String(item.loginip ?? ""),
-            "AD/PIR": String(item.loginport == '4469' ? 'AD' : item.loginport == '4470' ? 'PIR' : '')
+            "Name": sanitizeExcelValue(item.name),
+            "Login User": sanitizeExcelValue(item.loginuser),
+            "Login Status": sanitizeExcelValue(item.loginstatus),
+            "Login Time": sanitizeExcelValue(item.logtime),
+            "Login IP": sanitizeExcelValue(item.loginip),
+            "AD/PIR": sanitizeExcelValue(item.loginport == '4469' ? 'AD' : item.loginport == '4470' ? 'PIR' : '')
         }));
 
         const worksheet = XLSX.utils.json_to_sheet(excelData);
 
+        // Force all worksheet cells to string type
         Object.keys(worksheet).forEach(cell => {
 
-            if (cell.startsWith('!'))
+            if (cell.startsWith("!")) {
                 return;
+            }
 
-            worksheet[cell].t = 's';
+            worksheet[cell].t = "s";
         });
 
         const workbook = XLSX.utils.book_new();
 
-        XLSX.utils.book_append_sheet(
-            workbook,
-            worksheet,
-            "AD User List"
-        );
+        XLSX.utils.book_append_sheet(workbook, worksheet, "AD User List");
 
-        XLSX.writeFile(
-            workbook,
-            `ADUser_${new Date().toISOString().split('T')[0]}.xlsx`
-        );
+        XLSX.writeFile(workbook, `ADUser_${new Date().toISOString().split('T')[0]}.xlsx`);
 
         // Restore button
         btn.prop("disabled", false);
@@ -127,41 +137,23 @@ $("#excelBtn").click(function () {
 
 function Logout() {
     $.ajax({
-
         url: "/CMEUserLogOut/DashADLogout",
-
         type: "POST",
-
         data: {
-
             code: srNo,
-
             ipAddress: loginIP,
-
             port: panelPort
-
         },
-
         success: function (response) {
-
             if (response.success) {
-
                 alert(response.message);
-
             }
             else {
-
                 alert(response.message);
-
             }
-
         },
-
         error: function () {
-
             alert("Server Error");
-
         }
-
     });
 }

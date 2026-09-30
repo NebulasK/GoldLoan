@@ -104,47 +104,57 @@ $("#excelBtn").click(function () {
     // Save original HTML
     const originalHtml = btn.html();
 
+    // Excel Formula Injection Protection
+    function sanitizeExcelValue(value) {
+
+        if (value === null || value === undefined) {
+            return "";
+        }
+
+        const str = String(value);
+        const trimmed = str.trimStart();
+
+        if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
+            return "'" + str;
+        }
+
+        return str;
+    }
+
     // Show loading state
     btn.prop("disabled", true);
-    btn.html(`
-        <span class="spinner-border spinner-border-sm me-1"></span>
-        Downloading...
-    `);
+    btn.html(`        <span class="spinner-border spinner-border-sm me-1"></span>        Downloading...    `);
 
     setTimeout(() => {
-       const excelData = tableData.map(item => ({
-            "Site": String(item.siteName ?? ""),
-            "PanelID": String(item.panel_Id ?? ""),
-            "ATM ID": String(item.atM1Id ?? ""),
-            "Total Online": String(item.toT_ONLINE ?? ""),
-            "Total Offline": String(item.toT_OFFLINE ?? ""),
-            "Total Scan": String(item.total_Scans ?? ""),
-            "Online %": String(item.onlinE_PERC ?? ""),
-            "Offline %": String(item.offlinE_PERC ?? "")
+
+        const excelData = tableData.map(item => ({
+            "Site": sanitizeExcelValue(item.siteName),
+            "PanelID": sanitizeExcelValue(item.panel_Id),
+            "ATM ID": sanitizeExcelValue(item.atM1Id),
+            "Total Online": sanitizeExcelValue(item.toT_ONLINE),
+            "Total Offline": sanitizeExcelValue(item.toT_OFFLINE),
+            "Total Scan": sanitizeExcelValue(item.total_Scans),
+            "Online %": sanitizeExcelValue(item.onlinE_PERC),
+            "Offline %": sanitizeExcelValue(item.offlinE_PERC)
         }));
 
         const worksheet = XLSX.utils.json_to_sheet(excelData);
 
+        // Force all worksheet cells to string type
         Object.keys(worksheet).forEach(cell => {
 
-            if (cell.startsWith('!'))
+            if (cell.startsWith("!")) {
                 return;
+            }
 
-            worksheet[cell].t = 's';
+            worksheet[cell].t = "s";
         });
 
         const workbook = XLSX.utils.book_new();
 
-        XLSX.utils.book_append_sheet(
-            workbook,
-            worksheet,
-            "Site Network Status"
-        );
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Site Network Status");
 
-        XLSX.writeFile(
-            workbook,
-            `SiteNetworkStatusData_${new Date().toISOString().split('T')[0]}.xlsx`
-        );
+        XLSX.writeFile(workbook, `SiteNetworkStatusData_${new Date().toISOString().split('T')[0]}.xlsx`);
 
         // Restore button
         btn.prop("disabled", false);

@@ -36,8 +36,7 @@ document.getElementById("portalStatus").addEventListener("change", function () {
 
 function getPortalValue() {
     let selectedPortalValue = document.getElementById("portalStatus").value;
-    if (selectedPortalValue === "All")
-    {
+    if (selectedPortalValue === "All") {
         selectedPortalValue = "'Test,Qc,Live,Dismantle,Service,Low Priority'";
         MultiSingle = "Multi";
     } else {
@@ -52,7 +51,7 @@ function Update(srNo) {
 }
 
 function loadTable() {
-    getPortalValue(); 
+    getPortalValue();
     let table = $('#ListSiteTable').DataTable();
     $.ajax({
         url: '/Site/GetListSiteData?t=' + new Date().getTime(),
@@ -142,7 +141,7 @@ function loadTable() {
         }
     });
 }
-
+// Generate Excel
 $("#excelBtn").click(function () {
 
     if (!tableData || tableData.length === 0) {
@@ -155,79 +154,88 @@ $("#excelBtn").click(function () {
     // Save original HTML
     const originalHtml = btn.html();
 
+    // Excel Formula Injection Protection
+    function sanitizeExcelValue(value) {
+
+        if (value === null || value === undefined) {
+            return "";
+        }
+
+        const str = String(value);
+        const trimmed = str.trimStart();
+
+        if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
+            return "'" + str;
+        }
+
+        return str;
+    }
+
     // Show loading state
     btn.prop("disabled", true);
-    btn.html(`
-        <span class="spinner-border spinner-border-sm me-1"></span>
-        Downloading...
-    `);
+    btn.html(`        <span class="spinner-border spinner-border-sm me-1"></span>        Downloading...    `);
+
     setTimeout(() => {
 
         const excelData = tableData.map(item => ({
-            "SrNo": String(item.srNo ?? ""),
-            "Client": String(item.clientName ?? ""),
-            "Status": String(item.underMaintainance ?? ""),
-            "Site Name": String(item.siteName ?? ""),
-            "Branch Code": String(item.branch_Code ?? ""),
-            "Address": String(item.address ?? ""),
-            "Branch Two Way Number": String(item.twoWayNumber ?? ""),
-            "State": String(item.state ?? ""),
-            "Zone": String(item.zone ?? ""),
-            "City": String(item.city ?? ""),
-            "ATM Two Way Number": String(item.twoWayNumber2 ?? ""),
-            "Contact Person": String(item.contactName ?? ""),
-            "Contact No": String(item.contactNumber ?? ""),
-            "DVR Model": String(item.dvR_Model ?? ""),
-            "DVR IP": String(item.dvR_IP ?? ""),
-            "DVR Password": String(item.dvR_Pass ?? ""),
-            "Panel ID": String(item.panel_ID ?? ""),
-            "Email": String(item.emailID ?? ""),
-            "PinCode": String(item.pincode ?? ""),
-            "Panel Type": String(item.panelType ?? ""),
-            "Panel Port": String(item.panelPort ?? ""),
-            "Panel Model": String(item.panelModel ?? ""),
-            "Site ID": String(item.siteID ?? ""),
-            "CRA Company": String(item.craCompany ?? ""),
-            "HK Company": String(item.hkCompany ?? ""),
-            "ATM 1 ID": String(item.atM1ID ?? ""),
-            "ATM 2 ID": String(item.atM2ID ?? ""),
-            "Router Name": String(item.routerName ?? ""),
-            "Router Serial Number": String(item.routerSrNo ?? ""),
-            "DVR Serial Number": String(item.dvrSrNo ?? ""),
-            "Router Connection Number": String(item.routerConnNo ?? ""),
-            "Router SIM Name": String(item.simName ?? ""),
-            "Router SIM ICCID Number": String(item.simiccidNo ?? ""),
-            "Customer Live Date": String(item.customer_LiveDate ?? ""),
-            "Remark": String(item.remark ?? ""),
-            "Site ID2": String(item.siteID2 ?? ""),
-            "Account Number": String(item.accountNumber ?? ""),
-            "Latitude": String(item.latitude ?? ""),
-            "Longitude": String(item.longitude ?? ""),
-            "Phase": String(item.phase ?? "")
+            "SrNo": sanitizeExcelValue(item.srNo),
+            "Client": sanitizeExcelValue(item.clientName),
+            "Status": sanitizeExcelValue(item.underMaintainance),
+            "Site Name": sanitizeExcelValue(item.siteName),
+            "Branch Code": sanitizeExcelValue(item.branch_Code),
+            "Address": sanitizeExcelValue(item.address),
+            "Branch Two Way Number": sanitizeExcelValue(item.twoWayNumber),
+            "State": sanitizeExcelValue(item.state),
+            "Zone": sanitizeExcelValue(item.zone),
+            "City": sanitizeExcelValue(item.city),
+            "ATM Two Way Number": sanitizeExcelValue(item.twoWayNumber2),
+            "Contact Person": sanitizeExcelValue(item.contactName),
+            "Contact No": sanitizeExcelValue(item.contactNumber),
+            "DVR Model": sanitizeExcelValue(item.dvR_Model),
+            "DVR IP": sanitizeExcelValue(item.dvR_IP),
+            "DVR Password": sanitizeExcelValue(item.dvR_Pass),
+            "Panel ID": sanitizeExcelValue(item.panel_ID),
+            "Email": sanitizeExcelValue(item.emailID),
+            "PinCode": sanitizeExcelValue(item.pincode),
+            "Panel Type": sanitizeExcelValue(item.panelType),
+            "Panel Port": sanitizeExcelValue(item.panelPort),
+            "Panel Model": sanitizeExcelValue(item.panelModel),
+            "Site ID": sanitizeExcelValue(item.siteID),
+            "CRA Company": sanitizeExcelValue(item.craCompany),
+            "HK Company": sanitizeExcelValue(item.hkCompany),
+            "ATM 1 ID": sanitizeExcelValue(item.atM1ID),
+            "ATM 2 ID": sanitizeExcelValue(item.atM2ID),
+            "Router Name": sanitizeExcelValue(item.routerName),
+            "Router Serial Number": sanitizeExcelValue(item.routerSrNo),
+            "DVR Serial Number": sanitizeExcelValue(item.dvrSrNo),
+            "Router Connection Number": sanitizeExcelValue(item.routerConnNo),
+            "Router SIM Name": sanitizeExcelValue(item.simName),
+            "Router SIM ICCID Number": sanitizeExcelValue(item.simiccidNo),
+            "Customer Live Date": sanitizeExcelValue(item.customer_LiveDate),
+            "Remark": sanitizeExcelValue(item.remark),
+            "Site ID2": sanitizeExcelValue(item.siteID2),
+            "Account Number": sanitizeExcelValue(item.accountNumber),
+            "Latitude": sanitizeExcelValue(item.latitude),
+            "Longitude": sanitizeExcelValue(item.longitude),
+            "Phase": sanitizeExcelValue(item.phase)
         }));
 
         const worksheet = XLSX.utils.json_to_sheet(excelData);
 
+        // Force all worksheet cells to string type
         Object.keys(worksheet).forEach(cell => {
 
-            if (cell.startsWith('!'))
+            if (cell.startsWith('!')) {
                 return;
-
+            }
             worksheet[cell].t = 's';
         });
 
         const workbook = XLSX.utils.book_new();
 
-        XLSX.utils.book_append_sheet(
-            workbook,
-            worksheet,
-            "List Site Data"
-        );
+        XLSX.utils.book_append_sheet(workbook, worksheet, "List Site Data");
 
-        XLSX.writeFile(
-            workbook,
-            `ListSiteData_${new Date().toISOString().split('T')[0]}.xlsx`
-        );
+        XLSX.writeFile(workbook, `ListSiteData_${new Date().toISOString().split('T')[0]}.xlsx`);
 
         // Restore button
         btn.prop("disabled", false);

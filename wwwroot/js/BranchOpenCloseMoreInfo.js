@@ -2,11 +2,8 @@
 var clientName = sessionStorage.getItem("MoreInfoClientName");
 
 $(document).ready(function () {
-    $("#headerCN").html(
-        '<i class="bi bi-lock" style="font-size:25px;color:#f59e0b;"></i>' + 'Branch Details - ' + clientName
-    );
+    $("#headerCN").html('<i class="bi bi-lock" style="font-size:25px;color:#f59e0b;"></i>' + 'Branch Details - ' + clientName);
     loadDVRData();
-
 });
 
 function loadDVRData() {
@@ -79,44 +76,75 @@ $("#excelBtn").click(function () {
 
     // Show loading state
     btn.prop("disabled", true);
-    btn.html(`
-        <span class="spinner-border spinner-border-sm me-1"></span>
-        Downloading...
-    `);
+    btn.html(`        <span class="spinner-border spinner-border-sm me-1"></span>        Downloading...    `);
 
     setTimeout(() => {
 
+        // =====================================================
+        // Excel / CSV Formula Injection Protection
+        // =====================================================
+        function sanitizeExcelValue(value) {
+
+            if (value === null || value === undefined) {
+                return "";
+            }
+
+            const str = String(value);
+
+            // Check after removing leading whitespace
+            const trimmed = str.trimStart();
+
+            // Prevent Excel from interpreting the value as a formula
+            if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
+                return "'" + str;
+            }
+
+            return str;
+        }
+
+        // =====================================================
+        // Prepare Excel Data
+        // =====================================================
         const excelData = tableData.map(item => ({
-            "Branch Name": String(item.location ?? ""),
-            "Standard Time": String(item.openTime ?? ""),
-            "Branch Open/Close Time": String(item.closeTime ?? ""),
-            "Remark": String(item.remark ?? "")
+            "Branch Name": sanitizeExcelValue(item.location),
+            "Standard Time": sanitizeExcelValue(item.openTime),
+            "Branch Open/Close Time": sanitizeExcelValue(item.closeTime),
+            "Remark": sanitizeExcelValue(item.remark)
         }));
 
+        // =====================================================
+        // Create Worksheet
+        // =====================================================
         const worksheet = XLSX.utils.json_to_sheet(excelData);
 
+        // =====================================================
+        // Force all worksheet cells to TEXT
+        // =====================================================
         Object.keys(worksheet).forEach(cell => {
 
-            if (cell.startsWith('!'))
+            // Skip SheetJS metadata cells
+            if (cell.startsWith("!")) {
                 return;
+            }
 
-            worksheet[cell].t = 's';
+            worksheet[cell].t = "s";
         });
 
+        // =====================================================
+        // Create Workbook
+        // =====================================================
         const workbook = XLSX.utils.book_new();
 
-        XLSX.utils.book_append_sheet(
-            workbook,
-            worksheet,
-            "Branch Open Close Data"
-        );
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Branch Open Close Data");
 
-        XLSX.writeFile(
-            workbook,
-            `BranchOpenCloseData_${new Date().toISOString().split('T')[0]}.xlsx`
-        );
+        // =====================================================
+        // Download Excel File
+        // =====================================================
+        XLSX.writeFile(workbook, `BranchOpenCloseData_${new Date().toISOString().split("T")[0]}.xlsx`);
 
-        // Restore button
+        // =====================================================
+        // Restore Button
+        // =====================================================
         btn.prop("disabled", false);
         btn.html(originalHtml);
 

@@ -1,4 +1,5 @@
-﻿using ICMS.Services;
+﻿using ICMS.Filters;
+using ICMS.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using System.Data;
@@ -6,9 +7,12 @@ using System.Data.SqlClient;
 using System.Diagnostics;
 using System.Linq;
 using System.Xml.Linq;
+using ICMS.Filters;
+
 
 namespace ICMS.Controllers
 {
+    //[TokenAuthorize]
     public class DashboardController : Controller
     {
         private readonly ClientService _clientService;

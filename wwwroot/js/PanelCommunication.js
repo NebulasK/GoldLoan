@@ -3,8 +3,7 @@ let SensorAlarmGLOB = "";
 let PanelStatusGLOB = "";
 let SensorOprationReq = false;
 
-$(document).ready(function ()
-{
+$(document).ready(function () {
     let today = new Date().toISOString().split('T')[0];
     let savedClient = sessionStorage.getItem("selectedClient");
 
@@ -28,8 +27,7 @@ $("#clientDropdown").change(function () {
 
 });
 
-$("#fromDate, #toDate").change(function ()
-{
+$("#fromDate, #toDate").change(function () {
 
     let fromDate = $("#fromDate").val();
     let toDate = $("#toDate").val();
@@ -40,8 +38,7 @@ $("#fromDate, #toDate").change(function ()
     }
 
     // Validate date range
-    if (new Date(fromDate) > new Date(toDate))
-    {
+    if (new Date(fromDate) > new Date(toDate)) {
         alert("From Date is bigger than To Date!");
         return;
     }
@@ -54,23 +51,20 @@ $("#showBtn").click(function () {
     var fromDate = new Date($("#fromDate").val());
     var toDate = new Date($("#toDate").val());
 
-    if (fromDate > toDate)
-    {
+    if (fromDate > toDate) {
         alert("From Date is bigger than To Date!");
         return false;
     }
 
-     LoadPanelInfo().done(function ()
-    {
+    LoadPanelInfo().done(function () {
         // ONLY CHANGE:// Get Panel ID from lblPanelID
         var panelid = $("#lblPanelID").text().trim();
-         //console.log("Panel ID from lblPanelID:", panelid);
+        //console.log("Panel ID from lblPanelID:", panelid);
 
-         if (!panelid)
-         {
+        if (!panelid) {
             alert("Panel ID not found.");
             return;
-         }
+        }
 
         loadTable();
 
@@ -177,8 +171,7 @@ function LoadSiteList() {
     });
 }
 
-function LoadPanelList()
-{
+function LoadPanelList() {
 
     var clientSite = $("#clientDropdown").val();
 
@@ -313,8 +306,7 @@ function ARMDISARMStatusSite() {
     });
 }
 
-function loadTable()
-{
+function loadTable() {
     let table = $('#PanelTable').DataTable();
 
     $.ajax({
@@ -342,8 +334,7 @@ function loadTable()
             table.search('').draw();
         },
 
-        success: function (response)
-        {
+        success: function (response) {
 
             tableData = response; // Save for Excel export
 
@@ -399,65 +390,87 @@ $("#excelBtn").click(function () {
 
     // Show loading state
     btn.prop("disabled", true);
-    btn.html(`
-        <span class="spinner-border spinner-border-sm me-1"></span>
-        Downloading...
-    `);
+    btn.html(`        <span class="spinner-border spinner-border-sm me-1"></span>        Downloading...    `);
 
     setTimeout(() => {
 
-        const excelData = tableData.map(item => ({
-            "SR No": String(item.srno ?? ""),
-            "Msg From": String(item.msgf ?? ""),
-            "Type": String(item.type ?? ""),
-            "Zone": String(item.zone ?? ""),
-            "Mac ID": String(item.macid ?? ""),
-            "Panel IP": String(item.panelip ?? ""),
-            "Msg Received Date": String(item.mrd ?? ""),
-            "Message": String(item.message ?? ""),
-            "Panel Model": String(item.panelmodel ?? ""),
-            "Message  DateTime": String(item.mdt ?? ""),
-            "Alarm Code": String(item.alaramcode ?? ""),
-            "Alarm Desc": String(item.alarmdesc ?? ""),
-            "Receive  Port": String(item.rport ?? "")
+        // =====================================================
+        // Excel / CSV Formula Injection Protection
+        // =====================================================
+        function sanitizeExcelValue(value) {
 
-            
+            if (value === null || value === undefined) {
+                return "";
+            }
+
+            const str = String(value);
+
+            // Check after removing leading whitespace
+            const trimmed = str.trimStart();
+
+            // Prevent Excel from interpreting the value as a formula
+            if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
+                // Prefix with apostrophe so Excel treats it as text
+                return "'" + str;
+            }
+
+            return str;
+        }
+
+        // =====================================================
+        // Prepare Excel Data
+        // =====================================================
+        const excelData = tableData.map(item => ({
+            "SR No": sanitizeExcelValue(item.srno),
+            "Msg From": sanitizeExcelValue(item.msgf),
+            "Type": sanitizeExcelValue(item.type),
+            "Zone": sanitizeExcelValue(item.zone),
+            "Mac ID": sanitizeExcelValue(item.macid),
+            "Panel IP": sanitizeExcelValue(item.panelip),
+            "Msg Received Date": sanitizeExcelValue(item.mrd),
+            "Message": sanitizeExcelValue(item.message),
+            "Panel Model": sanitizeExcelValue(item.panelmodel),
+            "Message  DateTime": sanitizeExcelValue(item.mdt),
+            "Alarm Code": sanitizeExcelValue(item.alaramcode),
+            "Alarm Desc": sanitizeExcelValue(item.alarmdesc),
+            "Receive  Port": sanitizeExcelValue(item.rport)
         }));
 
+        // =====================================================
+        // Create Worksheet
+        // =====================================================
         const worksheet = XLSX.utils.json_to_sheet(excelData);
 
+        // =====================================================
+        // Force all worksheet cells to TEXT
+        // =====================================================
         Object.keys(worksheet).forEach(cell => {
 
-            if (cell.startsWith('!'))
+            // Skip SheetJS metadata
+            if (cell.startsWith("!")) {
                 return;
+            }
 
-            worksheet[cell].t = 's';
+            worksheet[cell].t = "s";
         });
 
+        // =====================================================
+        // Create Workbook
+        // =====================================================
         const workbook = XLSX.utils.book_new();
 
-        XLSX.utils.book_append_sheet(
-            workbook,
-            worksheet,
-            "Panel Communication Data"
-        );
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Panel Communication Data");
 
-        XLSX.writeFile(
-            workbook,
-            `PanelCommunicationData_${new Date().toISOString().split('T')[0]}.xlsx`
-        );
+        // =====================================================
+        // Download Excel File
+        // =====================================================
+        XLSX.writeFile(workbook, `PanelCommunicationData_${new Date().toISOString().split("T")[0]}.xlsx`);
 
-        // Restore button
+        // =====================================================
+        // Restore Button
+        // =====================================================
         btn.prop("disabled", false);
         btn.html(originalHtml);
 
     }, 300);
 });
-
-
-
-
-
-
-
-

@@ -10,7 +10,7 @@ $(document).ready(function () {
     }
 
     loadDVRReportCountData();
-    
+
 
     //table = $('#DVRReportTable').DataTable({
     //    pageLength: 10,
@@ -30,8 +30,7 @@ $(document).ready(function () {
 });
 
 
-$("#clientDropdown").change(function ()
-{
+$("#clientDropdown").change(function () {
 
     sessionStorage.setItem("selectedClient", $(this).val());
 
@@ -67,8 +66,7 @@ function loadDVRReportCountData() {
     });
 }
 
-function loadDVRReportData()
-{
+function loadDVRReportData() {
     let table = $('#DVRReportTable').DataTable();
     //console.log($("#clientDropdown").val());
     $.ajax({
@@ -77,7 +75,7 @@ function loadDVRReportData()
         cache: false,
         data:
         {
-            clientCode: $("#clientDropdown").val()  
+            clientCode: $("#clientDropdown").val()
         },
 
         headers: {
@@ -92,8 +90,7 @@ function loadDVRReportData()
             table.search('').draw();
         },
 
-        success: function (response)
-        {
+        success: function (response) {
 
             tableData = response; // Save for Excel export
 
@@ -143,8 +140,7 @@ function loadDVRReportData()
     });
 }
 
-$("#excelBtn").click(function ()
-{
+$("#excelBtn").click(function () {
 
     if (!tableData || tableData.length === 0) {
         alert("No data available.");
@@ -156,60 +152,69 @@ $("#excelBtn").click(function ()
     // Save original HTML
     const originalHtml = btn.html();
 
+    // Excel Formula Injection Protection
+    function sanitizeExcelValue(value) {
+
+        if (value === null || value === undefined) {
+            return "";
+        }
+
+        const str = String(value);
+        const trimmed = str.trimStart();
+
+        if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
+            return "'" + str;
+        }
+
+        return str;
+    }
+
     // Show loading state
     btn.prop("disabled", true);
-    btn.html(`
-        <span class="spinner-border spinner-border-sm me-1"></span>
-        Downloading...
-    `);
+    btn.html(`        <span class="spinner-border spinner-border-sm me-1"></span>        Downloading...    `);
 
     setTimeout(() => {
 
         const excelData = tableData.map(item => ({
-            "Sr.No": String(item.srNo1 ?? ""),
-            "Site Name": String(item.location ?? ""),
-            "DVR Name": String(item.dvR_Name ?? ""),
-            "DVR IP": String(item.dvrip ?? ""),
-            "Panel ID": String(item.panel_ID ?? ""),
-            "ATM ID": String(item.atM1ID ?? ""),
-            "DVR Status": String(item.dvrStatus1 ?? ""),
-            "Panel Status": String(item.panel_Status ?? ""),
-            "HDD Status": String(item.hddStatus1 ?? ""),
-            "Last DVR Communication": String(item.last_Login_Sucess ?? ""),
-            "Last Panel Communication": String(item.lastPanelUpdate ?? ""),
-            "Last Scanned": String(item.lastUpdate1 ?? ""),
-            "Alternate DVRIP": String(item.alternate_DVRIP_1 ?? ""),
-            "Current DVRIP": String(item.current_DVRIP ?? ""),
-            "Branch Code": String(item.branch_Code ?? ""),
-            "State": String(item.stateName ?? ""),
-            "Zone": String(item.zone ?? ""),
-            "ATM 2 ID": String(item.atM2ID ?? ""),
-            "Site ID": String(item.siteId ?? ""),
-            "Site ID2": String(item.siteId2 ?? "")
+            "Sr.No": sanitizeExcelValue(item.srNo1),
+            "Site Name": sanitizeExcelValue(item.location),
+            "DVR Name": sanitizeExcelValue(item.dvR_Name),
+            "DVR IP": sanitizeExcelValue(item.dvrip),
+            "Panel ID": sanitizeExcelValue(item.panel_ID),
+            "ATM ID": sanitizeExcelValue(item.atM1ID),
+            "DVR Status": sanitizeExcelValue(item.dvrStatus1),
+            "Panel Status": sanitizeExcelValue(item.panel_Status),
+            "HDD Status": sanitizeExcelValue(item.hddStatus1),
+            "Last DVR Communication": sanitizeExcelValue(item.last_Login_Sucess),
+            "Last Panel Communication": sanitizeExcelValue(item.lastPanelUpdate),
+            "Last Scanned": sanitizeExcelValue(item.lastUpdate1),
+            "Alternate DVRIP": sanitizeExcelValue(item.alternate_DVRIP_1),
+            "Current DVRIP": sanitizeExcelValue(item.current_DVRIP),
+            "Branch Code": sanitizeExcelValue(item.branch_Code),
+            "State": sanitizeExcelValue(item.stateName),
+            "Zone": sanitizeExcelValue(item.zone),
+            "ATM 2 ID": sanitizeExcelValue(item.atM2ID),
+            "Site ID": sanitizeExcelValue(item.siteId),
+            "Site ID2": sanitizeExcelValue(item.siteId2)
         }));
 
         const worksheet = XLSX.utils.json_to_sheet(excelData);
 
+        // Force all worksheet cells to string type
         Object.keys(worksheet).forEach(cell => {
 
-            if (cell.startsWith('!'))
+            if (cell.startsWith("!")) {
                 return;
+            }
 
-            worksheet[cell].t = 's';
+            worksheet[cell].t = "s";
         });
 
         const workbook = XLSX.utils.book_new();
 
-        XLSX.utils.book_append_sheet(
-            workbook,
-            worksheet,
-            "DVR Report Data"
-        );
+        XLSX.utils.book_append_sheet(workbook, worksheet, "DVR Report Data");
 
-        XLSX.writeFile(
-            workbook,
-            `DVRReportData_${new Date().toISOString().split('T')[0]}.xlsx`
-        );
+        XLSX.writeFile(workbook, `DVRReportData_${new Date().toISOString().split('T')[0]}.xlsx`);
 
         // Restore button
         btn.prop("disabled", false);
@@ -217,4 +222,3 @@ $("#excelBtn").click(function ()
 
     }, 300);
 });
-

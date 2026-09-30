@@ -2,7 +2,6 @@
 let ClientName;
 
 $(document).ready(function () {
-
     loadTable();
 });
 
@@ -15,12 +14,7 @@ $("#ZoneConfigurationAddBtn").click(function () {
 
 // Edit Button
 function Update(srNo, client, panelModel, panelType) {
-    const params = new URLSearchParams({
-        id: srNo,
-        client: client,
-        panelModel: panelModel,
-        panelType: panelType
-    });
+    const params = new URLSearchParams({ id: srNo, client: client, panelModel: panelModel, panelType: panelType });
     sessionStorage.setItem("EditUserCode", srNo);
     window.location.href = "/ZoneConfiguration/ZoneConfigurationAddEdit?" + params.toString();
 }
@@ -37,14 +31,12 @@ function loadTable() {
             'Pragma': 'no-cache',
             'Expires': '0'
         },
-
         beforeSend: function () {
             $("#pageLoader").css("display", "flex");
 
             table.clear().draw();
             table.search('').draw();
         },
-
         success: function (response) {
             tableData = response; // Save for Excel export
             if (!response || response.length === 0) {
@@ -63,11 +55,9 @@ function loadTable() {
             table.rows.add(rows);
             table.draw(false);
         },
-
         error: function () {
             alert("Error loading data");
         },
-
         complete: function () {
             $("#pageLoader").hide();
         }
@@ -76,58 +66,49 @@ function loadTable() {
 
 // Generate Excel
 $("#excelBtn").click(function () {
-
     if (!tableData || tableData.length === 0) {
         alert("No data available.");
         return;
     }
-
     const btn = $(this);
-
     // Save original HTML
     const originalHtml = btn.html();
+    // Excel Formula Injection Protection
+    function sanitizeExcelValue(value) {
+        if (value === null || value === undefined) {
+            return "";
+        }
+        const str = String(value);
+        const trimmed = str.trimStart();
+        if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
+            return "'" + str;
+        }
+        return str;
+    }
 
     // Show loading state
     btn.prop("disabled", true);
-    btn.html(`
-        <span class="spinner-border spinner-border-sm me-1"></span>
-        Downloading...
-    `);
+    btn.html(`<span class="spinner-border spinner-border-sm me-1"></span>Downloading...`);
     setTimeout(() => {
-
         const excelData = tableData.map(item => ({
-            "Entry Date": String(item.entrydatE1 ?? ""),
-            "Client Site": String(item.clientsite ?? ""),
-            "Panel Model": String(item.paneL_MODEL ?? ""),
-            "Panel Type": String(item.name ?? "")
+            "Entry Date": sanitizeExcelValue(item.entrydatE1),
+            "Client Site": sanitizeExcelValue(item.clientsite),
+            "Panel Model": sanitizeExcelValue(item.paneL_MODEL),
+            "Panel Type": sanitizeExcelValue(item.name)
         }));
-
         const worksheet = XLSX.utils.json_to_sheet(excelData);
-
+        // Force all worksheet cells to string type
         Object.keys(worksheet).forEach(cell => {
-
-            if (cell.startsWith('!'))
+            if (cell.startsWith('!')) {
                 return;
-
+            }
             worksheet[cell].t = 's';
         });
-
         const workbook = XLSX.utils.book_new();
-
-        XLSX.utils.book_append_sheet(
-            workbook,
-            worksheet,
-            "Zone Configuration List"
-        );
-
-        XLSX.writeFile(
-            workbook,
-            `ZoneConfiguration_${new Date().toISOString().split('T')[0]}.xlsx`
-        );
-
-       // Restore button
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Zone Configuration List");
+        XLSX.writeFile(workbook, `ZoneConfiguration_${new Date().toISOString().split('T')[0]}.xlsx`);
+        // Restore button
         btn.prop("disabled", false);
         btn.html(originalHtml);
-
     }, 300);
 });

@@ -74,7 +74,6 @@ function LoadPanelHeartBeatReport() {
         }
     });
 }
-
 $("#excelBtn").click(function () {
 
     if (!tableData || tableData.length === 0) {
@@ -87,51 +86,60 @@ $("#excelBtn").click(function () {
     // Save original HTML
     const originalHtml = btn.html();
 
+    // Excel Formula Injection Protection
+    function sanitizeExcelValue(value) {
+
+        if (value === null || value === undefined) {
+            return "";
+        }
+
+        const str = String(value);
+        const trimmed = str.trimStart();
+
+        if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
+            return "'" + str;
+        }
+
+        return str;
+    }
+
     // Show loading state
     btn.prop("disabled", true);
-    btn.html(`
-        <span class="spinner-border spinner-border-sm me-1"></span>
-        Downloading...
-    `);
+    btn.html(`        <span class="spinner-border spinner-border-sm me-1"></span>        Downloading...    `);
 
     setTimeout(() => {
 
         const excelData = tableData.map(item => ({
-            "Panel Number": String(item.panel_ID ?? ""),
-            "Client": String(item.client_Site ?? ""),
-            "ATM ID": String(item.atM1ID ?? ""),
-            "Site IP": String(item.dvR_IP ?? ""),
-            "Site Name": String(item.siteName ?? ""),
-            "City": String(item.city ?? ""),
-            "State": String(item.stateName ?? ""),
-            "Status": String(item.strSTATUS ?? ""),
-            "LastOnlineDateTime": String(item.last_Updated1 ?? ""),
-            "PanelMake": String(item.panelType ?? ""),
-            "DateTime": String(item.currentDate ?? "")
+            "Panel Number": sanitizeExcelValue(item.panel_ID),
+            "Client": sanitizeExcelValue(item.client_Site),
+            "ATM ID": sanitizeExcelValue(item.atM1ID),
+            "Site IP": sanitizeExcelValue(item.dvR_IP),
+            "Site Name": sanitizeExcelValue(item.siteName),
+            "City": sanitizeExcelValue(item.city),
+            "State": sanitizeExcelValue(item.stateName),
+            "Status": sanitizeExcelValue(item.strSTATUS),
+            "LastOnlineDateTime": sanitizeExcelValue(item.last_Updated1),
+            "PanelMake": sanitizeExcelValue(item.panelType),
+            "DateTime": sanitizeExcelValue(item.currentDate)
         }));
 
         const worksheet = XLSX.utils.json_to_sheet(excelData);
 
+        // Force all worksheet cells to string type
         Object.keys(worksheet).forEach(cell => {
 
-            if (cell.startsWith('!'))
+            if (cell.startsWith("!")) {
                 return;
+            }
 
-            worksheet[cell].t = 's';
+            worksheet[cell].t = "s";
         });
 
         const workbook = XLSX.utils.book_new();
 
-        XLSX.utils.book_append_sheet(
-            workbook,
-            worksheet,
-            "Panel HeartBeat Report"
-        );
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Panel HeartBeat Report");
 
-        XLSX.writeFile(
-            workbook,
-            `PanelHeartBeatReportData_${new Date().toISOString().split('T')[0]}.xlsx`
-        );
+        XLSX.writeFile(workbook, `PanelHeartBeatReportData_${new Date().toISOString().split('T')[0]}.xlsx`);
 
         // Restore button
         btn.prop("disabled", false);
