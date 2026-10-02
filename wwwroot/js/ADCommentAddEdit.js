@@ -2,20 +2,18 @@
 let editUserCode;
 // Save Update button hide show
 $(document).ready(function () {
-
     editUserCode = sessionStorage.getItem("EditUserCode");
     if (editUserCode) {
         $("#saveBtn").html('<i class="bi bi-save"></i> Update');
         loadData(editUserCode);
-    }
-    else {
+    } else {
         $("#saveBtn").html('<i class="bi bi-save"></i> Save');
     }
 });
 
 // Save Edit Button Click
 $("#saveBtn").click(function () {
-        ADCommentAdd();
+    ADCommentAdd();
 });
 
 // Cancel button click
@@ -26,24 +24,21 @@ $("#cancelBtn").click(function () {
 // Load code wise data
 function loadData(editUserCode) {
     $.ajax({
-        url:  "/ADComment/GetADCommentData",
+        url: "/ADComment/GetADCommentData",
         type: "GET",
         data: {
             code: editUserCode
         },
         success: function (res) {
             $("#txtComment").val(res[0].comments)
-            $("input[name='activate'][value='" + res[0].isactive + "']")
-                    .prop("checked", true);
+            $("input[name='activate'][value='" + res[0].isactive + "']").prop("checked", true);
         }
     });
 }
 
 // Save And Update
 function ADCommentAdd() {
-
     var ADComment = $("#txtComment").val();
-
     if (ADComment == "") {
         alert("Please Enter Comment.");
         $("#txtComment").focus();
@@ -69,8 +64,7 @@ function ADCommentAdd() {
             if (res.success) {
                 alert(res.message);
                 window.location.href = "/ADComment/ADComment?t=" + new Date().getTime();
-            }
-            else {
+            } else {
                 alert(res.message);
             }
         },
@@ -80,5 +74,4 @@ function ADCommentAdd() {
 
         }
     });
-
 }

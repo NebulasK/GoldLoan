@@ -1,4 +1,5 @@
-﻿using ICMS.Models;
+﻿using DocumentFormat.OpenXml.Wordprocessing;
+using ICMS.Models;
 using ICMS.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -150,7 +151,7 @@ namespace ICMS.Controllers
                 {
                     using (SqlCommand cmd = new SqlCommand(query, con))
                     {
-                        cmd.Parameters.AddWithValue("@branchCode", branchCode) ;
+                        cmd.Parameters.AddWithValue("@branchCode", branchCode);
 
 
                         await con.OpenAsync();
@@ -299,131 +300,245 @@ namespace ICMS.Controllers
                                 SITENAME = rdr["SiteName"].ToString(),
                                 BRANCHCODE = rdr["Branch_Code"].ToString(),
                                 PANELID = rdr["PanelID"].ToString()
-
-
                             });
                         }
                     }
                 }
             }
-
             return Json(data);
         }
 
-        // Save and Update PanelConfiguration
         [HttpPost]
-        public IActionResult AddEditPanelConfiguration(string client, string panelModel, string panelType, string AlarmCode, string AlarmName, string Description, string CameraNo, string alarmType, string isCritical, string isMotion, string notifyEmail, int editUserCode, int PanelID)
+        public IActionResult CheckAlarmCodeIsUniquePanel(string ClientSite, string PanelModelText, string PanelType, string Alarm_Code, string PanelID)
         {
             try
             {
-                string query = @"select  Alarm_Code from AlarmMasterDetailPanel where SrNo <> @RecordNo and Alarm_Code= @AlarmCode and Client_Site =@client and PanelModel =  @panelModel and PanelType =@panelType  and PanelID =   @PanelID ";
-                string query1 = @"select  Client_Site from AlarmMasterHeader where  Client_Site =@client and PanelModel =  @panelModel  and PanelType =@panelType";
+                string connectionString = _configuration.GetConnectionString("CAMSConnection");
+                string query = @"select  Alarm_Code from AlarmMasterDetailPanel where Alarm_Code=@Alarm_Code and Client_Site =@ClientSite and PanelModel =@PanelModelText and PanelType =@PanelType  and PanelID = @PanelID";
+                using (SqlConnection con = new SqlConnection(connectionString))
+                using (SqlCommand cmd = new SqlCommand(query, con))
+                {
+                    cmd.Parameters.AddWithValue("@Alarm_code", Alarm_Code ?? "");
+                    cmd.Parameters.AddWithValue("@ClientSite", ClientSite ?? "");
+                    cmd.Parameters.AddWithValue("@PanelModelText", PanelModelText ?? "");
+                    cmd.Parameters.AddWithValue("@PanelType", PanelType ?? "");
+                    cmd.Parameters.AddWithValue("@PanelID", PanelID ?? "");
+                    if (con.State != ConnectionState.Open)
+                    {
+                        con.Open();
+                    }
+                    int count = Convert.ToInt32(cmd.ExecuteScalar());
+                    if (count > 0)
+                    {
+                        return Ok(new
+                        {
+                            success = false,
+                            isUnique = false,
+                            message = "Alarm Code already exists."
+                        });
+                    }
+                    return Ok(new
+                    {
+                        success = true,
+                        isUnique = true,
+                        message = "Alarm Code is unique."
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    success = false,
+                    isUnique = false,
+                    message = ex.Message
+                });
+            }
+        }
 
-                using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
+        [HttpPost]
+        public IActionResult CheckAlarmCodeIsUniqueEditPanel(int RecordNo, string ClientSite, string PanelModelText, string PanelType, string Alarm_Code, string PanelID)
+        {
+            try
+            {
+                string connectionString = _configuration.GetConnectionString("CAMSConnection");
+                string query = @"select  Alarm_Code from AlarmMasterDetailPanel where SrNo <> @RecordNo and Alarm_Code=@Alarm_Code and Client_Site =@ClientSite and PanelModel = @PanelModelText and PanelType =@PanelType  and PanelID = @PanelID";
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                using (SqlCommand cmd = new SqlCommand(query, conn))
+                {
+                    cmd.Parameters.AddWithValue("@RecordNo", RecordNo);
+                    cmd.Parameters.AddWithValue("@Alarm_Code", Alarm_Code ?? "");
+                    cmd.Parameters.AddWithValue("@ClientSite", ClientSite ?? "");
+                    cmd.Parameters.AddWithValue("@PanelModelText", PanelModelText ?? "");
+                    cmd.Parameters.AddWithValue("@PanelType", PanelType ?? "");
+                    cmd.Parameters.AddWithValue("@PanelID", PanelID ?? "");
+                    conn.Open();
+                    int count = Convert.ToInt32(cmd.ExecuteScalar());
+                    if (count > 0)
+                    {
+                        return Ok(new
+                        {
+                            success = true,
+                            isUnique = false,
+                            value = "1",
+                            message = "Alarm Code already exists."
+                        });
+                    }
+                    return Ok(new
+                    {
+                        success = true,
+                        isUnique = true,
+                        value = "0",
+                        message = "Alarm Code is unique."
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    success = false,
+                    isUnique = false,
+                    value = "",
+                    message = "Error while checking Alarm Code.",
+                    error = ex.Message
+                });
+            }
+        }
+
+        [HttpPost]
+        public IActionResult CheckHeaderUniquePanel(string ClientSite, string PanelModel, string PanelType, string PanelID)
+        {
+            try
+            {
+                string connectionString = _configuration.GetConnectionString("CAMSConnection");
+                string query = @"select  Client_Site from AlarmMasterHeaderPanel where  Client_Site =@ClientSite and PanelModel = @PanelModel  and PanelType =@PanelType and PanelID = @PanelID";
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                using (SqlCommand cmd = new SqlCommand(query, conn))
+                {
+                    cmd.Parameters.AddWithValue("@ClientSite", ClientSite ?? "");
+                    cmd.Parameters.AddWithValue("@PanelModel", PanelModel ?? "");
+                    cmd.Parameters.AddWithValue("@PanelType", PanelType ?? "");
+                    cmd.Parameters.AddWithValue("@PanelID", PanelID ?? "");
+                    conn.Open();
+                    int count = Convert.ToInt32(cmd.ExecuteScalar());
+                    if (count > 0)
+                    {
+                        return Ok(new
+                        {
+                            success = true,
+                            isUnique = false,
+                            value = "1",
+                            message = "Header already exists."
+                        });
+                    }
+                    return Ok(new
+                    {
+                        success = true,
+                        isUnique = true,
+                        value = "0",
+                        message = "Header is unique."
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    success = false,
+                    isUnique = false,
+                    value = "",
+                    message = "Error while checking header.",
+                    error = ex.Message
+                });
+            }
+        }
+
+        [HttpPost]
+        public IActionResult InsertAlarmMasterHeaderDetailPanel(int Header, int RefSrNoHeader, string ClientSite, string PanelModel, int PanelType, string Alarm_Code, string Alarm_Name, string Alarm_Desc, string Camera_Number, string Alarm_Type, string PanelModelText, string PanelID, string IsCritical, string IsMotion, string SendMail)
+        {
+            try
+            {
+                string connectionString = _configuration.GetConnectionString("CAMSConnection");
+                int modified = 0;
+                using (SqlConnection con = new SqlConnection(connectionString))
                 {
                     con.Open();
-
-                    using (SqlCommand cmd = new SqlCommand(query, con))
+                    // ==================================================
+                    // INSERT / GET HEADER
+                    // ==================================================
+                    if (Header == 0)
                     {
-                        cmd.Parameters.AddWithValue("@AlarmCode", AlarmCode);
-                        cmd.Parameters.AddWithValue("@client", client);
-                        cmd.Parameters.AddWithValue("@panelModel", panelModel);
-                        cmd.Parameters.AddWithValue("@panelType", panelType);
-
-                        SqlDataReader rdr = cmd.ExecuteReader();
-
-                        if (rdr.HasRows)
+                        string insertHeaderQuery = @"INSERT INTO AlarmMasterHeaderPanel (EntryDate, Client_Site, PanelModel, PanelType, PanelID) OUTPUT INSERTED.SrNoHeader VALUES (GETDATE(), @ClientSite, @PanelModel, @PanelType, @PanelID )";
+                        using (SqlCommand cmd = new SqlCommand(insertHeaderQuery, con))
                         {
-                            rdr.Close();
-
-                            return Ok(new
-                            {
-                                success = false,
-                                message = "Alarm Code already exists."
-                            });
+                            cmd.Parameters.AddWithValue("@ClientSite", ClientSite ?? "");
+                            cmd.Parameters.AddWithValue("@PanelModel", PanelModel ?? "");
+                            cmd.Parameters.AddWithValue("@PanelType", PanelType);
+                            cmd.Parameters.AddWithValue("@PanelID", PanelID ?? "");
+                            modified = Convert.ToInt32(cmd.ExecuteScalar());
                         }
-
-                        rdr.Close();
                     }
-
-                    using (SqlCommand cmd = new SqlCommand(query1, con))
+                    else
                     {
-                        cmd.Parameters.AddWithValue("@client", client);
-                        cmd.Parameters.AddWithValue("@panelModel", panelModel);
-                        cmd.Parameters.AddWithValue("@panelType", panelType);
-
-                        SqlDataReader rdr = cmd.ExecuteReader();
-
-                        if (rdr.HasRows)
+                        // ==================================================
+                        // GET EXISTING HEADER
+                        // ==================================================
+                        string getHeaderQuery = @"SELECT SrNoHeader FROM AlarmMasterHeaderPanel WHERE Client_Site = @ClientSite AND PanelModel = @PanelModel AND PanelType = @PanelType AND PanelID = @PanelID";
+                        using (SqlCommand cmd = new SqlCommand(getHeaderQuery, con))
                         {
-                            rdr.Close();
-
-                            return Ok(new
-                            {
-                                success = false,
-                                message = "data already exists."
-                            });
-                        }
-
-                        rdr.Close();
-                    }
-
-                    // Insert or Update
-                    string operation = editUserCode == 0
-                        ? @"INSERT INTO AlarmMasterHeaderPanel ( EntryDate,Client_Site,PanelModel,PanelType,PanelID) " +
-                    " output INSERTED.SrNoHeader VALUES (getDate(),@client,@PanelModel,@panelModel,@panelType) "
-                        : @"Select SrNoHeader From AlarmMasterHeaderPanel Where Client_Site=@client and PanelModel=@panelModel and PanelType=@panelType  and PanelID=@panelType";
-
-                    using (SqlCommand cmd = new SqlCommand(operation, con))
-                    {
-                        cmd.Parameters.AddWithValue("@client", client);
-                        cmd.Parameters.AddWithValue("@panelModel", panelModel);
-                        cmd.Parameters.AddWithValue("@panelType", panelType);
-
-
-                        if (editUserCode != 0)
-                        {
-                            cmd.Parameters.AddWithValue("@SrNo", editUserCode);
-                        }
-
-                        string operation1 = @"INSERT INTO AlarmMasterDetailPanel(RefSrNoHeader, Client_Site, PanelModel, PanelType, Alarm_Code, Alarm_Name, Alarm_Desc, Camera_Number, Alarm_Type, PanelID, Is_Critical, Is_Motion, Send_Mail) "" +
-                        "" VALUES (@SrNo,@client,@panelModel,@panelType,@AlarmCode,@AlarmName,@Description,@CameraNo,@alarmType,@panelType,@isCritical,@isMotion,@notifyEmail) """;
-
-                        using (SqlCommand cmd1 = new SqlCommand(operation1, con))
-                        {
-                            cmd1.Parameters.AddWithValue("@client", client);
-                            cmd1.Parameters.AddWithValue("@panelModel", panelModel);
-                            cmd1.Parameters.AddWithValue("@panelType", panelType);
-
-
-                            if (editUserCode != 0)
-                            {
-                                cmd1.Parameters.AddWithValue("@SrNo", editUserCode);
-                            }
-
-                            int rowsAffected = cmd1.ExecuteNonQuery();
-
-                            if (rowsAffected > 0)
-                            {
-                                return Ok(new
-                                {
-                                    success = true,
-                                    message = editUserCode == 0
-                                        ? "Data saved successfully."
-                                        : "Data updated successfully."
-                                });
-                            }
-                            else
+                            cmd.Parameters.AddWithValue("@ClientSite", ClientSite ?? "");
+                            cmd.Parameters.AddWithValue("@PanelModel", PanelModel ?? "");
+                            cmd.Parameters.AddWithValue("@PanelType", PanelType);
+                            cmd.Parameters.AddWithValue("@PanelID", PanelID ?? "");
+                            object result = cmd.ExecuteScalar();
+                            if (result == null || result == DBNull.Value)
                             {
                                 return Ok(new
                                 {
                                     success = false,
-                                    message = "No record was affected."
+                                    message = "Alarm Master Header not found."
                                 });
                             }
+                            modified = Convert.ToInt32(result);
                         }
-
-
+                    }
+                    // ==================================================
+                    // INSERT DETAIL
+                    // ==================================================
+                    string insertDetailQuery = @"INSERT INTO AlarmMasterDetailPanel (RefSrNoHeader, Client_Site, PanelModel, PanelType, Alarm_Code, Alarm_Name, Alarm_Desc, Camera_Number, Alarm_Type, PanelID, Is_Critical, Is_Motion, Send_Mail) VALUES (@RefSrNoHeader, @Client_Site, @PanelModel, @PanelType, @Alarm_Code, @Alarm_Name, @Alarm_Desc, @Camera_Number, @Alarm_Type, @PanelID, @IsCritical, @IsMotion, @SendMail)";
+                    using (SqlCommand cmd = new SqlCommand(insertDetailQuery, con))
+                    {
+                        cmd.Parameters.AddWithValue("@RefSrNoHeader", modified);
+                        cmd.Parameters.AddWithValue("@Client_Site", ClientSite ?? "");
+                        // Same as your old code:
+                        // Detail PanelModel uses PanelModelText
+                        cmd.Parameters.AddWithValue("@PanelModel", PanelModelText ?? "");
+                        cmd.Parameters.AddWithValue("@PanelType", PanelType);
+                        cmd.Parameters.AddWithValue("@Alarm_Code", Alarm_Code ?? "");
+                        cmd.Parameters.AddWithValue("@Alarm_Name", Alarm_Name ?? "");
+                        cmd.Parameters.AddWithValue("@Alarm_Desc", Alarm_Desc ?? "");
+                        cmd.Parameters.AddWithValue("@Camera_Number", Camera_Number ?? "");
+                        cmd.Parameters.AddWithValue("@Alarm_Type", Alarm_Type ?? "");
+                        cmd.Parameters.AddWithValue("@PanelID", PanelID ?? "");
+                        cmd.Parameters.AddWithValue("@IsCritical", IsCritical ?? "");
+                        cmd.Parameters.AddWithValue("@IsMotion", IsMotion ?? "");
+                        cmd.Parameters.AddWithValue("@SendMail", SendMail ?? "");
+                        int recordsAffected = cmd.ExecuteNonQuery();
+                        if (recordsAffected > 0)
+                        {
+                            return Ok(new
+                            {
+                                success = true,
+                                message = "Data Update Success.",
+                                RefSrNoHeader = modified
+                            });
+                        }
+                        return Ok(new
+                        {
+                            success = false,
+                            message = "No record was inserted."
+                        });
                     }
                 }
             }
@@ -432,10 +547,57 @@ namespace ICMS.Controllers
                 return StatusCode(500, new
                 {
                     success = false,
-                    message = ex.Message
+                    message = "Error while Updating Data",
+                    error = ex.Message
                 });
             }
         }
 
+        [HttpPost]
+        public IActionResult UpdateAlarmMasterDetailPanel(int RecordNo, string Alarm_Code, string Alarm_Name, string Alarm_Desc, string Camera_Number, string Alarm_Type, string IsCritical, string IsMotion, string SendMail)
+        {
+            try
+            {
+                string connectionString = _configuration.GetConnectionString("CAMSConnection");
+                string query = @"Update AlarmMasterDetailPanel set Alarm_Code=@Alarm_Code,Alarm_Name=@Alarm_Name,Alarm_Desc=@Alarm_Desc, Camera_Number=@Camera_Number,Alarm_Type=@Alarm_Type,Is_Critical=@IsCritical,Is_Motion=@IsMotion,Send_Mail=@SendMail  where SrNo = @RecordNo";
+                using (SqlConnection con = new SqlConnection(connectionString))
+                using (SqlCommand cmd = new SqlCommand(query, con))
+                {
+                    cmd.Parameters.AddWithValue("@RecordNo", RecordNo);
+                    cmd.Parameters.AddWithValue("@Alarm_Code", Alarm_Code ?? "");
+                    cmd.Parameters.AddWithValue("@Alarm_Name", Alarm_Name ?? "");
+                    cmd.Parameters.AddWithValue("@Alarm_Desc", Alarm_Desc ?? "");
+                    cmd.Parameters.AddWithValue("@Camera_Number", Camera_Number ?? "");
+                    cmd.Parameters.AddWithValue("@Alarm_Type", Alarm_Type ?? "");
+                    cmd.Parameters.AddWithValue("@IsCritical", IsCritical ?? "");
+                    cmd.Parameters.AddWithValue("@IsMotion", IsMotion ?? "");
+                    cmd.Parameters.AddWithValue("@SendMail", SendMail ?? "");
+                    con.Open();
+                    int recordsAffected = cmd.ExecuteNonQuery();
+                    if (recordsAffected > 0)
+                    {
+                        return Ok(new
+                        {
+                            success = true,
+                            message = "Data Update Success."
+                        });
+                    }
+                    return Ok(new
+                    {
+                        success = false,
+                        message = "No record found or no record was updated."
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "Error while Updating Data",
+                    error = ex.Message
+                });
+            }
+        }
     }
 }

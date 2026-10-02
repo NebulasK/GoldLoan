@@ -3,63 +3,58 @@ let editUserCode;
 let tableData = [];
 let editingSrNo = null;
 
-
 // ======================================================
 // DOCUMENT READY
 // ======================================================
 $(document).ready(function () {
-
     let savedClient = sessionStorage.getItem("selectedClient");
     const params = new URLSearchParams(window.location.search);
-
     const srNo = params.get("id");
     const client = params.get("client");
     const panelModel = params.get("PanelModelCode");
     const panelType = params.get("PanelTypeCode");
     const panelid = params.get("PanelID");
     const SiteName = params.get("SiteName");
-    const paneltype1 = params.get("paneltype")
+    const paneltype1 = params.get("paneltype");
+    const code = params.get("code");
 
     if (savedClient) {
         $("#clientDropdown").val(savedClient);
     }
-
     editUserCode = sessionStorage.getItem("EditUserCode");
 
-    if (editUserCode) {
-        $("#saveBtn").html('<i class="bi bi-save"></i> Update');
-        loadData(editUserCode);
-    }
-    else {
-        $("#saveBtn").html('<i class="bi bi-save"></i> Save');
-    }
+    Promise.all([loadPanelId(), loadPanelModel(), loadPanelType(), loadBranchCode()]).then(function () {
 
-    if (editUserCode == "" || editUserCode == null) {
-        // Enable fields
-        $("#clientDropdown").prop("disabled", false);
-        $("#panelModelDropdown").prop("disabled", false);
-        $("#panelTypeDropdown").prop("disabled", false);
-    }
-    else {
-        // Disable fields
-        $("#clientDropdown").prop("disabled", true);
-        $("#panelModelDropdown").prop("disabled", true);
-        $("#panelTypeDropdown").prop("disabled", true);
-        $("#clientDropdown").val(client);
-        $("#panelModelDropdown").val(panelModel);
-        $("#panelTypeDropdown").val(panelType);
-        $("#PanelIdDropdown").val(panelid);
-        $("#txtSiteName").val(SiteName);
-        LoadShowList(client, panelModel, paneltype1, panelid);
+        console.log("Dropdown options:", $("#panelTypeDropdown option").map(function () {
+            return {
+                value: $(this).val(),
+                text: $(this).text()
+            };
+        }).get());
 
-    }
-
-    loadPanelId();
-    loadPanelModel();
-    loadPanelType();
-    loadBranchCode();
+        if (editUserCode == "" || editUserCode == null) {
+            // Enable fields
+            $("#clientDropdown").prop("disabled", false);
+            $("#panelModelDropdown").prop("disabled", false);
+            $("#panelTypeDropdown").prop("disabled", false);
+            $("#PanelIdDropdown").prop("disabled", false);
+        } else {
+            // Disable fields
+            $("#clientDropdown").prop("disabled", true);
+            $("#panelModelDropdown").prop("disabled", true);
+            $("#panelTypeDropdown").prop("disabled", true);
+            $("#PanelIdDropdown").prop("disabled", true);
+            $("#clientDropdown").val(client);
+            $("#panelModelDropdown").val(panelModel);
+            $("#panelTypeDropdown").val(code);
+            $("#PanelIdDropdown").val(panelid);
+            $("#txtSiteName").val(SiteName);
+            LoadShowList(client, panelModel, paneltype1, panelid);
+        }
+    }).catch(function (error) {
+        console.error("Dropdown loading error:", error);
+    });
 });
-
 
 // ======================================================
 // CLIENT CHANGE
@@ -71,7 +66,6 @@ $("#clientDropdown").change(function () {
     loadPanelType();
     loadBranchCode();
 });
-
 
 // ======================================================
 // SAVE BUTTON
@@ -95,15 +89,13 @@ $("#branchCodeDropdown").change(function () {
         type: "GET",
         data: {
             branchCode: branchCode
-        },
-        success: function (response) {
+        }, success: function (response) {
             if (response && response.length > 0) {
                 $("#txtSiteName").val(response[0].siteName);
             } else {
                 $("#txtSiteName").val("");
             }
-        },
-        error: function (xhr, status, error) {
+        }, error: function (xhr, status, error) {
             console.log(error);
             alert("Unable to load Site Name.");
         }
@@ -158,8 +150,7 @@ function loadPanelModel() {
                     })
                 );
             });
-        },
-        error: function () {
+        }, error: function () {
             alert("Unable to load panel model.");
         }
     });
@@ -183,8 +174,7 @@ function loadPanelType() {
                     })
                 );
             });
-        },
-        error: function () {
+        }, error: function () {
             alert("Unable to load panel type.");
         }
     });
@@ -199,8 +189,7 @@ function loadBranchCode() {
         type: "GET",
         data: {
             clientCode: $("#clientDropdown").val()
-        },
-        success: function (response) {
+        }, success: function (response) {
             var ddl = $("#branchCodeDropdown");
             ddl.empty();
             $.each(response, function (i, item) {
@@ -228,8 +217,7 @@ function loadPanelId() {
         type: "GET",
         data: {
             clientCode: $("#clientDropdown").val()
-        },
-        success: function (response) {
+        }, success: function (response) {
             var ddl = $("#PanelIdDropdown");
             ddl.empty();
             $.each(response, function (i, item) {
@@ -240,8 +228,7 @@ function loadPanelId() {
                     })
                 );
             });
-        },
-        error: function () {
+        }, error: function () {
             alert("Unable to load panel type.");
         }
     });
@@ -267,7 +254,6 @@ function LoadShowList(clientCode, panelModel, panelType, PanelID) {
             "Pragma": "no-cache",
             "Expires": "0"
         },
-
         // --------------------------------------------------
         // BEFORE SEND
         // --------------------------------------------------
@@ -276,7 +262,6 @@ function LoadShowList(clientCode, panelModel, panelType, PanelID) {
             table.clear().draw();
             table.search("").draw();
         },
-
         // --------------------------------------------------
         // SUCCESS
         // --------------------------------------------------
@@ -304,14 +289,12 @@ function LoadShowList(clientCode, panelModel, panelType, PanelID) {
             table.rows.add(rows);
             table.draw(false);
         },
-
         // --------------------------------------------------
         // ERROR
         // --------------------------------------------------
         error: function () {
             alert("Error loading data");
         },
-
         // --------------------------------------------------
         // COMPLETE
         // --------------------------------------------------
@@ -344,20 +327,16 @@ function Update(srno) {
     let item = tableData.find(function (x) {
         return String(x.srno) === String(srno);
     });
-
     if (!item) {
         alert("Record not found.");
         return;
     }
-
     editingSrNo = srno;
-
     // Find DataTable row
     let row = table.rows().indexes().filter(function (index) {
         let rowData = table.row(index).data();
         return rowData && String(tableData[index]?.srno) === String(srno);
     });
-
     // Safer method: search all DataTable rows
     let rowIndex = -1;
     table.rows().every(function () {
@@ -440,14 +419,11 @@ function SaveRow(srno) {
             rowIndex = this.index();
         }
     });
-
     if (rowIndex === -1) {
         alert("Row not found.");
         return;
     }
-
     let rowNode = table.row(rowIndex).node();
-
     // ==================================================
     // GET VALUES
     // ==================================================
@@ -476,41 +452,42 @@ function SaveRow(srno) {
     // ==================================================
     // AJAX UPDATE
     // ==================================================
-    $.ajax({
-        url: "/PanelConfiguration/UpdatePanelConfiguration",
-        type: "POST",
-        data: {
-            SrNo: srno,
-            AlarmCode: alarmCode,
-            AlarmName: alarmName,
-            AlarmDesc: alarmDesc,
-            CameraNumber: cameraNumber,
-            AlarmType: alarmType,
-            IsCritical: isCritical,
-            IsMotion: isMotion,
-            SendMail: sendMail
-        },
 
-        success: function (res) {
-            if (res.success) {
-                alert(res.message);
-                // Reload table
-                let clientCode = $("#clientDropdown").val();
-                let panelModel = $("#panelModelDropdown option:selected").text();
-                let panelType = $("#panelTypeDropdown").val();
-                let PanelID = $("#PanelIdDropdown").val();
-
-                LoadShowList(clientCode, panelModel, panelType, PanelID);
-                editingSrNo = null;
+    CheckAlarmCodeIsUniqueEdit(srno, $("#clientDropdown").val(), $("#panelModelDropdown option:selected").text(), $("#panelTypeDropdown").val(), alarmCode, $("#PanelIdDropdown").val());
+    if (AlarmCodeCheck == 1) {
+        alert("Alarm Code already exsists.");
+    } else {
+        $.ajax({
+            url: "/PanelConfiguration/UpdateAlarmMasterDetailPanel",
+            type: "POST",
+            data: {
+                SrNo: srno,
+                AlarmCode: alarmCode,
+                AlarmName: alarmName,
+                AlarmDesc: alarmDesc,
+                CameraNumber: cameraNumber,
+                AlarmType: alarmType,
+                IsCritical: isCritical,
+                IsMotion: isMotion,
+                SendMail: sendMail
+            }, success: function (res) {
+                if (res.success) {
+                    alert(res.message);
+                    // Reload table
+                    let clientCode = $("#clientDropdown").val();
+                    let panelModel = $("#panelModelDropdown option:selected").text();
+                    let panelType = $("#panelTypeDropdown").val();
+                    let PanelID = $("#PanelIdDropdown").val();
+                    LoadShowList(clientCode, panelModel, panelType, PanelID);
+                    editingSrNo = null;
+                } else {
+                    alert(res.message);
+                }
+            }, error: function (xhr) {
+                alert("Error updating record.");
             }
-            else {
-                alert(res.message);
-            }
-        },
-        error: function (xhr) {
-            alert("Error updating record.");
-        }
-    });
+        });
+    }
 }
 
 // ======================================================
@@ -527,40 +504,30 @@ function escapeHtml(value) {
 // EXCEL EXPORT
 // ======================================================
 $("#excelBtn").click(function () {
-
     if (!tableData || tableData.length === 0) {
         alert("No data available.");
         return;
     }
-
     const btn = $(this);
     const originalHtml = btn.html();
-
     // Excel Formula Injection Protection
     function sanitizeExcelValue(value) {
-
         if (value === null || value === undefined) {
             return "";
         }
-
         const str = String(value);
         const trimmed = str.trimStart();
-
         if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
             return "'" + str;
         }
-
         return str;
     }
-
     // Show loading state
     btn.prop("disabled", true);
-    btn.html(`        <span class="spinner-border spinner-border-sm me-1"></span>        Downloading...    `);
+    btn.html(`<span class="spinner-border spinner-border-sm me-1"></span>Downloading...`);
 
     setTimeout(function () {
-
         const excelData = tableData.map(function (item) {
-
             return {
                 "Alarm Code": sanitizeExcelValue(item.alarmcode),
                 "Alarm Name": sanitizeExcelValue(item.alarmname),
@@ -572,101 +539,189 @@ $("#excelBtn").click(function () {
                 "Notify Email": sanitizeExcelValue(item.sendmail == 1 ? "Yes" : "No")
             };
         });
-
         const worksheet = XLSX.utils.json_to_sheet(excelData);
-
         // Force all worksheet cells to string type
         Object.keys(worksheet).forEach(function (cell) {
-
             if (cell.startsWith("!")) {
                 return;
             }
-
             worksheet[cell].t = "s";
         });
-
         const workbook = XLSX.utils.book_new();
-
         XLSX.utils.book_append_sheet(workbook, worksheet, "Zone Configuration Data List");
-
         XLSX.writeFile(workbook, "PanelConfigurationData_" + new Date().toISOString().split("T")[0] + ".xlsx");
-
         // Restore button
         btn.prop("disabled", false);
         btn.html(originalHtml);
-
     }, 300);
 });
-
-// ======================================================
-// LOAD CODE WISE DATA
-// ======================================================
-function loadData(editUserCode) {
-    $.ajax({
-        url: "/ADComment/GetADCommentData",
-        type: "GET",
-        data: {
-            code: editUserCode
-        },
-        success: function (res) {
-            if (!res || res.length === 0) {
-                return;
-            }
-            $("#txtComment").val(res[0].comments);
-            $("input[name='activate'][value='" + res[0].isactive + "']").prop("checked", true);
-        }
-    });
-}
-
 
 // ======================================================
 // SAVE AND UPDATE
 // ======================================================
 function AddEditPanelConfiguration() {
+
     var AlarmCode = $("#txtAlarmCode").val();
 
     if (AlarmCode == "") {
         alert("Please Enter Alarm Code.");
         $("#txtAlarmCode").focus();
         return;
+
+    } else {
+
+        CheckAlarmCodeIsUnique($("#cmbClientMaster").val(), $("#cmbPanel option:selected").text(), $("#cmbPanelType").val(), $("#txtCode").val(), $("#PanelIdDropdown").val());
+
+        if (AlarmCodeCheck == 1) {
+            alert("Alarm Code already exsists.");
+            return;
+        } else {
+            CheckHeaderUnique($("#cmbClientMaster").val(), $("#cmbPanel option:selected").text(), $("#txtCode").val(), $("#PanelIdDropdown").val());
+            var editUserCode = sessionStorage.getItem("EditUserCode");
+
+            // If no edit code, Header = 0
+            // If edit code exists, Header = 1
+            var Header = HeaderCheck;
+
+            $.ajax({
+                url: "/PanelConfiguration/InsertAlarmMasterHeaderDetailPanel",
+                type: "POST",
+                cache: false,
+                headers: {
+                    "Cache-Control": "no-cache, no-store, must-revalidate",
+                    "Pragma": "no-cache",
+                    "Expires": "0"
+                },
+                data: {
+                    client: $("#clientDropdown").val(),
+                    panelModel: $("#panelModelDropdown").val(),
+                    panelType: $("#panelTypeDropdown").val(),
+                    AlarmCode: $("#txtAlarmCode").val(),
+                    AlarmName: $("#txtAlarmName").val(),
+                    Description: $("#txtDescription").val(),
+                    CameraNo: $("#txtCameraNo").val(),
+                    alarmType: $("#alarmTypeDropdown").val(),
+                    isCritical: $("#isCriticalDropdown").val(),
+                    isMotion: $("#isMotionDropdown").val(),
+                    notifyEmail: $("#notifyEmailDropdown").val(),
+                    editUserCode: editUserCode,
+                    PanelID: $("#PanelIdDropdown").val()
+                }, success: function (res) {
+                    if (res.success) {
+                        alert(res.message);
+                        window.location.href = "/PanelConfiguration/PanelConfiguration?t=" + new Date().getTime();
+                    }
+                    else {
+                        alert(res.message);
+                    }
+                }, error: function (xhr) {
+                    console.log(xhr.responseText);
+                    alert("Something went wrong.");
+                    $("#txtAlarmCode").focus();
+                }
+            });
+        }
     }
-    editUserCode = sessionStorage.getItem("EditUserCode");
+}
+
+function CheckAlarmCodeIsUnique(ClientSite, PanelModelText, PanelType, Alarm_code, PanelID) {
+    AlarmCodeCheck = 0;
     $.ajax({
-        url: "/PanelConfiguration/AddEditPanelConfiguration",
         type: "POST",
-        cache: false,
-        headers: {
-            "Cache-Control": "no-cache, no-store, must-revalidate",
-            "Pragma": "no-cache",
-            "Expires": "0"
-        },
+        url: "/ZoneConfiguration/CheckAlarmCodeIsUnique",
         data: {
-            client: $("#clientDropdown").val(),
-            panelModel: $("#panelModelDropdown").val(),
-            panelType: $("#panelTypeDropdown").val(),
-            AlarmCode: $("#txtAlarmCode").val(),
-            AlarmName: $("#txtAlarmName").val(),
-            Description: $("#txtDescription").val(),
-            CameraNo: $("#txtCameraNo").val(),
-            alarmType: $("#alarmTypeDropdown").val(),
-            isCritical: $("#isCriticalDropdown").val(),
-            isMotion: $("#isMotionDropdown").val(),
-            notifyEmail: $("#notifyEmailDropdown").val(),
-            editUserCode: editUserCode
+            ClientSite: ClientSite,
+            PanelModelText: PanelModelText,
+            PanelType: PanelType,
+            Alarm_Code: Alarm_code,
+            PanelID: PanelID
         },
-        success: function (res) {
-            if (res.success) {
-                alert(res.message);
-                window.location.href = "/PanelConfiguration/PanelConfiguration?t=" + new Date().getTime();
-            }
-            else {
-                alert(res.message);
+        dataType: "json",
+        async: false,
+        cache: false,
+        success: function (data) {
+            if (data.success === true && data.isUnique === true) {
+                AlarmCodeCheck = 1;
+                return true;
+            } else {
+                AlarmCodeCheck = 0;
+                return false;
             }
         },
-        error: function (xhr) {
-            console.log(xhr.responseText);
-            alert("Something went wrong.");
-            $("#txtAlarmCode").focus();
+        error: function (xhr, status, error) {
+            AlarmCodeCheck = 0;
+            return false;
         }
     });
+    return AlarmCodeCheck;
+}
+
+
+function CheckAlarmCodeIsUniqueEdit(RecordNo, ClientSite, PanelModelText, PanelType, Alarm_code, PanelID) {
+    var AlarmCodeCheck = 0;
+    $.ajax({
+        type: "POST",
+        url: "/ZoneConfiguration/CheckAlarmCodeIsUniqueEditPanel",
+        data: {
+            RecordNo: RecordNo,
+            ClientSite: ClientSite,
+            PanelModelText: PanelModelText,
+            PanelType: PanelType,
+            Alarm_Code: Alarm_code,
+            PanelID: PanelID
+        },
+        dataType: "json",
+        async: false,
+        cache: false,
+        success: function (data) {
+            if (data.success === true) {
+                if (data.value === "1") {
+                    // Alarm Code already exists
+                    AlarmCodeCheck = 1;
+                } else {
+                    // Alarm Code is unique
+                    AlarmCodeCheck = 0;
+                }
+            } else {
+                AlarmCodeCheck = 0;
+            }
+        },
+        error: function (xhr, status, error) {
+            AlarmCodeCheck = 0;
+        }
+    });
+    return AlarmCodeCheck;
+}
+function CheckHeaderUnique(ClientSite, PanelModel, PanelType, PanelID) {
+    var HeaderCheck = 0;
+    $.ajax({
+        type: "POST",
+        url: "/ZoneConfiguration/CheckHeaderUniquePanel",
+        data: {
+            ClientSite: ClientSite,
+            PanelModel: PanelModel,
+            PanelType: PanelType,
+            PanelID: PanelID
+        },
+        dataType: "json",
+        async: false,
+        cache: false,
+        success: function (data) {
+            if (data.success === true) {
+                if (data.value === "1") {
+                    // Header already exists
+                    HeaderCheck = 1;
+                } else {
+                    // Header is unique
+                    HeaderCheck = 0;
+                }
+            } else {
+                HeaderCheck = 0;
+            }
+        },
+        error: function (xhr, status, error) {
+            HeaderCheck = 0;
+        }
+    });
+    return HeaderCheck;
 }

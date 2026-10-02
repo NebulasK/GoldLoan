@@ -44,7 +44,6 @@ function Update(srNo) {
     sessionStorage.setItem("EditUserCode", srNo);
     window.location.href = "/MoveSite/MoveSiteMove?id=" + srNo;
 }
-
 function loadTable() {
     getPortalValue();
     let table = $('#ListMoveSiteTable').DataTable();
@@ -52,7 +51,6 @@ function loadTable() {
         url: '/MoveSite/GetMoveListSiteData?t=' + new Date().getTime(),
         type: 'GET',
         cache: false,
-
         data: {
             clientName: $("#clientDropdown").val(),
             status: $("#portalStatus").val()
@@ -62,14 +60,12 @@ function loadTable() {
             'Pragma': 'no-cache',
             'Expires': '0'
         },
-
         beforeSend: function () {
             $("#pageLoader").css("display", "flex");
 
             table.clear().draw();
             table.search('').draw();
         },
-
         success: function (response) {
             tableData = response; // Save for Excel export
             //console.log(response);
@@ -103,16 +99,13 @@ function loadTable() {
                 item.livecameras,
                 item.atM1ID
             ]);
-
             table.clear();
             table.rows.add(rows);
             table.draw(false);
         },
-
         error: function () {
             alert("Error loading data");
         },
-
         complete: function () {
             $("#pageLoader").hide();
         }
@@ -120,40 +113,29 @@ function loadTable() {
 }
 
 $("#excelBtn").click(function () {
-
     if (!tableData || tableData.length === 0) {
         alert("No data available.");
         return;
     }
-
     const btn = $(this);
-
     // Save original HTML
     const originalHtml = btn.html();
-
     // Excel Formula Injection Protection
     function sanitizeExcelValue(value) {
-
         if (value === null || value === undefined) {
             return "";
         }
-
         const str = String(value);
         const trimmed = str.trimStart();
-
         if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
             return "'" + str;
         }
-
         return str;
     }
-
     // Show loading state
     btn.prop("disabled", true);
-    btn.html(`        <span class="spinner-border spinner-border-sm me-1"></span>        Downloading...    `);
-
+    btn.html(`<span class="spinner-border spinner-border-sm me-1"></span>Downloading...`);
     setTimeout(() => {
-
         const excelData = tableData.map(item => ({
             "SrNo": sanitizeExcelValue(item.srno),
             "Site Name": sanitizeExcelValue(item.sitename),
@@ -179,28 +161,19 @@ $("#excelBtn").click(function () {
             "Live Cameras": sanitizeExcelValue(item.livecameras),
             "ATM ID": sanitizeExcelValue(item.atM1ID)
         }));
-
         const worksheet = XLSX.utils.json_to_sheet(excelData);
-
         // Force all worksheet cells to string type
         Object.keys(worksheet).forEach(cell => {
-
             if (cell.startsWith("!")) {
                 return;
             }
-
             worksheet[cell].t = "s";
         });
-
         const workbook = XLSX.utils.book_new();
-
         XLSX.utils.book_append_sheet(workbook, worksheet, "List Move Site Data");
-
         XLSX.writeFile(workbook, `ListMoveSiteData_${new Date().toISOString().split('T')[0]}.xlsx`);
-
         // Restore button
         btn.prop("disabled", false);
         btn.html(originalHtml);
-
     }, 300);
 });

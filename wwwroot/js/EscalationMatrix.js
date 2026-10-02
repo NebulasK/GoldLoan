@@ -15,22 +15,47 @@ $(document).ready(function () {
     if (savedClient) {
         $("#cmbClientMaster").val(savedClient);
     }
-
     LoadBranchAsClientwise($("#cmbClientMaster").val());
     LoadSiteComboAsClient($("#cmbClientMaster").val());
     LoadEscalationType();
 });
 
-$("#cmbClientMaster, #cmbBranch, #ddlSites, #ddlType, #excelBtn, #showBtn").on("change click", function () {
+// $("#cmbClientMaster, #cmbBranch, #ddlSites, #ddlType, #excelBtn, #showBtn").on("change click", function () {
+//     if ($(this).attr("id") === "cmbClientMaster") {
+//         sessionStorage.setItem("selectedClient", $(this).val());
+//     }
+//     LoadBranchAsClientwise($("#cmbClientMaster").val());
+//     LoadSiteComboAsClient($("#cmbClientMaster").val());
+//     loadTable();
+// });
 
-    if ($(this).attr("id") === "cmbClientMaster") {
-        sessionStorage.setItem("selectedClient", $(this).val());
-    }
-    LoadBranchAsClientwise($("#cmbClientMaster").val());
-    LoadSiteComboAsClient($("#cmbClientMaster").val());
-    loadTable();
+$("#cmbClientMaster").on("change", function () {
+
+    sessionStorage.setItem("selectedClient", $(this).val());
+
+    LoadBranchAsClientwise($(this).val());
+    LoadSiteComboAsClient($(this).val());
 });
 
+
+// $("#cmbBranch").on("change", function () {
+//     loadTable();
+// });
+
+
+// $("#ddlSites").on("change", function () {
+//     loadTable();
+// });
+
+
+// $("#ddlType").on("change", function () {
+//     loadTable();
+// });
+
+
+$("#showBtn").on("click", function () {
+    loadTable();
+});
 function LoadBranchAsClientwise(cmb) {
     $.ajax({
         url: "/EscalationMatrix/LoadBranchAsClientwise",
@@ -104,7 +129,6 @@ function LoadEscalationType() {
 }
 
 $("#newBtn").click(function () {
-
     const params = new URLSearchParams({
         client: $("#cmbClientMaster").val(),
         atm: $("#cmbBranch").val(),
@@ -117,10 +141,7 @@ $("#newBtn").click(function () {
     window.location.href = "/EscalationMatrix/EscalationMatrixEditDelete?" + params.toString();
 });
 
-
-
 function Update(srNo) {
-
     const params = new URLSearchParams({
         client: $("#cmbClientMaster").val(),
         atm: $("#cmbBranch").val(),
@@ -129,7 +150,6 @@ function Update(srNo) {
         type: $("#ddlType").val(),
         typename: $("#ddlType").find(":selected").text()
     });
-
     sessionStorage.setItem("EditUserCode", srNo);
     window.location.href = "/EscalationMatrix/EscalationMatrixEditDelete?id=" + params.toString();
 }
@@ -138,7 +158,6 @@ function loadTable() {
     var clientName = $("#cmbClientMaster").val();
     var PanelSrNo = $("#ddlSites").val();
     var Type = $("#ddlType").val();
-
     let table = $('#ListEscalationTable').DataTable();
     $.ajax({
         url: '/EscalationMatrix/getEscalationList?t=' + new Date().getTime(),
@@ -192,41 +211,32 @@ function loadTable() {
         }
     });
 }
-$("#excelBtn").click(function () {
 
+$("#excelBtn").click(function () {
     if (!tableData || tableData.length === 0) {
         alert("No data available.");
         return;
     }
-
     const btn = $(this);
-
     // Save original HTML
     const originalHtml = btn.html();
-
     // Excel Formula Injection Protection
     function sanitizeExcelValue(value) {
-
         if (value === null || value === undefined) {
             return "";
         }
-
         const str = String(value);
         const trimmed = str.trimStart();
-
         if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
             return "'" + str;
         }
-
         return str;
     }
-
     // Show loading state
     btn.prop("disabled", true);
-    btn.html(`        <span class="spinner-border spinner-border-sm me-1"></span>        Downloading...    `);
+    btn.html(`<span class="spinner-border spinner-border-sm me-1"></span> Downloading...`);
 
     setTimeout(() => {
-
         const excelData = tableData.map(item => ({
             "ID": sanitizeExcelValue(item.escsrno),
             "Name": sanitizeExcelValue(item.escalationname),
@@ -239,29 +249,22 @@ $("#excelBtn").click(function () {
             "Duration": sanitizeExcelValue(item.duration),
             "Repeat Interval": sanitizeExcelValue(item.interval)
         }));
-
         const worksheet = XLSX.utils.json_to_sheet(excelData);
-
         // Force all worksheet cells to string type
         Object.keys(worksheet).forEach(cell => {
-
             if (cell.startsWith("!")) {
                 return;
             }
-
             worksheet[cell].t = "s";
         });
 
         const workbook = XLSX.utils.book_new();
-
         XLSX.utils.book_append_sheet(workbook, worksheet, "Escalation Matrix Data");
-
         XLSX.writeFile(workbook, `ListEscalationMatrixData_${new Date().toISOString().split('T')[0]}.xlsx`);
 
         // Restore button
         btn.prop("disabled", false);
         btn.html(originalHtml);
-
     }, 300);
 });
 
@@ -277,8 +280,7 @@ function ConfirmDelete(SrNo) {
                 if (response === 1 || response === "1") {
                     alert("Data deleted successfully.");
                     Loaddata();
-                }
-                else {
+                } else {
                     alert("Record not found or could not be deleted.");
                 }
             },

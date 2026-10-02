@@ -1,16 +1,11 @@
 ﻿let table;
-
 var clientName = sessionStorage.getItem("MoreInfoClientName");
 var status = sessionStorage.getItem("MoreInfoStatus");
 
 $(document).ready(function () {
-
     let statusText = status == "3" ? "Total Sites" : (status == "1" ? "Sites Online" : "Sites Offline");
-
     $("#headerAC").html(status == "3" ? '<i class="bi bi-border-all me-2" style="font-size:25px;"></i> Total Sites' : '<i class="bi bi-camera-video-' + (status == "1" ? "fill text-success" : "off-fill text-danger") + ' me-2"></i>' + 'Access Control Status - ' + clientName);
-
     $("#headerStatus").html(status == "3" ? '' : '<i class="bi bi-building me-2" style="font-size:25px;"></i> ' + statusText);
-
     loadDVRData();
 });
 
@@ -64,30 +59,23 @@ $("#excelBtn").click(function () {
         alert("No data available.");
         return;
     }
-
     const btn = $(this);
-
     // Save original HTML
     const originalHtml = btn.html();
-
     // Show loading state
     btn.prop("disabled", true);
-    btn.html(`        <span class="spinner-border spinner-border-sm me-1"></span>        Downloading...    `);
+    btn.html(`<span class="spinner-border spinner-border-sm me-1"></span>Downloading...`);
     setTimeout(() => {
         // =====================================================
         // Excel / CSV Formula Injection Protection
         // =====================================================
         function sanitizeExcelValue(value) {
-
             if (value === null || value === undefined) {
                 return "";
             }
-
             const str = String(value);
-
             // Check after removing leading whitespace
             const trimmed = str.trimStart();
-
             // Prevent Excel from interpreting the value as a formula
             if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
                 // Prefix with apostrophe so Excel treats it as text
@@ -95,7 +83,6 @@ $("#excelBtn").click(function () {
             }
             return str;
         }
-
         // =====================================================
         // Prepare Excel Data
         // =====================================================
@@ -105,7 +92,6 @@ $("#excelBtn").click(function () {
             "Branch Code": sanitizeExcelValue(item.branchCode),
             "Last Communication": sanitizeExcelValue(item.lastLogin)
         }));
-
         // =====================================================
         // Create Worksheet
         // =====================================================
@@ -115,12 +101,10 @@ $("#excelBtn").click(function () {
         // Force all worksheet cells to TEXT
         // =====================================================
         Object.keys(worksheet).forEach(cell => {
-
             // Skip SheetJS metadata cells
             if (cell.startsWith("!")) {
                 return;
             }
-
             worksheet[cell].t = "s";
         });
 
@@ -128,19 +112,15 @@ $("#excelBtn").click(function () {
         // Create Workbook
         // =====================================================
         const workbook = XLSX.utils.book_new();
-
         XLSX.utils.book_append_sheet(workbook, worksheet, "AccessControl Status Data");
-
         // =====================================================
         // Download Excel File
         // =====================================================
         XLSX.writeFile(workbook, `AccessControlStatusData_${new Date().toISOString().split("T")[0]}.xlsx`);
-
         // =====================================================
         // Restore Button
         // =====================================================
         btn.prop("disabled", false);
         btn.html(originalHtml);
-
     }, 300);
 });

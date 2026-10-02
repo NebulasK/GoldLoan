@@ -23,8 +23,8 @@
             }
 
             /* =========================
-                 LEFT BRANDING PANEL
-               ========================= */
+                                                     LEFT BRANDING PANEL
+                                                   ========================= */
 
             .left-panel {
                 background: linear-gradient(135deg, #0f172a, #111827);
@@ -48,8 +48,8 @@
 
 
             /* =========================
-                  RIGHT LOGIN PANEL
-               ========================= */
+                                                      RIGHT LOGIN PANEL
+                                                   ========================= */
 
             .login-panel {
                 background: rgba(255, 255, 255, 0.08);
@@ -81,8 +81,8 @@
 
 
             /* =========================
-                      LOGIN BUTTON
-               ========================= */
+                                                          LOGIN BUTTON
+                                                   ========================= */
 
             .btn-login {
                 background: #22c55e;
@@ -97,8 +97,8 @@
 
 
             /* =========================
-                  FORGOT PASSWORD LINK
-               ========================= */
+                                                      FORGOT PASSWORD LINK
+                                                   ========================= */
 
             .forgot-link {
                 display: block;
@@ -125,8 +125,8 @@
 
 
             /* =====================================================
-                   FORGOT PASSWORD MODAL
-               ===================================================== */
+                                                       FORGOT PASSWORD MODAL
+                                                   ===================================================== */
 
             .forgot-modal .modal-content {
                 background: #111827;
@@ -334,6 +334,41 @@
                 }
             }
 
+            /* =========================================================
+                                   LOGIN CONTAINER
+                                   ========================================================= */
+
+            .login-container {
+                width: 350px;
+                max-width: 350px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                margin: 0 auto;
+            }
+
+            /* =========================================================
+                                   LOGO
+                                   ========================================================= */
+
+            .logo-wrapper {
+                width: 350px;
+                height: 90px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-bottom: 12px;
+            }
+
+            .login-logo {
+                width: 350px;
+                height: 90px;
+                display: block;
+                object-fit: contain;
+                margin: 0;
+                padding: 0;
+            }
+
     </style>
 
 </head>
@@ -354,136 +389,63 @@
         <!-- RIGHT SIDE -->
 
         <div class="col-md-5 right-section">
-            <div class="login-panel">
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h4 class="mb-0"> Login </h4>
-                    @if (ViewBag.Error != null)
-                    {
-                        <span id="errorMessage" style="color:#ef4444; font-size:13px; font-weight:500; padding-left:5px;">
-                            @ViewBag.Error
-                        </span>
-                    }
+
+            <div class="login-container">
+
+                <!-- =================================================
+                         LOGO
+                         ================================================= -->
+
+                <div class="logo-wrapper">
+
+                    <img src="~/images/Boparais_logo_login.png"
+                         class="login-logo"
+                         alt="E-Surveillance Logo" />
+
                 </div>
 
-                <form method="post" asp-controller="Account" asp-action="Login">
-                    <!-- EMAIL -->
-                    <div class="mb-3">
-                        <label>Email</label>
-                        <input type="text" name="EMail" class="form-control" id="EMail" placeholder="Enter Email">
-                    </div>
-
-                    <!-- PASSWORD -->
-                    <div class="mb-2">
-                        <label>Password</label>
-                        <input type="password" name="Password" class="form-control" id="Password" placeholder="Enter Password" autocomplete="off">
-                    </div>
-
-                    <!-- FORGOT PASSWORD -->
-                    <div class="mb-3">
-                        <a class="forgot-link" data-bs-toggle="modal" data-bs-target="#forgotPasswordModal">
-                            Forgot Password?
-                        </a>
-                    </div>
-
-                    <!-- LOGIN -->
-                    <button type="submit" class="btn btn-login w-100">
-                        Login
-                    </button>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <!-- =====================================================
-         FORGOT PASSWORD MODAL
-         ===================================================== -->
-
-    <div class="modal fade forgot-modal" id="forgotPasswordModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-
-                <!-- HEADER -->
-                <div class="modal-header">
-                    <h5 class="modal-title">
-                        Forgot Password
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal">
-                    </button>
-                </div>
-
-                <!-- BODY -->
-                <div class="modal-body">
-
-                    <!-- INFORMATION -->
-                    <div class="forgot-info">
-
-                        For UserName :
-                        <strong id="forgotUserName"> admin@nebulas.in </strong>
-                        OTP has been sent to your registered mobile number and Email.
-                    </div>
-
-                    <!-- MASKED DETAILS -->
-                    <div class="masked-details">
-                        <div>
-                            +91 XXXXXX0316
-                        </div>
-                        <div>
-                            s*******@@n******.co.in
-                        </div>
-                    </div>
-
-                    <!-- OTP -->
-                    <div class="mb-3">
-                        <input type="text" id="txtOTP" class="dark-input" placeholder="OTP" maxlength="6">
-
-                        <div class="resend-text">
-                            Resend OTP in <span id="otpTimer">56</span> seconds
-                        </div>
-
-                        <div class="resend-link">
-                            Did not receive OTP ?
-                            <a id="resendOTP"> Resend </a>
-                        </div>
-
-                        <div class="text-end mt-2">
-                            <button type="button" class="forgot-btn" id="btnVerifyOTP">
-                                Verify
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- NEW PASSWORD -->
-                    <div class="mb-3">
-                        <label> New Password </label>
-                        <div class="password-wrapper">
-                            <input type="password" id="txtNewPassword" class="dark-input" placeholder="New Password">
-                            <span class="password-eye" onclick="togglePassword('txtNewPassword', this)">
-                                <i class="bi bi-eye-fill"></i>
+                <div class="login-panel">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h4 class="mb-0"> Login </h4>
+                        @if (ViewBag.Error != null)
+                        {
+                            <span id="errorMessage" style="color:#ef4444; font-size:13px; font-weight:500; padding-left:5px;">
+                                @ViewBag.Error
                             </span>
-                        </div>
+                        }
                     </div>
 
-                    <!-- CONFIRM PASSWORD -->
-                    <div class="mb-3">
-                        <label> Confirm Password </label>
-                        <div class="password-wrapper">
-                            <input type="password" id="txtConfirmPassword" class="dark-input" placeholder="Confirm Password">
-                            <span class="password-eye" onclick="togglePassword('txtConfirmPassword', this)">
-                                <i class="bi bi-eye-fill"></i>
-                            </span>
+                    <form method="post" asp-controller="Account" asp-action="Login">
+                        <!-- EMAIL -->
+                        <div class="mb-3">
+                            <label>Email</label>
+                            <input type="text" name="EMail" class="form-control" id="EMail" placeholder="Enter Email">
                         </div>
-                    </div>
 
-                    <!-- SAVE -->
-                    <div class="save-row">
-                        <button type="button" class="forgot-btn" id="btnSavePassword">
-                            Save
+                        <!-- PASSWORD -->
+                        <div class="mb-2">
+                            <label>Password</label>
+                            <input type="password" name="Password" class="form-control" id="Password" placeholder="Enter Password" autocomplete="off">
+                        </div>
+
+                        <!-- FORGOT PASSWORD -->
+                        <div class="mb-3">
+                            <a class="forgot-link" data-bs-toggle="modal" data-bs-target="#forgotPasswordModal">
+                                Forgot Password?
+                            </a>
+                        </div>
+
+                        <!-- LOGIN -->
+                        <button type="submit" class="btn btn-login w-100">
+                            Login
                         </button>
-                    </div>
+                    </form>
                 </div>
             </div>
         </div>
     </div>
+
+
 
     <!-- Bootstrap -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">    </script>
@@ -508,111 +470,8 @@
 
             }, 1500);
 
-            // =============================================
-            // PASSWORD SHOW / HIDE
-            // =============================================
 
-            function togglePassword(inputId, element) {
-                const input = document.getElementById(inputId);
-                const icon = element.querySelector("i");
-                if (input.type === "password") {
-                    input.type = "text";
-                    icon.classList.remove("bi-eye-fill");
-                    icon.classList.add("bi-eye-slash-fill");
-                }
-                else {
-                    input.type = "password";
-                    icon.classList.remove("bi-eye-slash-fill");
-                    icon.classList.add("bi-eye-fill");
-                }
-            }
 
-            // =============================================
-            // FORGOT PASSWORD - USERNAME
-            // =============================================
-
-            document.querySelector(".forgot-link").addEventListener("click", function() {
-                var email = document.getElementById("EMail").value.trim();
-                if (email !== "") {
-                    document.getElementById("forgotUserName").innerText = email;
-                }
-            });
-
-            // =============================================
-            // OTP TIMER
-            // =============================================
-
-            var otpInterval;
-
-            function startOtpTimer() {
-                clearInterval(otpInterval);
-                var seconds = 56;
-                document.getElementById("otpTimer").innerText = seconds;
-                otpInterval = setInterval(function() {
-                    seconds--;
-                    document.getElementById("otpTimer").innerText = seconds;
-                    if (seconds <= 0) {
-                        clearInterval(otpInterval);
-                        document.getElementById("otpTimer").innerText = "0";
-                    }
-                }, 1000);
-            }
-
-            // Start timer when modal opens
-            document.getElementById("forgotPasswordModal").addEventListener("shown.bs.modal", function() {
-                startOtpTimer();
-            });
-
-            // =============================================
-            // RESEND OTP
-            // =============================================
-            document.getElementById("resendOTP").addEventListener("click", function() {
-                startOtpTimer();
-                // Your AJAX call will go here
-                console.log("Resend OTP");
-            });
-
-            // =============================================
-            // VERIFY OTP
-            // =============================================
-            document.getElementById("btnVerifyOTP").addEventListener("click", function() {
-                var otp = document.getElementById("txtOTP").value.trim();
-                if (otp === "") {
-                    alert("Please enter OTP.");
-                    return;
-                }
-
-                // Your OTP verification AJAX
-                // will go here
-
-                console.log("Verify OTP:", otp);
-            });
-
-            // =============================================
-            // SAVE PASSWORD
-            // =============================================
-            document.getElementById("btnSavePassword").addEventListener("click", function() {
-                var password = document.getElementById("txtNewPassword").value;
-                var confirmPassword = document.getElementById("txtConfirmPassword").value;
-                if (password === "") {
-                    alert("Please enter new password.");
-                    return;
-                }
-
-                if (confirmPassword === "") {
-                    alert("Please confirm password.");
-                    return;
-                }
-
-                if (password !== confirmPassword) {
-                    alert("Password and Confirm Password do not match.");
-                    return;
-                }
-
-                // Your save-password AJAX
-                // will go here
-                console.log("Save Password");
-            });
     </script>
 
 

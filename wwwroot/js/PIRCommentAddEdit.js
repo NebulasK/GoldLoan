@@ -2,7 +2,6 @@
 let editUserCode;
 // Save Update button hide show
 $(document).ready(function () {
-
     editUserCode = sessionStorage.getItem("EditUserCode");
     if (editUserCode) {
         $("#saveBtn").html('<i class="bi bi-save"></i> Update');
@@ -33,17 +32,14 @@ function loadData(editUserCode) {
         },
         success: function (res) {
             $("#txtComment").val(res[0].comments)
-            $("input[name='activate'][value='" + res[0].isactive + "']")
-                .prop("checked", true);
+            $("input[name='activate'][value='" + res[0].isactive + "']").prop("checked", true);
         }
     });
 }
 
 // Save And Update
 function PIRCommentAdd() {
-
     var ADComment = $("#txtComment").val();
-
     if (ADComment == "") {
         alert("Please Enter Comment.");
         $("#txtComment").focus();
@@ -80,5 +76,4 @@ function PIRCommentAdd() {
 
         }
     });
-
 }

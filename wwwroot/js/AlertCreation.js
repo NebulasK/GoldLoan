@@ -1,15 +1,11 @@
 ﻿let table;
 let ClientName;
 
-
 $(document).ready(function () {
-
     let savedClient = sessionStorage.getItem("selectedClient");
-
     if (savedClient) {
         $("#clientDropdown").val(savedClient);
     }
-
     editUserCode = sessionStorage.getItem("EditUserCode");
     loadSiteName();
     loadAlarm();
@@ -22,8 +18,7 @@ $("#saveBtn").click(function () {
 
 $("#clientDropdown").on("change", function () {
     loadSiteName();
-    loadAlarm()
-
+    loadAlarm();
 });
 
 // New Button
@@ -37,7 +32,6 @@ function Update(srNo) {
     sessionStorage.setItem("EditUserCode", srNo);
     window.location.href = "/AlertCreation/AlertCreationAddEdit?id=" + srNo;
 }
-
 
 // ======================================================
 // LOAD Site Name
@@ -93,7 +87,6 @@ function loadSiteName() {
 // LOAD Alarm
 // ======================================================
 function loadAlarm() {
-
     let clientCode = $("#clientDropdown").val();
     $.ajax({
         url: "/AlertCreation/GetListAlarm",
@@ -142,9 +135,6 @@ function loadAlarm() {
 
 // Save And Update
 function InsertAlertCreation() {
-
-
-
     editUserCode = sessionStorage.getItem("EditUserCode");
     $.ajax({
         url: '/AlertCreation/InsertAlertCreation',
@@ -167,16 +157,13 @@ function InsertAlertCreation() {
             if (res.success) {
                 alert(res.message);
                 window.location.href = "/AlertCreation/AlertCreation?t=" + new Date().getTime();
-            }
-            else {
+            } else {
                 alert(res.message);
             }
         },
         error: function () {
             alert("Something went wrong.");
             $("#txtComment").focus();
-
         }
     });
-
 }

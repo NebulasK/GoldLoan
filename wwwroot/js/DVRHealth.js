@@ -1,33 +1,25 @@
 ﻿let siteNetworktPieChart = null;
 
 $(document).ready(function () {
-
     let savedClient = sessionStorage.getItem("selectedClient");
-
     if (savedClient) {
         $("#clientDropdown").val(savedClient);
         loadSiteOnOfflineTable();
     }
-
     var currentMonth = new Date().getMonth() + 1;
-
     $("#monthDropdown").val(currentMonth);
-
     loadDVRHealthDashboard();
     loadSiteNetwork();
     loadSiteNetworkPieChart();
     loadSiteOnOfflineTable();
-
 });
 
 $("#clientDropdown").change(function () {
-
     sessionStorage.setItem("selectedClient", $(this).val());
     loadDVRHealthDashboard();
     loadSiteNetwork();
     loadSiteNetworkPieChart();
     loadSiteOnOfflineTable();
-
 });
 
 $("#monthDropdown, #yearDropdown, #clientDropdown").change(function () {
@@ -35,7 +27,6 @@ $("#monthDropdown, #yearDropdown, #clientDropdown").change(function () {
     loadSiteOnOfflineTable();
 });
 function loadDVRHealthDashboard() {
-
     $.ajax({
         url: '/DVRHealth/GetDVRHealthCountData',
         type: 'GET',
@@ -49,7 +40,6 @@ function loadDVRHealthDashboard() {
             clientCode: $("#clientDropdown").val()
         },
         success: function (res) {
-
             $("#totalSites").text(res.totalSites);
             $("#dvrOnline").text(res.dvrOnline);
             $("#dvrOffline").text(res.dvrOffline);
@@ -62,11 +52,9 @@ function loadDVRHealthDashboard() {
 }
 
 function loadSiteNetwork() {
-
     var month = $("#monthDropdown").val();
     var year = $("#yearDropdown").val();
     var client = $("#clientDropdown").val();
-
     $.ajax({
         url: '/DVRHealth/GetSiteNetworkStatus',
         type: 'GET',
@@ -76,16 +64,11 @@ function loadSiteNetwork() {
             clientName: client
         },
         success: function (data) {
-
             var html = "";
-
             $.each(data, function (i, x) {
-
                 var color = x.onlinePerc >= 75 ? "#22c55e" : "#ef4444";
-
                 html += `
                 <div style="display:flex; align-items:center; margin-bottom:12px; font-family:Consolas;">
-
                     <!-- COLUMN 1: SITE NAME -->
                     <div style="width:530px; display:flex; align-items:center; gap:8px; color:#e5e7eb;">
                         <span style="color:${color};">●</span>
@@ -93,27 +76,22 @@ function loadSiteNetwork() {
                             ${x.siteName}
                         </span>
                     </div>
-
                     <!-- COLUMN 2: BAR (FIXED POSITION) -->
                     <div style="width:500px; background:rgba(255,255,255,0.08); height:6px; border-radius:10px; overflow:hidden; margin-right:10px;">
                         <div style="width:${x.onlinePerc}%; height:100%; background:${color};"></div>
                     </div>
-
                     <!-- COLUMN 3: PERCENT -->
                     <div style="width:60px; text-align:right; color:${color}; font-weight:bold;">
                         ${parseFloat(x.onlinePerc).toFixed(0)}%
                     </div>
-
                 </div>`;
             });
-
             $("#siteNetworkContainer").html(html);
         }
     });
 }
 
 function loadSiteNetworkPieChart() {
-
     $.ajax({
         url: '/DVRHealth/GetSiteNetworkChart',
         type: 'GET',
@@ -127,10 +105,8 @@ function loadSiteNetworkPieChart() {
             clientCode: $("#clientDropdown").val()
         },
         success: function (res) {
-
             // DESTROY OLD CHART
             if (siteNetworktPieChart !== null) siteNetworktPieChart.destroy();
-
             // Alert CHART
             siteNetworktPieChart = new Chart(document.getElementById('siteNetworktPieChart'), {
                 type: 'doughnut',
@@ -159,7 +135,6 @@ function loadSiteNetworkPieChart() {
 }
 
 function loadSiteOnOfflineTable() {
-
     $.ajax({
         url: '/DVRHealth/GetSiteOnOfflineTable',
         type: 'GET',
@@ -169,10 +144,8 @@ function loadSiteOnOfflineTable() {
             clientCode: $("#clientDropdown").val()
         },
         success: function (response) {
-
             let tbody = $("#siteOnOffTableBody");
             tbody.empty();
-
             const cols = [
                 "One", "Two", "Three", "Four", "Five", "Six", "Seven",
                 "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen",
@@ -181,27 +154,20 @@ function loadSiteOnOfflineTable() {
                 "TwentyThree", "TwentyFour", "TwentyFive", "TwentySix",
                 "TwentySeven", "TwentyEight", "TwentyNine", "Thirty", "ThirtyOne"
             ];
-
             $.each(response, function (i, item) {
-
                 let row = `
                     <tr>
                         <td style="font-weight:700;color:#fff;white-space:nowrap;">
                             ${item.PanelStatus}
                         </td>`;
-
                 $.each(cols, function (j, col) {
-
                     let value = item[col];
-
                     if (value == null)
                         value = "-";
-
                     // =========================
                     // ONLINE ROW
                     // =========================
                     if (item.PanelStatus === "ONLINE") {
-
                         row += `
                         <td class="text-center">
                             <span style="
@@ -222,7 +188,6 @@ function loadSiteOnOfflineTable() {
                     // OFFLINE ROW
                     // =========================
                     else if (item.PanelStatus === "OFFLINE") {
-
                         row += `
                         <td class="text-center">
                             <span style="
@@ -243,7 +208,6 @@ function loadSiteOnOfflineTable() {
                     // STATUS (%) ROW
                     // =========================
                     else {
-
                         row += `
                                 <td class="text-center">
                                     <span style="
@@ -253,111 +217,65 @@ function loadSiteOnOfflineTable() {
                                     </span>
                                 </td>`;
                     }
-
                 });
-
                 row += "</tr>";
-
                 tbody.append(row);
-
             });
-
-        },
-        error: function () {
+        }, error: function () {
             console.log("Error loading Site Online/Offline table.");
         }
     });
-
 }
 
-
 $("#dvrOnlineMoreInfo").click(function (e) {
-
     e.preventDefault();
-
     sessionStorage.removeItem("MoreInfoClientName");
     sessionStorage.removeItem("MoreInfoStatus");
-
     sessionStorage.setItem("MoreInfoClientName", $("#clientDropdown").val());
     sessionStorage.setItem("MoreInfoStatus", "1");
-
     window.location.href = "/Dashboard/DVRMoreInfo?t=" + new Date().getTime();
-
 });
 
 $("#dvrOfflineMoreInfo").click(function (e) {
-
     e.preventDefault();
-
     sessionStorage.removeItem("MoreInfoClientName");
     sessionStorage.removeItem("MoreInfoStatus");
-
     sessionStorage.setItem("MoreInfoClientName", $("#clientDropdown").val());
     sessionStorage.setItem("MoreInfoStatus", "0");
-
     window.location.href = "/Dashboard/DVRMoreInfo?t=" + new Date().getTime();
-
 });
 
-
-$("#cameraOnlineMoreInfo").click(function (e)
-{
+$("#cameraOnlineMoreInfo").click(function (e) {
     e.preventDefault();
-
     sessionStorage.removeItem("MoreInfoClientName");
     sessionStorage.removeItem("MoreInfoStatus");
-
     sessionStorage.setItem("MoreInfoClientName", $("#clientDropdown").val());
     sessionStorage.setItem("MoreInfoStatus", "1");
-
     window.location.href = "/DVRHealth/CameraMoreInfo?t=" + new Date().getTime();
-
 });
 
 
 $("#cameraOfflineMoreInfo").click(function (e) {
     e.preventDefault();
-
     sessionStorage.removeItem("MoreInfoClientName");
     sessionStorage.removeItem("MoreInfoStatus");
-
     sessionStorage.setItem("MoreInfoClientName", $("#clientDropdown").val());
     sessionStorage.setItem("MoreInfoStatus", "0");
-
     window.location.href = "/DVRHealth/CameraMoreInfo?t=" + new Date().getTime();
-
 });
 
 $("#HDDFailMoreInfo").click(function (e) {
     e.preventDefault();
-
     sessionStorage.removeItem("MoreInfoClientName");
     sessionStorage.removeItem("MoreInfoStatus");
-
     sessionStorage.setItem("MoreInfoClientName", $("#clientDropdown").val());
-
     window.location.href = "/DVRHealth/HDDFailMoreInfo?t=" + new Date().getTime();
-
 });
-
-
 
 $("#DVRTimeNotSYNCMoreInfo").click(function (e) {
     e.preventDefault();
-
     sessionStorage.removeItem("MoreInfoClientName");
     sessionStorage.removeItem("MoreInfoStatus");
-
     sessionStorage.setItem("MoreInfoClientName", $("#clientDropdown").val());
-
     window.location.href = "/DVRHealth/DVRTimeNotSYNCMoreInfo?t=" + new Date().getTime();
-
 });
-
-
-
-
-
-
-
-

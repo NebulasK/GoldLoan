@@ -12,11 +12,8 @@ let editUserCode
 let typeid
 let siteid
 $(document).ready(function () {
-
     editUserCode = sessionStorage.getItem("EditUserCode");
-
     const params = new URLSearchParams(window.location.search);
-
     const client = params.get("client");
     const atm = params.get("atm");
     const site = params.get("site");
@@ -29,23 +26,19 @@ $(document).ready(function () {
     $("#cmbBranch").val(atm);
     $("#ddlSites").val(sitename);
     $("#ddlType").val(typename);
-
     if (editUserCode) {
         GetData(editUserCode);
     } else {
         editUserCode = 0
     }
-
     let savedClient = sessionStorage.getItem("selectedClient");
     if (savedClient) {
         $("#cmbClientMaster").val(savedClient);
     }
-
     LoadBranchAsClientwise($("#cmbClientMaster").val());
     LoadSiteComboAsClient($("#cmbClientMaster").val());
     LoadEscalationType();
 });
-
 function LoadBranchAsClientwise(cmb) {
     $.ajax({
         url: "/EscalationMatrix/LoadBranchAsClientwise",
@@ -72,7 +65,6 @@ function LoadBranchAsClientwise(cmb) {
 }
 
 $("#cmbClientMaster, #cmbBranch, #ddlSites, #ddlType").on("change click", function () {
-
     if ($(this).attr("id") === "cmbClientMaster") {
         sessionStorage.setItem("selectedClient", $(this).val());
     }
@@ -128,7 +120,6 @@ function LoadEscalationType() {
     });
 }
 
-
 // Save Edit Button Click
 $("#saveBtn").click(function () {
     save();
@@ -166,7 +157,6 @@ function GetData(srNo) {
 }
 
 function save() {
-
     $.ajax({
         url: '/EscalationMatrix/InsertEscalation',
         type: 'POST',
@@ -181,23 +171,22 @@ function save() {
             ClientName: $("#cmbClientMaster").val(),
             PanelSrNo: $("#ddlSites").val(),
             Type: $("#ddlType").val(),
-            Name : $("#Name").val(),
-            Designation : $("#Designation").val(),
-            SMS : $("#SMS").val(),
-            Mobile : $("#Mobile").val(),
-            Landline : $("#Landline").val(),
-            Email : $("#Email").val(),
-            EscalationEmail : $("#EscalationEmail").val(),
-            Priority : $("#Priority").val(),
-            Duration : $("#Duration").val(),
-            RepeatInterval : $("#RepeatInterval").val()
+            Name: $("#Name").val(),
+            Designation: $("#Designation").val(),
+            SMS: $("#SMS").val(),
+            Mobile: $("#Mobile").val(),
+            Landline: $("#Landline").val(),
+            Email: $("#Email").val(),
+            EscalationEmail: $("#EscalationEmail").val(),
+            Priority: $("#Priority").val(),
+            Duration: $("#Duration").val(),
+            RepeatInterval: $("#RepeatInterval").val()
         },
         success: function (res) {
             if (res.success) {
                 alert(res.message);
                 window.location.href = "/EscalationMatrix/EscalationMatrix?t=" + new Date().getTime();
-            }
-            else {
+            } else {
                 alert(res.message);
             }
         },
