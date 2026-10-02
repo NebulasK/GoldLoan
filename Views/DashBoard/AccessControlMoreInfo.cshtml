@@ -220,35 +220,58 @@
         }
     }
 
+
+    #statusRow {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    #headerStatus {
+        display: block !important;
+        flex: 1 1 auto !important;
+        width: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        white-space: nowrap !important;
+        text-align: left !important;
+    }
+
+    #excelBtn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex: 0 0 auto !important;
+        width: auto !important;
+        margin-left: auto !important;
+        white-space: nowrap !important;
+    }
+
 </style>
 
 <div class="page-wrapper">
 
     <!-- HEADER -->
-    <div class="row mb-3">
+    <div class="mb-3">
+        <h5 class="mb-0" id="headerAC"> Access Control Status</h5>
+        <hr style="border: none; height: 1px; background: rgba(255,255,255,0.25); margin: 10px 0 20px 0;">
+        <div id="statusRow"><h5 id="headerStatus">-</h5>
+        <button id="excelBtn" type="button" class="btn btn-dark-green px-4"> <i class="bi bi-file-earmark-excel-fill me-1"></i>
+                Excel
+        </button>
+      </div>
 
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h5 class="mb-0" id="headerAC">Access Control Status</h5>
-        </div>
     </div>
-
-    <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
-
     <!-- FILTERS -->
 
     <div id="pageLoader" class="loader-overlay">
         <div class="loader-box">
             <div class="loader-spinner"></div>
             <div class="loader-text">Loading data...</div>
-        </div>
-    </div>
-
-    <div class="row mb-3">
-
-        <h5 class="mb-0" id="headerStatus">-</h5>
-
-        <div class="col-md-1 ms-auto">
-            <button id="excelBtn" class="btn btn-dark-green w-95"> <i class="bi bi-file-earmark-excel-fill"></i> Excel</button>
         </div>
     </div>
 

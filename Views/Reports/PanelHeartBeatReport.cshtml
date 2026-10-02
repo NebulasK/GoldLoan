@@ -412,33 +412,32 @@
                     }
                 </select>
             </div> *@
+ 
+            <div class="row mb-4 align-items-end">
 
-       <div class="row mb-3">
+                <div class="col-md-3">
+                    <label class="text-white fw-semibold mb-1">
+                        <i class="ti ti-user-square fs-5 me-1"></i> Select Client
+                    </label>
 
-           <div class="col-md-3">
+                    <select class="form-select dark-input" id="clientDropdown">
+                        <option value="All">All</option>
 
-                <label class="text-white fw-semibold mb-1">
-                    <i class="ti ti-user-square fs-5 me-1"></i> Select Client
-                </label>
-
-                <select class="form-select dark-input" id="clientDropdown">
-                    <option value="All">All</option>
-
-                    @foreach (var item in ViewBag.ClientList)
-                    {
-                        <option value="@item.ClientCode">
-                            @item.ClientName
-                        </option>
-                    }
-                </select>
-          </div>
-
-            <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
-
-            <div class="row mb-3">
-                <div class="col-md-1 ms-auto">
-                    <button id="excelBtn" class="btn btn-dark-green w-95"> <i class="bi bi-file-earmark-excel-fill"></i>Excel</button>
+                        @foreach (var item in ViewBag.ClientList)
+                        {
+                            <option value="@item.ClientCode">
+                                @item.ClientName
+                            </option>
+                        }
+                    </select>
                 </div>
+
+                <div class="col-md-1 ms-auto">
+                    <button id="excelBtn" class="btn btn-dark-green w-100">
+                        <i class="bi bi-file-earmark-excel-fill"></i> Excel
+                    </button>
+                </div>
+
             </div>
 
 

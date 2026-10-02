@@ -224,31 +224,22 @@
 <div class="page-wrapper">
 
     <!-- HEADER -->
-    <div class="row mb-3">
-
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h5 class="mb-0" id="headerDS">DVR Status</h5>
+    <div class="mb-3">
+        <h5 class="mb-0" id="headerDS">DVR Status</h5>
+        <hr style="border: none; height: 1px; background: rgba(255,255,255,0.25); margin: 10px 0 20px 0;">
+        <div class="d-flex justify-content-between align-items-center mt-3" id="statusRow">
+            <h5 class="mb-0" id="headerStatus">-</h5>
+            <button id="excelBtn" class="btn btn-dark-green px-4"> <i class="bi bi-file-earmark-excel-fill me-1"></i> Excel </button>
         </div>
-
     </div>
 
-    <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
-
+   
     <!-- FILTERS -->
 
     <div id="pageLoader" class="loader-overlay">
         <div class="loader-box">
             <div class="loader-spinner"></div>
             <div class="loader-text">Loading data...</div>
-        </div>
-    </div>
-
-    <div class="row mb-3">
-
-        <h5 class="mb-0" id="headerStatus">-</h5>
-
-        <div class="col-md-1 ms-auto">
-            <button id="excelBtn" class="btn btn-dark-green w-95"> <i class="bi bi-file-earmark-excel-fill"></i> Excel</button>
         </div>
     </div>
 

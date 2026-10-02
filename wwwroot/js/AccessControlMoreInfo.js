@@ -1,19 +1,43 @@
 ﻿let table;
-
+let tableData = [];
 var clientName = sessionStorage.getItem("MoreInfoClientName");
 var status = sessionStorage.getItem("MoreInfoStatus");
 
-$(document).ready(function () {
+$(document).ready(function ()
+{
+    var status = sessionStorage.getItem("MoreInfoStatus");
+    var clientName = sessionStorage.getItem("MoreInfoClientName");
 
-    let statusText = status == "3" ? "Total Sites" : (status == "1" ? "Sites Online" : "Sites Offline");
+    if (String(status) === "3")
+    {
+        // Hide DVR heading completely
+        $("#headerAC").css("display", "none");
+        $("#headerStatus").html('<i class="bi bi-border-all me-2"></i>Total Sites');
 
-    $("#headerAC").html(status == "3" ? '<i class="bi bi-border-all me-2" style="font-size:25px;"></i> Total Sites' : '<i class="bi bi-camera-video-' + (status == "1" ? "fill text-success" : "off-fill text-danger") + ' me-2"></i>' + 'Access Control Status - ' + clientName);
+        $("#statusRow").css({
+            "display": "flex",
+            "flex-direction": "row",
+            "align-items": "center",
+            "justify-content": "space-between",
+            "width": "100%"
+        });
 
-    $("#headerStatus").html(status == "3" ? '' : '<i class="bi bi-building me-2" style="font-size:25px;"></i> ' + statusText);
+        $("#excelBtn").css({ "display": "inline-flex","margin-left": "auto"});}
+
+    else if (String(status) === "1")
+    {
+        $("#headerAC").css("display", "block").html('<i class="bi bi-lock-fill text-success me-2"></i>' + 'Access Control Panel Status - ' + (clientName || ""));
+        $("#headerStatus").html('<i class="bi bi-building me-2"></i>Sites Online');
+    }
+
+    else {
+
+        $("#headerAC").css("display", "block").html( '<i class="bi bi-unlock-fill text-danger me-2"></i>' + 'Access Control Panel Status - ' + (clientName || ""));
+        $("#headerStatus").html( '<i class="bi bi-building me-2"></i>Sites Offline');
+    }
 
     loadDVRData();
 });
-
 function loadDVRData() {
     let table = $('#AccessControlStatusTable').DataTable();
     $.ajax({
@@ -72,22 +96,21 @@ $("#excelBtn").click(function () {
 
     // Show loading state
     btn.prop("disabled", true);
-    btn.html(`        <span class="spinner-border spinner-border-sm me-1"></span>        Downloading...    `);
-    setTimeout(() => {
+    btn.html(`<span class="spinner-border spinner-border-sm me-1"></span>  Downloading...    `);
+    setTimeout(() =>
+    {
         // =====================================================
         // Excel / CSV Formula Injection Protection
         // =====================================================
-        function sanitizeExcelValue(value) {
+        function sanitizeExcelValue(value)
+        {
 
             if (value === null || value === undefined) {
                 return "";
             }
-
             const str = String(value);
-
             // Check after removing leading whitespace
             const trimmed = str.trimStart();
-
             // Prevent Excel from interpreting the value as a formula
             if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
                 // Prefix with apostrophe so Excel treats it as text

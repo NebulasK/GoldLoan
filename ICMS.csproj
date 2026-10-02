@@ -8,6 +8,9 @@
 
   <ItemGroup>
     <None Remove="Controllers\rv01fnx3.1ti~" />
+    <None Remove="Views\DashBoard\NuvamaDashboard.cshtml~RF9a4efd.TMP" />
+    <None Remove="Views\DashBoard\NuvamaMoreInfo.cshtml~RF2603b0.TMP" />
+    <None Remove="Views\Views\AIHealth.cshtml~RF148eb6e.TMP" />
   </ItemGroup>
 
   <ItemGroup>

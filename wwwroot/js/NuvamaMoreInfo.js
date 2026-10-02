@@ -2,13 +2,29 @@
 var clientName = sessionStorage.getItem("MoreInfoClientName");
 var status = sessionStorage.getItem("MoreInfoStatus");
 
-$(document).ready(function () {
+$(document).ready(function ()
+{
+    let statusText = status == "3"
+        ? "Total Sites"
+        : (status == "1" ? "Sites Online" : "Sites Offline");
 
-    let statusText = status == "3" ? "Total Sites" : (status == "1" ? "Sites Online" : "Sites Offline");
+    if (status === "3")
+    {
+        // Total Sites and Excel on SAME row
+        $("#headerDS").hide();
+        $("#headerStatus").html('<i class="bi bi-border-all me-2"></i>Total Sites');
+    }
+    else if (status === "1")
+    {
+        $("#headerDS").show().html('<i class="bi bi-camera-video-fill text-success me-2"></i>' + 'DVR Status - ' + clientName);
+        $("#headerStatus").html('<i class="bi bi-building me-2"></i>Sites Online');
 
-    $("#headerDS").html(status == "3" ? '<i class="bi bi-border-all me-2" style="font-size:25px;"></i> Total Sites' : '<i class="bi bi-camera-video-' + (status == "1" ? "fill text-success" : "off-fill text-danger") + ' me-2"></i>' + 'DVR Status - ' + clientName);
-
-    $("#headerStatus").html(status == "3" ? '' : '<i class="bi bi-building me-2" style="font-size:25px;"></i> ' + statusText);
+    }
+    else
+    {
+        $("#headerDS").show().html('<i class="bi bi-camera-video-off-fill text-danger me-2"></i>' + 'DVR Status - ' + clientName);
+        $("#headerStatus").html('<i class="bi bi-building me-2"></i>Sites Offline');
+    }
 
     loadDVRData();
 });
@@ -84,7 +100,7 @@ $("#excelBtn").click(function () {
 
     // Show loading state
     btn.prop("disabled", true);
-    btn.html(`        <span class="spinner-border spinner-border-sm me-1"></span>        Downloading...    `);
+    btn.html(`<span class="spinner-border spinner-border-sm me-1"></span> Downloading...    `);
 
     setTimeout(() => {
 

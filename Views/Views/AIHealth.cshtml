@@ -879,45 +879,48 @@
         <h5 class="mb-0">AI Health</h5>
     </div>
 
-    <div class="row mb-3">
+    <div class="row mb-3 align-items-center">
 
-        <div class="col-md-2">
-
+        <div class="col-md-4">
             <label class="text-white fw-semibold mb-1">
                 <i class="ti ti-user-square fs-5 me-1"></i> Select Client
             </label>
 
-            <select class="form-select dark-input" id="clientDropdown">
+            <select class="form-select dark-input mt-1" id="clientDropdown">
                 @foreach (var item in ViewBag.ClientList)
                 {
-                <option value="@item.ClientCode">
-                    @item.ClientName
-                </option>
+                    <option value="@item.ClientCode">
+                        @item.ClientName
+                    </option>
                 }
             </select>
         </div>
 
+        <div class="col-md-4">
+            <div class="card-box">
+                <i class="ti ti-device-speaker"  style="font-size: 25px; color: #22c55e;"></i>
+                <h6>Device Online</h6>
+                <h3 id="deviceonline">0</h3>
+            </div>
+        </div>
+
+  
+        <div class="col-md-4">
+            <div class="card-box">
+                <i class="ti ti-device-speaker-off"  style="font-size: 25px; color: #ef4444;"></i>
+                <h6>Device Offline</h6>
+                <h3 id="deviceoffline">0</h3>
+            </div>
+        </div>
+
     </div>
+
+
+
+
 </div>
 
-<div class="row g-3 mt-3">
 
-    <div class="col-md">
-        <div class="card-box">
-            <i class="ti ti-device-speaker" style="font-size: 25px; color: #22c55e; "></i>
-            <h6>Device Online</h6>
-            <h3 id="deviceonline">0</h3>
-        </div>
-    </div>
-
-    <div class="col-md">
-        <div class="card-box">
-            <i class="ti ti-device-speaker-off" style="font-size: 25px; color: #ef4444;"></i>
-            <h6>Device Offline</h6>
-            <h3 class="ok" id="deviceoffline">0</h3>
-        </div>
-    </div>
-</div>
 
 <div class="page-wrapper">
 
