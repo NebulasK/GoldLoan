@@ -2,12 +2,10 @@
 let editUserCode;
 // Save Update button hide show
 $(document).ready(function () {
-    
     editUserCode = sessionStorage.getItem("EditUserCode");
-        loadData(editUserCode);
-        $("#clientDropdown").prop("disabled", true);
-        $("#saveBtn").html('<i class="bi bi-save"></i> Save');
-
+    loadData(editUserCode);
+    $("#clientDropdown").prop("disabled", true);
+    $("#saveBtn").html('<i class="bi bi-save"></i> Save');
 });
 
 // Save Edit Button Click
@@ -38,22 +36,18 @@ function loadData(editUserCode) {
 
 // Save And Update
 function PIRSettingAdd() {
-
     var fromTime = $("#txtMotionPanelFrom").val();
     var toTime = $("#txtMotionPanelTo").val();
-
     if (fromTime == "") {
         alert("Please Enter From Time.");
         $("#txtMotionPanelFrom").focus();
         return;
     }
-
     if (toTime == "") {
         alert("Please Enter To Time.");
         $("#txtMotionPanelTo").focus();
         return;
     }
-
     editUserCode = sessionStorage.getItem("EditUserCode");
     $.ajax({
         url: '/PIRSetting/UpdatePIRSetting',
@@ -81,8 +75,6 @@ function PIRSettingAdd() {
         error: function () {
             alert("Something went wrong.");
             $("#txtComment").focus();
-
         }
     });
-
 }

@@ -2,13 +2,11 @@
 let editUserCode;
 // Save Update button hide show
 $(document).ready(function () {
-
     editUserCode = sessionStorage.getItem("EditUserCode");
     if (editUserCode) {
         $("#saveBtn").html('<i class="bi bi-save"></i> Update');
         loadData(editUserCode);
-    }
-    else {
+    } else {
         $("#saveBtn").html('<i class="bi bi-save"></i> Save');
     }
 });
@@ -34,30 +32,25 @@ function loadData(editUserCode) {
         success: function (res) {
             $("#txtName").val(res[0].name);
             $("#txtLogin").val(res[0].login)
-            $("input[name='activate'][value='" + res[0].isactive + "']")
-                .prop("checked", true);
+            $("input[name='activate'][value='" + res[0].isactive + "']").prop("checked", true);
         }
     });
 }
 
 // Save And Update
 function ADUserAdd() {
-
     var ADUserName = $("#txtName").val();
     var ADUserNameLogin = $("#txtLogin").val();
-
     if (ADUserName == "") {
         alert("Please Enter Name.");
         $("#txtName").focus();
         return;
     }
-
     if (ADUserNameLogin == "") {
         alert("Please Enter Login.");
         $("#txtLogin").focus();
         return;
     }
-
     editUserCode = sessionStorage.getItem("EditUserCode");
     $.ajax({
         url: '/ADUser/AddEditADUser',
@@ -78,15 +71,13 @@ function ADUserAdd() {
             if (res.success) {
                 alert(res.message);
                 window.location.href = "/ADUser/ADUser?t=" + new Date().getTime();
-            }
-            else {
+            } else {
                 alert(res.message);
             }
         },
-        error: function(xhr) {
-    console.log(xhr.responseJSON);
-    alert(xhr.responseJSON.message);
-}
+        error: function (xhr) {
+            console.log(xhr.responseJSON);
+            alert(xhr.responseJSON.message);
+        }
     });
-
 }

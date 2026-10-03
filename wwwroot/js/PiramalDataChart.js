@@ -129,7 +129,6 @@ function loadAtm() {
         }
     });
 }
-
 function LoadAlarmClientDVRIPWise(dvrIp) {
     let clientCode = $("#clientDropdown").val();
     if (dvrIp == "0") {
@@ -257,7 +256,6 @@ function LoadReport(param, param2, param3, dvrIp) {
     } else {
         ALERT_TYPE = $("#ddlAlarm option:selected").text();
     }
-
     //============================================================
     // VALIDATION
     //============================================================
@@ -265,32 +263,26 @@ function LoadReport(param, param2, param3, dvrIp) {
         alert("Select Site");
         return false;
     }
-
     if ($("#ddlAlarm").val() == "-1") {
         alert("Select Alarm");
         return false;
     }
-
     if ($("#txtDate").val() == "") {
         alert("Please Enter Date");
         return false;
     }
-
     if ($("#trnTime").val() == "") {
         alert("Please Enter Time");
         return false;
     }
-
     if ($("#txtDateTo").val() == "") {
         alert("Please Enter To Date");
         return false;
     }
-
     if ($("#trnTimeTo").val() == "") {
         alert("Please Enter ToDate Time");
         return false;
     }
-
     //============================================================
     // DATE VALIDATION
     //============================================================
@@ -298,39 +290,31 @@ function LoadReport(param, param2, param3, dvrIp) {
     var toDateText = $('#txtDateTo').val();
     var fromParts = fromDateText.split('/');
     var toParts = toDateText.split('/');
-
     if (fromParts.length !== 1) {
         alert("Invalid From Date. Please Check");
         $('#txtDate').focus();
         return false;
     }
-
     if (toParts.length !== 1) {
         alert("Invalid To Date. Please Check");
         $('#txtDateTo').focus();
         return false;
     }
-
     if ($('#txtDate').val() > $('#txtDateTo').val()) {
         alert("From Date should be less than To Date");
         $('#txtDate').focus();
         return false;
     }
-
     //============================================================
     // CONVERT DD/MM/YYYY TO YYYY-MM-DD
     //============================================================
-
     var strReportFromDate = $('#txtDate').val();
     var strReportToDate = $('#txtDateTo').val();
-
     //============================================================
     // TIME FORMAT VALIDATION
     //============================================================
-
     var time = $('#trnTime').val();
     var timeCheck = /^(?:[01]\d|2[0-3]):(?:[0-5]\d):(?:[0-5]\d)$/.test(time);
-
     if (!timeCheck) {
         alert("Please check From Time");
         $('#trnTime').focus();
@@ -344,18 +328,14 @@ function LoadReport(param, param2, param3, dvrIp) {
         $('#trnTimeTo').focus();
         return false;
     }
-
     //============================================================
     // START / END DATE TIME
     //============================================================
-
     var StartDate = strReportFromDate + " " + time;
     var EndDate = strReportToDate + " " + time1;
-
     //============================================================
     // CHECK DATE + TIME DIFFERENCE
     //============================================================
-
     var startDateTime = new Date(strReportFromDate + "T" + time);
     var endDateTime = new Date(strReportToDate + "T" + time1);
 
@@ -538,7 +518,6 @@ function LoadReport(param, param2, param3, dvrIp) {
                 //================================================
 
                 var alarmTypeUpper = String(alarmType).trim().toUpperCase();
-
                 if (alarmTypeUpper !== "OFFICE OPEN" && alarmTypeUpper !== "OFFICE CLOSE") {
                     siteAlertCountExcludingOffice[site] = (siteAlertCountExcludingOffice[site] || 0) + 1;
                 }
@@ -640,39 +619,29 @@ function LoadReport(param, param2, param3, dvrIp) {
 
 // Generate Excel
 $("#excelBtn").click(function () {
-
     if (!tableData || tableData.length === 0) {
         alert("No data available.");
         return;
     }
-
     const btn = $(this);
-
     // Save original HTML
     const originalHtml = btn.html();
-
     // Excel Formula Injection Protection
     function sanitizeExcelValue(value) {
-
         if (value === null || value === undefined) {
             return "";
         }
-
         const str = String(value);
         const trimmed = str.trimStart();
-
         if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
             return "'" + str;
         }
-
         return str;
     }
 
     // Show loading state
     btn.prop("disabled", true);
-
     setTimeout(() => {
-
         const excelData = tableData.map(item => ({
             "ID": sanitizeExcelValue(item.id),
             "Location": sanitizeExcelValue(item.location),
@@ -686,29 +655,20 @@ $("#excelBtn").click(function () {
             "TicketID": sanitizeExcelValue(item.ticketid),
             "Closed By": sanitizeExcelValue(item.closedbyuser)
         }));
-
         const worksheet = XLSX.utils.json_to_sheet(excelData);
-
         // Force all worksheet cells to string type
         Object.keys(worksheet).forEach(cell => {
-
             if (cell.startsWith('!')) {
                 return;
             }
-
             worksheet[cell].t = 's';
         });
-
         const workbook = XLSX.utils.book_new();
-
         XLSX.utils.book_append_sheet(workbook, worksheet, "Ticket View Details");
-
         XLSX.writeFile(workbook, `Ticket_View_Details_${new Date().toISOString().split('T')[0]}.xlsx`);
-
         // Restore button
         btn.prop("disabled", false);
         btn.html(originalHtml);
-
     }, 300);
 });
 
@@ -763,21 +723,17 @@ function getCanvas(id) {
     return canvas;
 }
 
-
 //01-10-2025
 function generateColors(count) {
     const colors = [];
     const partSize = Math.floor(count / 3); // Divide count into 3 parts
     const remainder = count % 3; // Handle remainder if count is not divisible by 3
-
     // Set specific hues for Yellow, Green, and Blue
     const hues = [60, 120, 200];  // Yellow at 60°, Green at 120°, Blue at 200°
-
     // Set saturation to 80% for vibrancy
     const saturation = 80;
     // Set lightness to 60% for bright, vibrant colors (adjusted to prevent dullness)
     const lightness = 60;
-
     for (let part = 0; part < 3; part++) {
         const currentPartSize = part < remainder ? partSize + 1 : partSize; // Account for remainder
         for (let i = 0; i < currentPartSize; i++) {
@@ -788,7 +744,6 @@ function generateColors(count) {
     return colors;
 }
 
-
 //Horizontal Bar Chart
 function renderAlertBarChart(labels, dataCount, colors) {
     const ctx1 = $('#alertChart1')[0].getContext('2d');
@@ -796,7 +751,6 @@ function renderAlertBarChart(labels, dataCount, colors) {
     if (chartInstance) {
         chartInstance.destroy();
     }
-
     // Create horizontal bar chart
     chartInstance = new Chart(ctx1, {
         type: 'bar', // Keep this as 'bar'
@@ -832,12 +786,13 @@ function renderAlertBarChart(labels, dataCount, colors) {
                 },
                 title: {
                     display: true,
-                    text: 'Alerts - Horizontal Bar Chart'
+                    text: 'Alerts - Horizontal Bar Chart',
+                    color: '#9CA3AF'
                 },
                 datalabels: {
                     anchor: 'end',
                     align: 'right',
-                    color: '#000',
+                    color: '#9CA3AF',
                     font: {
                         weight: 'bold'
                     },
@@ -852,16 +807,19 @@ function renderAlertBarChart(labels, dataCount, colors) {
                     beginAtZero: true,
                     title: {
                         display: true,
-                        text: 'Count'
+                        text: 'Count',
+                        color: '#9CA3AF'
                     }
                 },
                 y: {
                     title: {
                         display: true,
-                        text: 'Alert Type'
+                        text: 'Alert Type',
+                        color: '#9CA3AF'
                     },
                     ticks: {
-                        autoSkip: false
+                        autoSkip: false,
+                        color: '#9CA3AF'
                     }
                 }
             }
@@ -885,7 +843,6 @@ function renderSiteAlertBarChart(labels, data, colors) {
     if (siteAlertChartInstance) {
         siteAlertChartInstance.destroy();
     }
-
     siteAlertChartInstance = new Chart(ctx2, {
         type: 'bar',
         data: {
@@ -901,22 +858,17 @@ function renderSiteAlertBarChart(labels, data, colors) {
         options: {
             responsive: true,
             onClick: function (evt, elements) {
-
                 if (elements.length > 0) {
-
                     var index = elements[0].index;
                     var siteName = this.data.labels[index];
-
                     // Filter master data
                     var filteredData = masterTicketData.filter(function (item) {
                         return item.LOCATION === siteName &&
                             item.ALERT_TYPE !== "OFFICE OPEN" &&
                             item.ALERT_TYPE !== "OFFICE CLOSE";
                     });
-
                     // Re-render table
                     renderTableFromData(filteredData);
-
                     // Scroll table into view dynamically
                     const tableElement = document.getElementById('QueryData');
                     tableElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -947,7 +899,6 @@ function renderSiteAlertBarChart(labels, data, colors) {
 // ============================================================
 // CAMERA FEED CLICK
 // ============================================================
-
 $(document).on("click", ".view-dvr-info", function () {
     var link = $(this);
     var ip = decodeURIComponent(link.attr("data-ip") || "");
@@ -1050,7 +1001,6 @@ function loadCameraFeed(ip, ticketId, ticketTime, alarmType) {
 // ============================================================
 // RENDER CAMERA IMAGES
 // ============================================================
-
 function renderCameraImages(images) {
     var gallery = $("#cameraImageGallery");
     gallery.empty();

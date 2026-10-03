@@ -11,10 +11,9 @@ $("#ZoneConfigurationAddBtn").click(function () {
     window.location.href = "/ZoneConfiguration/ZoneConfigurationAddEdit?t=" + new Date().getTime();
 });
 
-
 // Edit Button
-function Update(srNo, client, panelModel, panelType) {
-    const params = new URLSearchParams({ id: srNo, client: client, panelModel: panelModel, panelType: panelType });
+function Update(srNo, client, panelModel, panelType, code, panelcode) {
+    const params = new URLSearchParams({ id: srNo, client: client, panelModel: panelModel, panelType: panelType, code: code, panelcode: panelcode });
     sessionStorage.setItem("EditUserCode", srNo);
     window.location.href = "/ZoneConfiguration/ZoneConfigurationAddEdit?" + params.toString();
 }
@@ -33,7 +32,6 @@ function loadTable() {
         },
         beforeSend: function () {
             $("#pageLoader").css("display", "flex");
-
             table.clear().draw();
             table.search('').draw();
         },
@@ -44,13 +42,12 @@ function loadTable() {
                 return;
             }
             let rows = response.map(item => [
-                `<button class="btn btn-sm btn-primary" onclick='Update(${item.srnoheader}, ${JSON.stringify(item.clientsite)}, ${JSON.stringify(item.paneL_MODEL)}, ${JSON.stringify(item.name)})'><b>VIEW</b></button>`,
+                `<button class="btn btn-sm btn-primary" onclick='Update(${item.srnoheader}, ${JSON.stringify(item.clientsite)}, ${JSON.stringify(item.paneL_MODEL)}, ${JSON.stringify(item.name)}, ${JSON.stringify(item.code)}, ${JSON.stringify(item.panelcode)})'><b>VIEW</b></button>`,
                 item.entrydatE1,
                 item.clientsite,
                 item.paneL_MODEL,
                 item.name
             ]);
-
             table.clear();
             table.rows.add(rows);
             table.draw(false);
@@ -85,7 +82,6 @@ $("#excelBtn").click(function () {
         }
         return str;
     }
-
     // Show loading state
     btn.prop("disabled", true);
     btn.html(`<span class="spinner-border spinner-border-sm me-1"></span>Downloading...`);

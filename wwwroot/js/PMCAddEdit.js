@@ -4,12 +4,9 @@ let ClientName;
 $(document).ready(function () {
     LoadSiteAsClientwise();
     UserCode = (sessionStorage.getItem("EditUserCode") == null ? 0 : sessionStorage.getItem("EditUserCode"));
-
     GetData(UserCode);
-
     GetTypeService();
     GetSiteType();
-
     GetIntrusionSystem();
     GetFireSystem();
     GetCCTVSystem();
@@ -20,7 +17,6 @@ $(document).ready(function () {
 
         $('#GenerateExcel').hide();
         $('#SaveBtnDiv').show();
-
     } else {
         $('#clientDropdown').prop('disabled', true);
         $('#ddlSites').prop('disabled', true);
@@ -57,7 +53,6 @@ $(document).ready(function () {
         $('#CustomerName').prop('disabled', true);
         $('#EmployeeCode').prop('disabled', true);
         $('#EmployeeContactNo').prop('disabled', true);
-
         $('#SaveBtnDiv').hide();
         $('#GenerateExcel').show();
     }
@@ -69,9 +64,7 @@ $("#cancelBtn").click(function () {
 });
 
 function GetData(UserID) {
-
     if (UserCode != "") {
-
         $.ajax({
             url: "/PMC/GetPMCData",
             type: "GET",
@@ -132,15 +125,12 @@ function Save() {
         $('#ddlSites').focus();
         return false;
     }
-
     if ($('#VisitDate').val() == "") {
         alert("Please Enter visit Date");
         $('#VisitDate').focus();
         return false;
     }
-
     var strReportFromDate = $('#VisitDate').val();
-
     $.ajax({
         url: "/PMC/InsertPMC",
         type: "GET",
@@ -196,13 +186,11 @@ function Save() {
         error: function () {
             alert("Something went wrong.");
             $("#txtComment").focus();
-
         }
     });
 }
 
 function LoadSiteAsClientwise() {
-
     $.ajax({
         url: "/PMC/LoadSiteComboAsClient",
         type: "GET",
@@ -250,7 +238,6 @@ $('#ddlSites').change(function () {
 });
 
 function GetTypeService() {
-
     $.ajax({
         url: "/PMC/LoadServiceTypeList",
         type: "GET",
@@ -277,7 +264,6 @@ function GetTypeService() {
 }
 
 function GetSiteType() {
-
     $.ajax({
         url: "/PMC/LoadSiteType",
         type: "GET",
@@ -300,13 +286,10 @@ function GetSiteType() {
         error: function () {
             alert("Unable to load data.");
         }
-
     });
-
 }
 
 function GetIntrusionSystem() {
-
     $.ajax({
         url: "/PMC/getPanelTypeList",
         type: "GET",
@@ -329,12 +312,10 @@ function GetIntrusionSystem() {
         error: function () {
             alert("Unable to load data.");
         }
-
     });
 }
 
 function GetFireSystem() {
-
     $.ajax({
         url: "/PMC/getFireSystem",
         type: "GET",
@@ -357,12 +338,10 @@ function GetFireSystem() {
         error: function () {
             alert("Unable to load data.");
         }
-
     });
 }
 
 function GetCCTVSystem() {
-
     $.ajax({
         url: "/PMC/GetDVRModel",
         type: "GET",
@@ -385,51 +364,36 @@ function GetCCTVSystem() {
         error: function () {
             alert("Unable to load data.");
         }
-
     });
 }
 
 function GenerateExcel() {
-
     $.ajax({
         url: "/PMC/GeneratePMCExcel",
         type: "GET",
         data: {
             id: UserCode
         },
-
         success: function (response) {
-
             console.log("API Response:", response);
-
             if (response.success === true) {
-
                 // Create hidden download link
                 var link = document.createElement("a");
-
                 link.href = response.pdfUrl;
                 link.download = response.pdfUrl;
-
                 document.body.appendChild(link);
-
                 // Start automatic download
                 link.click();
-
                 // Remove link
                 document.body.removeChild(link);
-
             }
             else {
-
                 alert(
-                    response.message ||
-                    "Unable to generate PMC report."
+                    response.message || "Unable to generate PMC report."
                 );
             }
         },
-
         error: function (xhr, status, error) {
-
             alert("Unable to generate PMC report.");
         }
     });

@@ -28,7 +28,6 @@ function loadTable() {
         beforeSend: function () {
             $("#pageLoader").css("display", "flex");
         },
-
         success: function (response) {
 
             if (!response || response.length === 0) {
@@ -147,15 +146,19 @@ function renderBarChart(data) {
     // CREATE BAR COLORS BASED ON SHIFTS
     // ============================================================
     const colors = data.map(item => {
+
         const h = item.hourofday;
+
         // Shift 1: 7 AM - 2 PM
         if (h >= 7 && h < 14) {
             return '#0fdafe';
         }
+
         // Shift 2: 2 PM - 10 PM
         if (h >= 14 && h < 22) {
             return '#ff5b4d';
         }
+
         // Shift 3: 10 PM - 7 AM
         return '#61b765';
     });
@@ -164,10 +167,12 @@ function renderBarChart(data) {
     // GET CANVAS
     // ============================================================
     const canvas = document.getElementById('myBarChart');
+
     if (!canvas) {
         console.error('Canvas #myBarChart not found.');
         return;
     }
+
     const ctx = canvas.getContext('2d');
 
     // ============================================================
@@ -187,17 +192,27 @@ function renderBarChart(data) {
     // CREATE BAR CHART
     // ============================================================
     hourlyChart = new Chart(ctx, {
+
         type: 'bar',
+
         data: {
+
             labels: labels,
+
             datasets: [
                 {
                     label: 'Hourly Alerts',
+
                     data: counts,
+
                     backgroundColor: colors,
+
                     borderColor: colors,
+
                     borderWidth: 0,
+
                     borderRadius: 5,
+
                     barThickness: 20
                 }
             ]
@@ -207,57 +222,93 @@ function renderBarChart(data) {
         // OPTIONS
         // ========================================================
         options: {
+
             responsive: true,
+
             maintainAspectRatio: false,
 
             // ====================================================
             // PLUGINS
             // ====================================================
             plugins: {
+
                 // ------------------------------------------------
                 // LEGEND
                 // ------------------------------------------------
                 legend: {
+
                     display: true,
+
                     labels: {
+
+                        // =================================================
                         // IMPORTANT:
-                        // This changes legend TEXT to gray
+                        // LEGEND TEXT COLOR
+                        // =================================================
                         color: '#9ca3af',
+
                         font: {
                             size: 12
                         },
-                        // Color box width
+
                         boxWidth: 32,
-                        // Space between box and text
+
                         boxHeight: 10,
+
                         padding: 15,
 
                         // ------------------------------------------------
                         // CUSTOM LEGEND ITEMS
                         // ------------------------------------------------
                         generateLabels: function (chart) {
+
                             return [
+
                                 {
                                     text: 'Shift 1 (7AM–2PM)',
+
                                     fillStyle: '#0fdafe',
+
                                     strokeStyle: '#0fdafe',
+
                                     lineWidth: 0,
-                                    hidden: false
+
+                                    hidden: false,
+
+                                    fontColor: '#9ca3af'
+
                                 },
+
                                 {
                                     text: 'Shift 2 (2PM–10PM)',
+
                                     fillStyle: '#ff5b4d',
+
                                     strokeStyle: '#ff5b4d',
+
                                     lineWidth: 0,
-                                    hidden: false
+
+                                    hidden: false,
+
+                                    fontColor: '#9ca3af'
+
                                 },
+
                                 {
                                     text: 'Shift 3 (10PM–7AM)',
+
                                     fillStyle: '#61b765',
+
                                     strokeStyle: '#61b765',
+
                                     lineWidth: 0,
-                                    hidden: false
+
+                                    hidden: false,
+
+                                    fontColor: '#9ca3af'
+
                                 }
+
                             ];
                         }
                     }
@@ -267,12 +318,22 @@ function renderBarChart(data) {
                 // TOOLTIP
                 // ------------------------------------------------
                 tooltip: {
+
                     enabled: true,
+
                     titleColor: '#ffffff',
+
                     bodyColor: '#ffffff',
-                    backgroundColor: 'rgba(0, 0, 0, 0.85)',
-                    borderColor: 'rgba(255,255,255,0.10)',
-                    borderWidth: 1
+
+                    backgroundColor: 'rgba(55, 65, 81, 0.95)',
+
+                    borderColor: 'rgba(255, 255, 255, 0.15)',
+
+                    borderWidth: 1,
+
+                    cornerRadius: 6,
+
+                    padding: 10
                 }
             },
 
@@ -280,23 +341,33 @@ function renderBarChart(data) {
             // SCALES
             // ====================================================
             scales: {
+
                 // ------------------------------------------------
                 // X AXIS
                 // ------------------------------------------------
                 x: {
+
                     grid: {
                         color: 'rgba(255, 255, 255, 0.03)'
                     },
+
                     ticks: {
+
                         color: '#9ca3af',
+
                         font: {
                             size: 12
                         }
                     },
+
                     title: {
+
                         display: true,
+
                         text: 'Hour',
+
                         color: '#9ca3af',
+
                         font: {
                             size: 13
                         }
@@ -307,20 +378,30 @@ function renderBarChart(data) {
                 // Y AXIS
                 // ------------------------------------------------
                 y: {
+
                     beginAtZero: true,
+
                     grid: {
                         color: 'rgba(255, 255, 255, 0.03)'
                     },
+
                     ticks: {
+
                         color: '#9ca3af',
+
                         font: {
                             size: 12
                         }
                     },
+
                     title: {
+
                         display: true,
+
                         text: 'Alert Count',
+
                         color: '#9ca3af',
+
                         font: {
                             size: 13
                         }

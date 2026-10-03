@@ -30,6 +30,7 @@ namespace ICMS.Controllers
             using (SqlCommand cmd = new SqlCommand("GetDayAndShiftwiseAlerts", con))
             {
                 cmd.CommandType = CommandType.StoredProcedure;
+                cmd.CommandTimeout = 300; // 5 minutes
                 cmd.Parameters.AddWithValue("@StartDate", StartDate);
                 cmd.Parameters.AddWithValue("@EndDate", EndDate);
 

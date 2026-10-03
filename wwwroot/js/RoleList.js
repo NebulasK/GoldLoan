@@ -6,23 +6,19 @@ $(document).ready(function () {
 });
 
 $("#newRoleBtn").click(function (e) {
-    sessionStorage.removeItem("RoleCode");
+    sessionStorage.removeItem("RoleCodes");
     sessionStorage.setItem("Mode", "New");
-
     window.location.href ="/RoleList/AssignRole?t=" + new Date().getTime();
 });
 
 function Update(code) {
-
-    sessionStorage.setItem("RoleCode", code);
+    sessionStorage.setItem("RoleCodes", code);
     sessionStorage.setItem("Mode", "Edit");
-
     window.location.href = "/RoleList/AssignRole?t=" + new Date().getTime();
 }
 
 function loadRoleTable() {
     let table = $('#RoleListTable').DataTable();
-
     $.ajax({
         url:'/RoleList/GetRoleList?t=' + new Date().getTime(),
         type: 'GET',
@@ -35,23 +31,19 @@ function loadRoleTable() {
         },
         beforeSend: function () {
             $("#pageLoader").css("display", "flex");
-
             table.clear().draw();
             table.search('').draw();
         },
         success: function (response) {
-
             if (!response || response.length === 0) {
                 table.clear().draw();
                 return;
             }
-
             let rows = response.map(item => [
                 '<button class="btn btn-sm btn-primary" onclick="Update(' + item.code + ')"><b>Update Role</b></button>',
                 item.code,
                 item.rolename
             ]);
-
             table.clear();
             table.rows.add(rows);
             table.draw(false);
