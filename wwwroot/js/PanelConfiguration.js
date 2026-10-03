@@ -12,7 +12,7 @@ $("#PanelConfigurationAddBtn").click(function () {
 });
 
 // Edit Button
-function Update(srNo, client, PanelModelCode, PanelTypeCode, PanelID, SiteName, paneltype, code) {
+function Update(srNo, client, PanelModelCode, PanelTypeCode, PanelID, SiteName, paneltype) {
     const params = new URLSearchParams({
         id: srNo,
         client: client,
@@ -20,8 +20,7 @@ function Update(srNo, client, PanelModelCode, PanelTypeCode, PanelID, SiteName, 
         PanelTypeCode: PanelTypeCode,
         PanelID: PanelID,
         SiteName: SiteName,
-        paneltype: paneltype,
-        code: code
+        paneltype: paneltype
     });
     sessionStorage.setItem("EditUserCode", srNo);
     window.location.href = "/PanelConfiguration/PanelConfigurationAddEdit?" + params.toString();
@@ -49,8 +48,9 @@ function loadTable() {
                 table.clear().draw();
                 return;
             }
+
             let rows = response.map(item => [
-                `<button class="btn btn-sm btn-primary" onclick='Update(${item.srnoheader}, ${JSON.stringify(item.clientsite)}, ${JSON.stringify(item.paneL_MODEL)}, ${JSON.stringify(item.name)}, ${JSON.stringify(item.panelid)}, ${JSON.stringify(item.sitename)}, ${JSON.stringify(item.paneltype)}, ${JSON.stringify(item.code)})'><b>VIEW</b></button>`,
+                `<button class="btn btn-sm btn-primary" onclick='Update(${item.srnoheader}, ${JSON.stringify(item.clientsite)}, ${JSON.stringify(item.paneL_MODEL)}, ${JSON.stringify(item.name)}, ${JSON.stringify(item.panelid)}, ${JSON.stringify(item.sitename)}, ${JSON.stringify(item.code)})'><b>VIEW</b></button>`,
                 item.entrydatE1,
                 item.clientsite,
                 item.paneL_MODEL,

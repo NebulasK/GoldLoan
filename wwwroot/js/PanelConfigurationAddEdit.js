@@ -2,6 +2,8 @@
 let editUserCode;
 let tableData = [];
 let editingSrNo = null;
+var AlarmCodeCheck = 0;
+var HeaderCheck = 0;
 
 // ======================================================
 // DOCUMENT READY
@@ -12,27 +14,21 @@ $(document).ready(function () {
     const srNo = params.get("id");
     const client = params.get("client");
     const panelModel = params.get("PanelModelCode");
-    const panelType = params.get("PanelTypeCode");
+    const panelType = params.get("panelType");
     const panelid = params.get("PanelID");
     const SiteName = params.get("SiteName");
     const paneltype1 = params.get("paneltype");
-    const code = params.get("code");
 
-    if (savedClient) {
-        $("#clientDropdown").val(savedClient);
-    }
+    $("#clientDropdown").val(client);
+
     editUserCode = sessionStorage.getItem("EditUserCode");
 
-    Promise.all([loadPanelId(), loadPanelModel(), loadPanelType(), loadBranchCode()]).then(function () {
-
-        console.log("Dropdown options:", $("#panelTypeDropdown option").map(function () {
-            return {
-                value: $(this).val(),
-                text: $(this).text()
-            };
-        }).get());
-
+    Promise.all([loadBranchCode(), loadPanelId(), loadPanelModel(), loadPanelType()]).then(function () {
+        // This code will execute ONLY after all 4 functions are completed
         if (editUserCode == "" || editUserCode == null) {
+            if (savedClient) {
+                $("#clientDropdown").val(savedClient);
+            }
             // Enable fields
             $("#clientDropdown").prop("disabled", false);
             $("#panelModelDropdown").prop("disabled", false);
@@ -44,16 +40,16 @@ $(document).ready(function () {
             $("#panelModelDropdown").prop("disabled", true);
             $("#panelTypeDropdown").prop("disabled", true);
             $("#PanelIdDropdown").prop("disabled", true);
-            $("#clientDropdown").val(client);
-            $("#panelModelDropdown").val(panelModel);
-            $("#panelTypeDropdown").val(code);
-            $("#PanelIdDropdown").val(panelid);
+            // Set values AFTER dropdowns are loaded
             $("#txtSiteName").val(SiteName);
+
+            // This will execute after all dropdown loading functions
             LoadShowList(client, panelModel, paneltype1, panelid);
         }
-    }).catch(function (error) {
-        console.error("Dropdown loading error:", error);
-    });
+    })
+        .catch(function (error) {
+            console.error("Dropdown loading error:", error);
+        });
 });
 
 // ======================================================
@@ -91,7 +87,9 @@ $("#branchCodeDropdown").change(function () {
             branchCode: branchCode
         }, success: function (response) {
             if (response && response.length > 0) {
-                $("#txtSiteName").val(response[0].siteName);
+                if (!editUserCode) {
+                    $("#txtSiteName").val(response[0].siteName);
+                }
             } else {
                 $("#txtSiteName").val("");
             }
@@ -150,6 +148,11 @@ function loadPanelModel() {
                     })
                 );
             });
+            if (editUserCode) {
+                const params = new URLSearchParams(window.location.search);
+                const panelModel = params.get("PanelModelCode");
+                $("#panelModelDropdown").val(panelModel);
+            }
         }, error: function () {
             alert("Unable to load panel model.");
         }
@@ -174,6 +177,11 @@ function loadPanelType() {
                     })
                 );
             });
+            if (editUserCode) {
+                const params = new URLSearchParams(window.location.search);
+                const paneltype1 = params.get("paneltype");
+                $("#panelTypeDropdown").val(paneltype1);
+            }
         }, error: function () {
             alert("Unable to load panel type.");
         }
@@ -228,6 +236,11 @@ function loadPanelId() {
                     })
                 );
             });
+            if (editUserCode) {
+                const params = new URLSearchParams(window.location.search);
+                const panelid = params.get("PanelID");
+                $("#PanelIdDropdown").val(panelid);
+            }
         }, error: function () {
             alert("Unable to load panel type.");
         }
@@ -277,10 +290,14 @@ function LoadShowList(clientCode, panelModel, panelType, PanelID) {
                     item.alarmname,
                     item.alarmdesc,
                     item.camerano,
-                    getAlarmTypeText(item.alarmtype),
-                    getYesNoText(item.iscritical),
-                    getYesNoText(item.ismotion),
-                    getYesNoText(item.sendmail),
+                    item.alarmtype,
+                    item.iscritical,
+                    item.ismotion,
+                    item.sendmail,
+                    // getAlarmTypeText(item.alarmtype),
+                    // getYesNoText(item.iscritical),
+                    // getYesNoText(item.ismotion),
+                    // getYesNoText(item.sendmail),
                     // Edit
                     '<button type="button" ' + 'class="btn btn-sm btn-primary" ' + 'onclick="Update(' + item.srno + ')">' + '<b>Edit</b>' + '</button>'
                 ];
@@ -380,22 +397,22 @@ function Update(srno) {
     // ==================================================
     // ALARM TYPE DROPDOWN
     // ==================================================
-    $(cells[4]).html('<select class="form-select form-select-sm editAlarmType">' + '<option value="V" ' + (item.alarmtype == "V" ? "selected" : "") + '>Video Required</option>' + '<option value="N" ' + (item.alarmtype == "N" ? "selected" : "") + '>Notification</option>' + '</select>');
+    $(cells[4]).html('<select class="form-select form-select-sm editAlarmType">' + '<option value="V" ' + (item.alarmtype == "Video Required" ? "selected" : "") + '>Video Required</option>' + '<option value="N" ' + (item.alarmtype == "Notification" ? "selected" : "") + '>Notification</option>' + '</select>');
 
     // ==================================================
     // IS CRITICAL DROPDOWN
     // ==================================================
-    $(cells[5]).html('<select class="form-select form-select-sm editIsCritical">' + '<option value="1" ' + (item.iscritical == 1 ? "selected" : "") + '>Yes</option>' + '<option value="0" ' + (item.iscritical == 0 ? "selected" : "") + '>No</option>' + '</select>');
+    $(cells[5]).html('<select class="form-select form-select-sm editIsCritical">' + '<option value="1" ' + (item.iscritical == "Yes" ? "selected" : "") + '>Yes</option>' + '<option value="0" ' + (item.iscritical == "No" ? "selected" : "") + '>No</option>' + '</select>');
 
     // ==================================================
     // IS MOTION DROPDOWN
     // ==================================================
-    $(cells[6]).html('<select class="form-select form-select-sm editIsMotion">' + '<option value="1" ' + (item.ismotion == 1 ? "selected" : "") + '>Yes</option>' + '<option value="0" ' + (item.ismotion == 0 ? "selected" : "") + '>No</option>' + '</select>');
+    $(cells[6]).html('<select class="form-select form-select-sm editIsMotion">' + '<option value="1" ' + (item.ismotion == "Yes" ? "selected" : "") + '>Yes</option>' + '<option value="0" ' + (item.ismotion == "No" ? "selected" : "") + '>No</option>' + '</select>');
 
     // ==================================================
     // SEND MAIL DROPDOWN
     // ==================================================
-    $(cells[7]).html('<select class="form-select form-select-sm editSendMail">' + '<option value="1" ' + (item.sendmail == 1 ? "selected" : "") + '>Yes</option>' + '<option value="0" ' + (item.sendmail == 0 ? "selected" : "") + '>No</option>' + '</select>');
+    $(cells[7]).html('<select class="form-select form-select-sm editSendMail">' + '<option value="1" ' + (item.sendmail == "Yes" ? "selected" : "") + '>Yes</option>' + '<option value="0" ' + (item.sendmail == "No" ? "selected" : "") + '>No</option>' + '</select>');
 
     // ==================================================
     // ACTION BUTTON
@@ -461,12 +478,12 @@ function SaveRow(srno) {
             url: "/PanelConfiguration/UpdateAlarmMasterDetailPanel",
             type: "POST",
             data: {
-                SrNo: srno,
-                AlarmCode: alarmCode,
-                AlarmName: alarmName,
-                AlarmDesc: alarmDesc,
-                CameraNumber: cameraNumber,
-                AlarmType: alarmType,
+                RecordNo: srno,
+                Alarm_Code: alarmCode,
+                Alarm_Name: alarmName,
+                Alarm_Desc: alarmDesc,
+                Camera_Number: cameraNumber,
+                Alarm_Type: alarmType,
                 IsCritical: isCritical,
                 IsMotion: isMotion,
                 SendMail: sendMail

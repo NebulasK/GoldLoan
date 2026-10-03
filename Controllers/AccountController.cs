@@ -1,4 +1,5 @@
-﻿using ICMS.Services;
+﻿using DocumentFormat.OpenXml.Wordprocessing;
+using ICMS.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Data;
@@ -34,7 +35,7 @@ namespace ICMS.Controllers
         [HttpGet]
         public IActionResult ForgotPassword()
         {
-            return View();
+            return View("~/Views/Account/ForgotPassword.cshtml");
         }
 
         // ============================================================

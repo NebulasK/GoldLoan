@@ -2,6 +2,8 @@
 let editUserCode;
 let tableData = [];
 let editingSrNo = null;
+var AlarmCodeCheck = 0;
+var HeaderCheck = 0;
 
 // ======================================================
 // DOCUMENT READY
@@ -590,7 +592,7 @@ function CheckAlarmCodeIsUniqueEdit(RecordNo, ClientSite, PanelModelText, PanelT
     return AlarmCodeCheck;
 }
 function CheckHeaderUnique(ClientSite, PanelModel, PanelType) {
-        var HeaderCheck = 0;
+    var HeaderCheck = 0;
     $.ajax({
         type: "POST",
         url: "/ZoneConfiguration/CheckHeaderUnique",
