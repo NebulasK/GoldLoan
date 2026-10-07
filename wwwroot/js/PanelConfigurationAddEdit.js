@@ -18,18 +18,22 @@ $(document).ready(function () {
     const panelid = params.get("PanelID");
     const SiteName = params.get("SiteName");
     const paneltype1 = params.get("paneltype");
+
+    editUserCode = sessionStorage.getItem("EditUserCode");
+
     if (editUserCode) {
         $("#clientDropdown").val(client);
+        loadPanelId()
     } else {
         if (savedClient) {
             $("#clientDropdown").val(savedClient);
+            loadPanelId()
         }
     }
 
 
-    editUserCode = sessionStorage.getItem("EditUserCode");
 
-    Promise.all([loadBranchCode(), loadPanelId(), loadPanelModel(), loadPanelType()]).then(function () {
+    Promise.all([loadBranchCode(), loadPanelModel(), loadPanelType()]).then(function () {
         // This code will execute ONLY after all 4 functions are completed
         if (editUserCode == "" || editUserCode == null) {
 
@@ -43,10 +47,13 @@ $(document).ready(function () {
             $("#clientDropdown").prop("disabled", true);
             $("#panelModelDropdown").prop("disabled", true);
             $("#panelTypeDropdown").prop("disabled", true);
-            $("#PanelIdDropdown").prop("disabled", true);
+            // $("#PanelIdDropdown").prop("disabled", true);
             // Set values AFTER dropdowns are loaded
             $("#txtSiteName").val(SiteName);
-
+            $("#clientDropdown").val(client);
+            $("#panelModelDropdown").val(panelModel);
+            $("#panelTypeDropdown").val(paneltype1);
+            $("#PanelIdDropdown").val(panelid);
             // This will execute after all dropdown loading functions
             LoadShowList(client, panelModel, paneltype1, panelid);
         }
@@ -614,17 +621,18 @@ function AddEditPanelConfiguration() {
                     "Expires": "0"
                 },
                 data: {
-                    client: $("#clientDropdown").val(),
-                    panelModel: $("#panelModelDropdown").val(),
-                    panelType: $("#panelTypeDropdown").val(),
-                    AlarmCode: $("#txtAlarmCode").val(),
-                    AlarmName: $("#txtAlarmName").val(),
-                    Description: $("#txtDescription").val(),
-                    CameraNo: $("#txtCameraNo").val(),
-                    alarmType: $("#alarmTypeDropdown").val(),
-                    isCritical: $("#isCriticalDropdown").val(),
-                    isMotion: $("#isMotionDropdown").val(),
-                    notifyEmail: $("#notifyEmailDropdown").val(),
+                    ClientSite: $("#clientDropdown").val(),
+                    PanelModel: $("#panelModelDropdown").val(),
+                    PanelModelText:$("#panelModelDropdown option:selected").text(),
+                    PanelType: $("#panelTypeDropdown").val(),
+                    Alarm_Code: $("#txtAlarmCode").val(),
+                    Alarm_Name: $("#txtAlarmName").val(),
+                    Alarm_Desc: $("#txtDescription").val(),
+                    Camera_Number: $("#txtCameraNo").val(),
+                    Alarm_Type: $("#alarmTypeDropdown").val(),
+                    IsCritical: $("#isCriticalDropdown").val(),
+                    IsMotion: $("#isMotionDropdown").val(),
+                    SendMail: $("#notifyEmailDropdown").val(),
                     editUserCode: editUserCode,
                     PanelID: $("#PanelIdDropdown").val()
                 }, success: function (res) {
@@ -677,7 +685,6 @@ function CheckAlarmCodeIsUnique(ClientSite, PanelModelText, PanelType, Alarm_cod
     return AlarmCodeCheck;
 }
 
-
 function CheckAlarmCodeIsUniqueEdit(RecordNo, ClientSite, PanelModelText, PanelType, Alarm_code, PanelID) {
     var AlarmCodeCheck = 0;
     $.ajax({
@@ -713,6 +720,7 @@ function CheckAlarmCodeIsUniqueEdit(RecordNo, ClientSite, PanelModelText, PanelT
     });
     return AlarmCodeCheck;
 }
+
 function CheckHeaderUnique(ClientSite, PanelModel, PanelType, PanelID) {
     var HeaderCheck = 0;
     $.ajax({
