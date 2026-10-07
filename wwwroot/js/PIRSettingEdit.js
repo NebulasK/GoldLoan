@@ -5,11 +5,11 @@ $(document).ready(function () {
     editUserCode = sessionStorage.getItem("EditUserCode");
     loadData(editUserCode);
     $("#clientDropdown").prop("disabled", true);
-    $("#saveBtn").html('<i class="bi bi-save"></i> Save');
+    $("#newBtn").html('<i class="bi bi-save"></i> Save');
 });
 
 // Save Edit Button Click
-$("#saveBtn").click(function () {
+$("#newBtn").click(function () {
     PIRSettingAdd();
 });
 
