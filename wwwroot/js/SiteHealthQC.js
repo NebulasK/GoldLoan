@@ -81,16 +81,16 @@ function loadTable() {
                 // --------------------------------------
                 let infoIcon
                 let dvrIcon;
-                if (item.Panel_Status == 'INACTIVE' && item.DVRStatus == 'DVR LOGIN UNSUCCESSFULL') {
+                if (item.panelstatus == 'INACTIVE' && item.dvrstatus == 'DVR LOGIN UNSUCCESSFULL') {
                     dvrIcon = '<i class="bi bi-circle-fill text-danger" title="DVR Offline"></i>';
                     panelIcon = '<i class="bi bi-circle-fill text-danger" title="Panel Offline"></i>';
-                } else if (item.DVRStatus == 'DVR LOGIN SUCCESSFULL' && item.Panel_Status == 'ACTIVE') {
+                } else if (item.dvrstatus == 'DVR LOGIN SUCCESSFULL' && item.panelstatus == 'ACTIVE') {
                     dvrIcon = '<i class="bi bi-circle-fill text-success" title="DVR Online"></i>';
                     panelIcon = '<i class="bi bi-circle-fill text-success" title="Panel Online"></i>';
-                } else if (item.DVRStatus == 'DVR LOGIN SUCCESSFULL' && item.Panel_Status == 'INACTIVE') {
+                } else if (item.dvrstatus == 'DVR LOGIN SUCCESSFULL' && item.panelstatus == 'INACTIVE') {
                     dvrIcon = '<i class="bi bi-circle-fill text-success" title="DVR Online"></i>';
                     panelIcon = '<i class="bi bi-circle-fill text-danger" title="Panel Offline"></i>';
-                } else if (item.DVRStatus == 'DVR LOGIN UNSUCCESSFULL' && item.Panel_Status == 'ACTIVE') {
+                } else if (item.dvrstatus == 'DVR LOGIN UNSUCCESSFULL' && item.panelstatus == 'ACTIVE') {
                     dvrIcon = '<i class="bi bi-circle-fill text-danger" title="DVR Offline"></i>';
                     panelIcon = '<i class="bi bi-circle-fill text-success" title="Panel Online"></i>';
                 }
