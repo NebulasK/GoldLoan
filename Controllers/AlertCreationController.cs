@@ -1,4 +1,5 @@
-﻿using ICMS.Comman;
+﻿using DocumentFormat.OpenXml.Spreadsheet;
+using ICMS.Comman;
 using ICMS.Services;
 using Microsoft.AspNetCore.Mvc;
 using System.Data;
@@ -20,7 +21,8 @@ namespace ICMS.Controllers
         // List Page Routing
         public IActionResult AlertCreation()
         {
-            ViewBag.ClientList = _clientService.GetClients();
+            string userId = HttpContext.Session.GetString("UserId");
+            ViewBag.ClientList = _clientService.GetClients(userId);
             return View("~/Views/Configuration/AlertCreation.cshtml");
         }
 
@@ -56,7 +58,6 @@ namespace ICMS.Controllers
             return Json(data);
         }
 
-        // Load all Alarm Data
         // Load all Alarm Data
         [HttpGet]
         public JsonResult GetListAlarm(string clientCode)
@@ -99,8 +100,7 @@ namespace ICMS.Controllers
             {
                 string query = @"INSERT INTO ALARM_DETAIL ([Client_site],[LOCATION],[ALARM_STATUS],[ALERT_TYPE],[STARTDATETIME],[LASTUPDATETIME],[AlarmRec_DateTime],[TICKET_ID],[ALARM_TYPE],[DVR_IP],[DVR_PORT],[DVR_USER],[DVR_PASSWORD],[DVR_TYPE],[Address],[Panel_ID],[ATM_ID],[CITY],[UnderMaintainance],[Zone],[STATE],[Branch_Code],[CLIENT_ID]) SELECT @Client_site, @LOCATION, @ALARM_STATUS, @ALERT_TYPE,@STARTDATETIME, @STARTDATETIME, @STARTDATETIME,@TICKET_ID, 'V',d.DVR_IP, d.DVR_PORT, d.UserName, d.Password,d.DVR_Model,p.Address, p.Panel_ID,p.[ATM 1 ID],p.city,p.UnderMaintainance,p.Zone,p.STATE,p.Branch_Code,p.CLIENT_ID FROM Panels p INNER JOIN PanelDVRDetails d ON d.PanelSrNo = p.SrNo WHERE p.LOCATION = @LOCATION";
 
-                using (SqlConnection con = new SqlConnection(
-                    _configuration.GetConnectionString("CAMSConnection")))
+                using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
                 {
                     con.Open();
 

@@ -665,7 +665,18 @@ $("#dVRChannels").change(function () {
 // Toggle Password
 // ======================================================
 $("#togglePassword").click(function () {
-    var password = $("#txtPassword").val();
+    var password = $("#txtPassword");
+    if (password.attr("type") === "password") {
+        password.attr("type", "text");
+        $(this).find("i").removeClass("bi-eye").addClass("bi-eye-slash");
+    } else {
+        password.attr("type", "password");
+        $(this).find("i").removeClass("bi-eye-slash").addClass("bi-eye");
+    }
+});
+
+$("#togglePasswordChild").click(function () {
+    var password = $("#txtPasswordchild");
     if (password.attr("type") === "password") {
         password.attr("type", "text");
         $(this).find("i").removeClass("bi-eye").addClass("bi-eye-slash");
@@ -844,6 +855,8 @@ $("#subaddBtn").click(function () {
         $("#txtDVRIP").focus();
         return false;
     }
+
+    var dvrName = $("#txtDVRName").val();
     var dvrModel = $("#dVRModel").val();
     var dvrModelText = $("#dVRModel option:selected").text().trim();
     var dvrIP = $("#txtDVRIP").val().trim();
@@ -855,6 +868,7 @@ $("#subaddBtn").click(function () {
     var digitalChannel = $("#txtDigitalChannel")?.val().trim();
     // Store object in array
     var dvr = {
+        dvrName: dvrName,
         dvrModel: dvrModel,
         dvrModelText: dvrModelText,
         dvrIP: dvrIP,
@@ -899,7 +913,7 @@ function renderDVRTable() {
 <td>${dvr.dvrIP ?? ''}</td>
 <td>${dvr.dvrPort ?? ''}</td>
 <td>${dvr.dvrUser ?? ''}</td>
-<td>${dvr.dvrPassword ?? ''}</td>
+<td>${dvr.dvrPassword ? '*****' : ''}</td>
 <td>${dvr.dvrChannels ?? ''}</td>
 <td>${dvr.alternateDVRIP ?? ''}</td>
 <td>${dvr.digitalChannel ?? ''}</td>
@@ -1153,6 +1167,9 @@ function Save() {
     $("input[name=checkbox]:checked").each(function () {
         selected.push(this.value);
     });
+    // =====================================================
+    // SELECTED CAMERAS
+    // =====================================================
     var selectedCameras = [];
     $("#cameraGrid .camera-item").each(function () {
         if ($(this).hasClass("selected")) {
@@ -1217,6 +1234,9 @@ function Save() {
         ATM4ID: $("#txtRouterSerialNumber").val(),
         ATM5ID: $("#txtATM5ID").val(),
         InstallationVendor: $("#txtInstallationVendor").val(),
+        // =================================================
+        // PROJECT PERSON DETAILS
+        // =================================================
         ProjectCoordinator: $("#txtProjectCoordinator").val(),
         ProjectLead: $("#txtProjectLead").val(),
         ProjectManager: $("#txtProjectManager").val(),
@@ -1233,6 +1253,14 @@ function Save() {
         SiteID2: $("#txtSiteID2").val(),
         ServiceEngineerID: $("#ServiceEngineer option:selected").val()
     };
+
+    // =====================================================
+    // DEBUG PROJECT VALUES
+    // =====================================================
+    console.log("ProjectCoordinator:", obj1.ProjectCoordinator);
+    console.log("ProjectLead:", obj1.ProjectLead);
+    console.log("ProjectManager:", obj1.ProjectManager);
+
     // =====================================================
     // PANEL WITHOUT PANEL
     // =====================================================
@@ -1243,6 +1271,7 @@ function Save() {
         obj1.panelip = $("#txtDVRIP").val();
         obj1.altpanel = "";
     }
+
     // =====================================================
     // CUSTOMER LIVE DATE
     // =====================================================
@@ -1268,27 +1297,30 @@ function Save() {
     } else {
         obj1.CustomerLiveDate = "1900-01-01";
     }
+
     // =====================================================
     // CREATE DVR ARRAY
     // =====================================================
+    var ListPanelDetail = [];
     if (editUserCode != null) {
-        var ListPanelDetail = [];
         $.each(dvrList, function (index, dvr) {
+    
             var PanelDetail = {
                 SrNo: dvr.srno,
                 PanelSrNo: dvr.panelsrno,
-                DVR_IP: dvr.dvrip,
-                DVR_Port: dvr.dvrport,
-                UserName: dvr.username,
-                Password: dvr.password,
-                DVR_Model: dvr.dvrmodel,
-                DVR_Name: dvr.dvrname,
-                NoOfCamera: parseInt(dvr.noofcamera) || 0,
-                Alternate_DVRIP: dvr.alternatedvrip,
-                Digital_CH: parseInt(dvr.digitalch) || 0,
-                Live_Cameras: dvr.livecameras,
+                DVR_IP: dvr.dvrip || dvr.dvrIP,
+                DVR_Port: dvr.dvrport || dvr.dvrPort,
+                UserName: dvr.username || dvr.dvrUser,
+                Password: dvr.password || dvr.dvrPassword,
+                DVR_Model: dvr.dvrmodel || dvr.dvrModel,
+                DVR_Name: dvr.dvrname || dvr.dvrName,
+                NoOfCamera: parseInt(dvr.noofcamera) || 0 || parseInt(dvr.dvrChannels),
+                Alternate_DVRIP: dvr.alternatedvrip || dvr.alternateDVRIP,
+                Digital_CH: parseInt(dvr.digitalch) || 0 || parseInt(dvr.digitalChannel),
+                Live_Cameras: dvr.livecameras || dvr.liveCamera,
                 Selected_Cameras: dvr.selectedcameras
             };
+
             // =================================================
             // GENERATE SELECTED CAMERAS
             // =================================================
@@ -1300,13 +1332,13 @@ function Save() {
                 strSelectedCam = strSelectedCam.substring(0, strSelectedCam.length - 1);
             }
             PanelDetail.Selected_Cameras = strSelectedCam;
+
             // =================================================
-            // ADD DVR TO ARRAY
+            // ADD DVR
             // =================================================
             ListPanelDetail.push(PanelDetail);
         });
     } else {
-        var ListPanelDetail = [];
         $.each(dvrList, function (index, dvr) {
             var PanelDetail = {
                 SrNo: 0,
@@ -1323,6 +1355,7 @@ function Save() {
                 Live_Cameras: dvr.liveCamera,
                 Selected_Cameras: selectedCameraValue
             };
+
             // =================================================
             // GENERATE SELECTED CAMERAS
             // =================================================
@@ -1334,37 +1367,46 @@ function Save() {
                 strSelectedCam = strSelectedCam.substring(0, strSelectedCam.length - 1);
             }
             PanelDetail.Selected_Cameras = strSelectedCam;
+
             // =================================================
-            // ADD DVR TO ARRAY
+            // ADD DVR
             // =================================================
             ListPanelDetail.push(PanelDetail);
         });
     }
+
     // =====================================================
     // CHECK DVR ARRAY
     // =====================================================
-    if (ListPanelDetail.length == 0) {
+    if (ListPanelDetail.length === 0) {
         alert("Please enter atleast one DVR detail.");
         return false;
     }
+
     // =====================================================
     // UNIQUE CHECK
     // =====================================================
     var UniqueInTable = UniqueDVRDataAll();
-    if (UniqueInTable == false) {
+    if (UniqueInTable === false) {
         return false;
     }
+
     var UniqueInTableChild = UniqueDVRDataCheckDB();
-    if (UniqueInTableChild == false) {
+    if (UniqueInTableChild === false) {
         return false;
     }
+
+    // =====================================================
+    // API URL
+    // =====================================================
     var apiString;
     if (editUserCode != null) {
         obj1.id = Number(editUserCode);
-        apiString = "/Site/UpdatePanel"
+        apiString = "/Site/UpdatePanel";
     } else {
-        apiString = "/Site/InsertPanel"
+        apiString = "/Site/InsertPanel";
     }
+
     // =====================================================
     // FINAL JSON
     // =====================================================
@@ -1372,6 +1414,13 @@ function Save() {
         Panels: obj1,
         DVRDetails: ListPanelDetail
     };
+
+    // =====================================================
+    // DEBUG FINAL JSON
+    // =====================================================
+    console.log("FINAL POST DATA:");
+    console.log(JSON.stringify(postData, null, 2));
+
     // =====================================================
     // AJAX
     // =====================================================
@@ -1390,11 +1439,14 @@ function Save() {
             }
         },
         error: function (xhr, status, error) {
+            console.error(xhr.responseText);
+            alert("Error while saving panel.\n" + xhr.responseText);
             alert("Error while saving panel.\n" + xhr.responseText);
         }
     });
     return false;
 }
+
 function formatDateAs_YYYY_MM_DD(date) {
     var year = date.getFullYear();
     var month = String(date.getMonth() + 1).padStart(2, "0");
@@ -1528,7 +1580,7 @@ function getloadforupdate() {
             $("#txtATM2ID").val(siteData.atM2ID);
             $("#txtATM5ID").val(siteData.atM5ID);
             $("#txtMDNNumber").val(siteData.mdnnumber);
-            $("#txtCRACompany").val(siteData.cracompany);
+            $("#txtCRACompany").val(siteData.namcracomapnye);
             $("#txtHKCompany").val(siteData.hkcompany);
             $("#txtMSPCompany").val(siteData.mspcompany);
             $("#txtInstallationVendor").val(siteData.installationvendor);
@@ -1564,6 +1616,10 @@ function getloadforupdate() {
             $("#txtDoorFacing").val(siteData.doorfacingcamera);
             $("#txtActiveChannel").val(siteData.activecameras);
             $("#txtClientCircle").val(siteData.clientcircle);
+            $("#txtProjectName").val(siteData.projectname);
+            $("#txtProjectLead").val(siteData.projectlead);
+            $("#txtProjectManager").val(siteData.projectmanager);
+            $("#txtProjectCoordinator").val(siteData.projectcoordinator);
             applyLiveCameras(siteData.livecameras);
             var tbody = $('#dvrTableBody');
             tbody.empty();
@@ -1595,7 +1651,7 @@ function getloadforupdate() {
                         <td>${dvr.dvrip || ''}</td>
                         <td>${dvr.dvrport || ''}</td>
                         <td>${dvr.username || ''}</td>
-                        <td>${dvr.password || ''}</td>
+                        <td>${dvr.password ? '*****' : ''}</td>
                         <td>${dvr.noofcamera || ''}</td>
                         <td>${dvr.alternatedvrip || ''}</td>
                         <td>${dvr.digitalch || ''}</td>

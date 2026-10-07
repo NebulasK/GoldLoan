@@ -43,8 +43,7 @@ namespace ICMS.Controllers
                             while (reader.Read())
                             {
                                 int groupCode = Convert.ToInt32(reader["MENU_GRPCODE"]);
-                                var group = model.FirstOrDefault(
-    x => x.GroupCode == groupCode);
+                                var group = model.FirstOrDefault(x => x.GroupCode == groupCode);
                                 if (group == null)
                                 {
                                     group = new AssignRoleGroupVM

@@ -155,7 +155,7 @@ function UserAdd() {
             LastName: $("#txtLName").val(),
             EMail: $("#txtEmail").val(),
             ContactNo: $("#txtContact").val(),
-            //ClientCode: $("#clientDropdown").val(),
+            ClientCode: $("#clientDropdown").val(),
             UserType: $("#UserTypeDropDown").val(),
             Role_Code: $("#RoleDropDown").val(),
             Zone: $("#ZoneDropDown").val()
@@ -184,6 +184,7 @@ function UpdateUser() {
             LastName: $("#txtLName").val(),
             EMail: $("#txtEmail").val(),
             ContactNo: $("#txtContact").val(),
+            ClientCode: $("#clientDropdown").val(),
             UserType: $("#UserTypeDropDown").val(),
             Role_Code: $("#RoleDropDown").val(),
             Zone: $("#ZoneDropDown").val()

@@ -870,6 +870,128 @@
         color: #ef4444 !important;
     }
 
+    /* Client Box */
+    .client-box {
+        background: #172235;
+        border: 1px solid #26354d;
+        border-radius: 12px;
+        padding: 16px 18px;
+        height: 100%;
+        transition: all 0.25s ease;
+    }
+
+        .client-box:hover {
+            border-color: #22a7ff;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.25);
+        }
+
+
+    /* Device Cards */
+    .device-card {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        min-height: 105px;
+        padding: 18px 22px;
+        background: #172235;
+        border-radius: 12px;
+        border: 1px solid #26354d;
+        overflow: hidden;
+        transition: all 0.25s ease;
+    }
+
+        .device-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+        }
+
+
+    /* Left Icon */
+    .device-icon {
+        width: 55px;
+        height: 55px;
+        min-width: 55px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        font-size: 27px;
+    }
+
+    .online-icon {
+        color: #22c55e;
+        background: rgba(34, 197, 94, 0.12);
+    }
+
+    .offline-icon {
+        color: #ef4444;
+        background: rgba(239, 68, 68, 0.12);
+    }
+
+
+    /* Content */
+    .device-content {
+        flex: 1;
+    }
+
+    .device-title {
+        display: block;
+        color: #aab7c8;
+        font-size: 14px;
+        font-weight: 500;
+        margin-bottom: 2px;
+    }
+
+    .device-content h3 {
+        color: #ffffff;
+        font-size: 28px;
+        font-weight: 700;
+        margin: 0;
+        line-height: 1.2;
+    }
+
+    .device-content small {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-top: 5px;
+        color: #718096;
+        font-size: 11px;
+    }
+
+
+    /* Online Card */
+    .online-card {
+        border-left: 3px solid #22c55e;
+    }
+
+
+    /* Offline Card */
+    .offline-card {
+        border-left: 3px solid #ef4444;
+    }
+
+
+    /* Select */
+    .dark-input {
+        background-color: #111827 !important;
+        border: 1px solid #34445c !important;
+        color: #ffffff !important;
+        border-radius: 8px;
+        height: 42px;
+        box-shadow: none !important;
+    }
+
+        .dark-input:focus {
+            border-color: #22a7ff !important;
+            box-shadow: 0 0 0 2px rgba(34, 167, 255, 0.12) !important;
+        }
+
+        .dark-input option {
+            background: #111827;
+            color: #ffffff;
+        }
 
 </style>
 
@@ -878,6 +1000,58 @@
         <i class="ti ti-crop-portrait text-primary fs-4 me-2"></i>
         <h5 class="mb-0">AI Health</h5>
     </div>
+    <div class="row g-3 mb-4 align-items-end">
+        <!-- Select Client -->
+        <div class="col-lg-4 col-md-12">
+            <div class="client-box">
+                <label class="text-white fw-semibold mb-2 d-block">
+                    <i class="ti ti-user-square me-1"></i>
+                    Select Client
+                </label>
+                <select class="form-select dark-input" id="clientDropdown">
+                    @foreach (var item in ViewBag.ClientList)
+                    {
+                        <option value="@item.ClientCode">
+                            @item.ClientName
+                        </option>
+                    }
+                </select>
+            </div>
+        </div>
+        <!-- Device Online -->
+        <div class="col-lg-4 col-md-6">
+            <div class="device-card online-card">
+                <div class="device-icon online-icon">
+                    <i class="ti ti-device-speaker"></i>
+                </div>
+                <div class="device-content">
+                    <span class="device-title">Device Online</span>
+                    <h3 id="deviceonline">0</h3>
+                </div>
+            </div>
+        </div>
+        <!-- Device Offline -->
+        <div class="col-lg-4 col-md-6">
+            <div class="device-card offline-card">
+                <div class="device-icon offline-icon">
+                    <i class="ti ti-device-speaker-off"></i>
+                </div>
+                <div class="device-content">
+                    <span class="device-title">Device Offline</span>
+                    <h3 id="deviceoffline">0</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@* <div class="page-wrapper">
+    <div class="d-flex align-items-center mb-4">
+        <i class="ti ti-crop-portrait text-primary fs-4 me-2"></i>
+        <h5 class="mb-0">AI Health</h5>
+    </div>
+    <hr style="border: none; height: 1px; background: rgba(255,255,255,0.20); margin: 10px 0 20px 0;">
 
     <div class="row mb-3 align-items-center">
 
@@ -918,7 +1092,7 @@
 
 
 
-</div>
+</div> *@
 
 
 

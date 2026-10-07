@@ -26,7 +26,8 @@ namespace ICMS.Controllers
         [HttpGet]
         public IActionResult SiteDashboard()
         {
-            ViewBag.ClientList = _clientService.GetClients();
+            string userId = HttpContext.Session.GetString("UserId");
+            ViewBag.ClientList = _clientService.GetClients(userId);
             return View("~/Views/Dashboard/SiteDashboard.cshtml");
         }
 

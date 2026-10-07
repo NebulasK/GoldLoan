@@ -1,9 +1,14 @@
-﻿using DocumentFormat.OpenXml.Wordprocessing;
+﻿using DocumentFormat.OpenXml.Spreadsheet;
+using DocumentFormat.OpenXml.Wordprocessing;
 using ICMS.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Newtonsoft.Json;
 using System.Data;
 using System.Data.SqlClient;
+using System.Numerics;
+using static QuestPDF.Helpers.Colors;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace ICMS.Controllers
 {
@@ -66,7 +71,9 @@ namespace ICMS.Controllers
             // LOGIN ATTEMPT CONFIGURATION
             // ========================================================
             bool enableLoginAttempts = _configuration.GetValue<bool>("Security:EnableLoginAttempts");
+
             int maxLoginAttempts = _configuration.GetValue<int>("Security:MaxLoginAttempts", 5);
+
             int lockoutMinutes = _configuration.GetValue<int>("Security:LockoutMinutes", 15);
 
             string connStr = _configuration.GetConnectionString("CAMSConnection");
@@ -78,7 +85,6 @@ namespace ICMS.Controllers
                 // ====================================================
                 // GET USER
                 // ====================================================
-
                 string query = @"SELECT Code, Role_Code, EMail, Password, Is_Active, FailedLoginAttempts, LockoutUntil FROM MST_USER_DEMO WHERE EMail = @EMail AND Is_Active = 1";
 
                 int userId = 0;
@@ -90,12 +96,12 @@ namespace ICMS.Controllers
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.Parameters.Add("@EMail", SqlDbType.VarChar, 200).Value = EMail.Trim();
+
                     using (SqlDataReader dr = cmd.ExecuteReader())
                     {
                         // =================================================
                         // USER NOT FOUND
                         // =================================================
-
                         if (!dr.Read())
                         {
                             ViewBag.Error = "Invalid Email Or Password";
@@ -104,15 +110,16 @@ namespace ICMS.Controllers
 
                         userId = Convert.ToInt32(dr["Code"]);
                         roleCode = Convert.ToInt32(dr["Role_Code"]);
+
                         storedPassword = dr["Password"]?.ToString() ?? "";
 
                         // =================================================
                         // ONLY READ ATTEMPT VALUES WHEN ENABLED
                         // =================================================
-
                         if (enableLoginAttempts)
                         {
                             failedAttempts = dr["FailedLoginAttempts"] == DBNull.Value ? 0 : Convert.ToInt32(dr["FailedLoginAttempts"]);
+
                             lockoutUntil = dr["LockoutUntil"] == DBNull.Value ? null : Convert.ToDateTime(dr["LockoutUntil"]);
                         }
                     }
@@ -122,26 +129,25 @@ namespace ICMS.Controllers
                 // LOGIN ATTEMPT / LOCKOUT CHECK
                 // ONLY WHEN ENABLED IN CONFIG
                 // ========================================================
-
                 if (enableLoginAttempts)
                 {
                     // ====================================================
                     // CHECK ACTIVE LOCKOUT
                     // ====================================================
-
                     if (lockoutUntil.HasValue && lockoutUntil.Value > DateTime.Now)
                     {
                         TimeSpan remaining = lockoutUntil.Value - DateTime.Now;
+
                         int remainingMinutes = Math.Max(1, (int)Math.Ceiling(remaining.TotalMinutes));
 
-                        ViewBag.Error = $"Account is locked. Please try again after " + $"{remainingMinutes} minute(s).";
+                        ViewBag.Error = $"Account is locked. Please try again after {remainingMinutes} minute(s).";
+
                         return View();
                     }
 
                     // ====================================================
                     // LOCKOUT EXPIRED
                     // ====================================================
-
                     if (lockoutUntil.HasValue && lockoutUntil.Value <= DateTime.Now)
                     {
                         string unlockQuery = @"UPDATE MST_USER_DEMO SET FailedLoginAttempts = 0, LockoutUntil = NULL WHERE Code = @UserId";
@@ -149,8 +155,10 @@ namespace ICMS.Controllers
                         using (SqlCommand unlockCmd = new SqlCommand(unlockQuery, con))
                         {
                             unlockCmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
+
                             unlockCmd.ExecuteNonQuery();
                         }
+
                         failedAttempts = 0;
                     }
                 }
@@ -187,13 +195,16 @@ namespace ICMS.Controllers
                         // =================================================
                         if (failedAttempts >= maxLoginAttempts)
                         {
-                            string lockQuery = @"UPDATE MST_USER_DEMO SET FailedLoginAttempts = @FailedAttempts, LockoutUntil = DATEADD( MINUTE, @LockoutMinutes, GETDATE()) WHERE Code = @UserId";
+                            string lockQuery = @" UPDATE MST_USER_DEMO SET FailedLoginAttempts = @FailedAttempts, LockoutUntil = DATEADD( MINUTE, @LockoutMinutes, GETDATE()) WHERE Code = @UserId";
 
                             using (SqlCommand lockCmd = new SqlCommand(lockQuery, con))
                             {
                                 lockCmd.Parameters.Add("@FailedAttempts", SqlDbType.Int).Value = maxLoginAttempts;
+
                                 lockCmd.Parameters.Add("@LockoutMinutes", SqlDbType.Int).Value = lockoutMinutes;
+
                                 lockCmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
+
                                 lockCmd.ExecuteNonQuery();
                             }
 
@@ -209,10 +220,10 @@ namespace ICMS.Controllers
                                 // Do not expose logging failure
                             }
 
-                            ViewBag.Error = $"Account is locked. Please try again after " + $"{lockoutMinutes} minutes.";
+                            ViewBag.Error = $"Account is locked. Please try again after {lockoutMinutes} minutes.";
+
                             return View();
                         }
-
 
                         // =================================================
                         // UPDATE FAILED ATTEMPT COUNT
@@ -222,7 +233,9 @@ namespace ICMS.Controllers
                         using (SqlCommand failedCmd = new SqlCommand(failedQuery, con))
                         {
                             failedCmd.Parameters.Add("@FailedAttempts", SqlDbType.Int).Value = failedAttempts;
+
                             failedCmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
+
                             failedCmd.ExecuteNonQuery();
                         }
                     }
@@ -239,7 +252,6 @@ namespace ICMS.Controllers
                         // Do not expose logging failure
                     }
 
-
                     // ====================================================
                     // GENERIC ERROR
                     // ====================================================
@@ -247,23 +259,21 @@ namespace ICMS.Controllers
                     return View();
                 }
 
-
                 // ========================================================
                 // SUCCESSFUL LOGIN
-                // ========================================================
                 // ONLY RESET ATTEMPTS WHEN ATTEMPT CONTROL IS ENABLED
                 // ========================================================
                 if (enableLoginAttempts)
                 {
-                    string resetQuery = @"UPDATE MST_USER_DEMO SET FailedLoginAttempts = 0, LockoutUntil = NULL WHERE Code = @UserId";
+                    string resetQuery = @" UPDATE MST_USER_DEMO SET FailedLoginAttempts = 0, LockoutUntil = NULL WHERE Code = @UserId";
 
                     using (SqlCommand resetCmd = new SqlCommand(resetQuery, con))
                     {
                         resetCmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
+
                         resetCmd.ExecuteNonQuery();
                     }
                 }
-
 
                 // ========================================================
                 // GET MENU / PAGE FOR ROLE
@@ -271,7 +281,9 @@ namespace ICMS.Controllers
                 using (SqlCommand pageCmd = new SqlCommand("DashboardGetMenu", con))
                 {
                     pageCmd.CommandType = CommandType.StoredProcedure;
+
                     pageCmd.Parameters.Add("@RoleCode", SqlDbType.Int).Value = roleCode;
+
                     pageCmd.Parameters.Add("@PageCode", SqlDbType.Int).Value = 0;
 
                     using (SqlDataReader pageReader = pageCmd.ExecuteReader())
@@ -279,10 +291,12 @@ namespace ICMS.Controllers
                         if (!pageReader.Read())
                         {
                             ViewBag.Error = "No page assigned to this role.";
+
                             return View();
                         }
 
                         string controller = pageReader["CONTROLLER"]?.ToString();
+
                         string action = pageReader["ACTION_NAME"]?.ToString();
 
                         // =================================================
@@ -302,6 +316,10 @@ namespace ICMS.Controllers
                             // Do not expose logging failure
                         }
 
+                        // =================================================
+                        // STORE USER ID IN SESSION
+                        // =================================================
+                        HttpContext.Session.SetString("UserId", userId.ToString());
 
                         // =================================================
                         // ENCRYPT USER ID
@@ -327,7 +345,6 @@ namespace ICMS.Controllers
                 }
             }
         }
-
 
         [HttpGet]
         public JsonResult CheckMailExist(string EMail)

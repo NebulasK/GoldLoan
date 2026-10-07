@@ -18,17 +18,21 @@ $(document).ready(function () {
     const panelid = params.get("PanelID");
     const SiteName = params.get("SiteName");
     const paneltype1 = params.get("paneltype");
+    if (editUserCode) {
+        $("#clientDropdown").val(client);
+    } else {
+        if (savedClient) {
+            $("#clientDropdown").val(savedClient);
+        }
+    }
 
-    $("#clientDropdown").val(client);
 
     editUserCode = sessionStorage.getItem("EditUserCode");
 
     Promise.all([loadBranchCode(), loadPanelId(), loadPanelModel(), loadPanelType()]).then(function () {
         // This code will execute ONLY after all 4 functions are completed
         if (editUserCode == "" || editUserCode == null) {
-            if (savedClient) {
-                $("#clientDropdown").val(savedClient);
-            }
+
             // Enable fields
             $("#clientDropdown").prop("disabled", false);
             $("#panelModelDropdown").prop("disabled", false);
@@ -143,7 +147,7 @@ function loadPanelModel() {
             $.each(response, function (i, item) {
                 ddl.append(
                     $("<option>", {
-                        value: item.panelmodel,
+                        value: item.panelcode,
                         text: item.panelmodel
                     })
                 );
@@ -587,13 +591,13 @@ function AddEditPanelConfiguration() {
 
     } else {
 
-        CheckAlarmCodeIsUnique($("#cmbClientMaster").val(), $("#cmbPanel option:selected").text(), $("#cmbPanelType").val(), $("#txtCode").val(), $("#PanelIdDropdown").val());
+        CheckAlarmCodeIsUnique($("#clientDropdown").val(), $("#panelModelDropdown option:selected").text(), $("#panelTypeDropdown").val(), $("#txtAlarmCode").val(), $("#PanelIdDropdown").val());
 
         if (AlarmCodeCheck == 1) {
             alert("Alarm Code already exsists.");
             return;
         } else {
-            CheckHeaderUnique($("#cmbClientMaster").val(), $("#cmbPanel option:selected").text(), $("#txtCode").val(), $("#PanelIdDropdown").val());
+            CheckHeaderUnique($("#clientDropdown").val(), $("#panelModelDropdown option:selected").text(), $("#txtAlarmCode").val(), $("#PanelIdDropdown").val());
             var editUserCode = sessionStorage.getItem("EditUserCode");
 
             // If no edit code, Header = 0
@@ -645,7 +649,7 @@ function CheckAlarmCodeIsUnique(ClientSite, PanelModelText, PanelType, Alarm_cod
     AlarmCodeCheck = 0;
     $.ajax({
         type: "POST",
-        url: "/ZoneConfiguration/CheckAlarmCodeIsUnique",
+        url: "/PanelConfiguration/CheckAlarmCodeIsUniquePanel",
         data: {
             ClientSite: ClientSite,
             PanelModelText: PanelModelText,
@@ -657,7 +661,7 @@ function CheckAlarmCodeIsUnique(ClientSite, PanelModelText, PanelType, Alarm_cod
         async: false,
         cache: false,
         success: function (data) {
-            if (data.success === true && data.isUnique === true) {
+            if (data.success === false && data.isUnique === false) {
                 AlarmCodeCheck = 1;
                 return true;
             } else {
@@ -678,7 +682,7 @@ function CheckAlarmCodeIsUniqueEdit(RecordNo, ClientSite, PanelModelText, PanelT
     var AlarmCodeCheck = 0;
     $.ajax({
         type: "POST",
-        url: "/ZoneConfiguration/CheckAlarmCodeIsUniqueEditPanel",
+        url: "/PanelConfiguration/CheckAlarmCodeIsUniqueEditPanel",
         data: {
             RecordNo: RecordNo,
             ClientSite: ClientSite,
@@ -713,7 +717,7 @@ function CheckHeaderUnique(ClientSite, PanelModel, PanelType, PanelID) {
     var HeaderCheck = 0;
     $.ajax({
         type: "POST",
-        url: "/ZoneConfiguration/CheckHeaderUniquePanel",
+        url: "/PanelConfiguration/CheckHeaderUniquePanel",
         data: {
             ClientSite: ClientSite,
             PanelModel: PanelModel,

@@ -27,7 +27,8 @@ namespace ICMS.Controllers
 
         public IActionResult PanelDashBoard()
         {
-            ViewBag.ClientList = _clientService.GetClients();
+            string userId = HttpContext.Session.GetString("UserId");
+            ViewBag.ClientList = _clientService.GetClients(userId);
             return View("~/Views/DashBoard/PanelDashBoard.cshtml");
         }
 

@@ -196,8 +196,8 @@ Layout = "~/Views/Shared/_Layout.cshtml";
         }
 
     /* ===============================
-                                     KPI SUMMARY (CLEAN VERSION)
-                                   ================================ */
+                                         KPI SUMMARY (CLEAN VERSION)
+                                       ================================ */
 
     /* KPI CONTAINER */
 
@@ -415,6 +415,10 @@ Layout = "~/Views/Shared/_Layout.cshtml";
         border-color: #374151 !important;
         cursor: not-allowed;
     }
+
+        #clientDropdown:not(:disabled), #panelModelDropdown:not(:disabled), #panelTypeDropdown:not(:disabled) {
+            cursor: pointer;
+        }
 </style>
 <div id="mainContent">
     <div class="page-wrapper">

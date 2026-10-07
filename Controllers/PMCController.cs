@@ -28,14 +28,16 @@ namespace ICMS.Controllers
 
         public IActionResult PMC()
         {
-            ViewBag.ClientList = _clientService.GetClients();
+            string userId = HttpContext.Session.GetString("UserId");
+            ViewBag.ClientList = _clientService.GetClients(userId);
             return View("~/Views/views/PMC.cshtml");
         }
 
         // Code Page Routing
         public IActionResult PMCAddEdit()
         {
-            ViewBag.ClientList = _clientService.GetClients();
+            string userId = HttpContext.Session.GetString("UserId");
+            ViewBag.ClientList = _clientService.GetClients(userId);
             return View("~/Views/views/PMCAddEdit.cshtml");
         }
 

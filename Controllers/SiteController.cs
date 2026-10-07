@@ -22,12 +22,14 @@ namespace ICMS.Controllers
 
         public IActionResult Site()
         {
-            ViewBag.ClientList = _clientService.GetClients();
+            string userId = HttpContext.Session.GetString("UserId");
+            ViewBag.ClientList = _clientService.GetClients(userId);
             return View("~/Views/Configuration/Site.cshtml");
         }
         public IActionResult SiteAdd()
         {
-            ViewBag.ClientList = _clientService.GetClients();
+            string userId = HttpContext.Session.GetString("UserId");
+            ViewBag.ClientList = _clientService.GetClients(userId);
             return View("~/Views/Configuration/SiteAdd.cshtml");
         }
 
@@ -661,25 +663,45 @@ namespace ICMS.Controllers
         {
             try
             {
-                // ============================================
+                // =========================================================
                 // HEADER OBJECT
-                // ============================================
-
+                // =========================================================
                 JsonElement header = data.GetProperty("Panels");
 
-                // ============================================
+                // =========================================================
                 // DETAIL ARRAY
-                // ============================================
-
+                // =========================================================
                 JsonElement details = data.GetProperty("DVRDetails");
 
+                // =========================================================
+                // READ PROJECT VALUES
+                // =========================================================
+                string projectCoordinator = "";
+                if (header.TryGetProperty("ProjectCoordinator", out JsonElement pc))
+                {
+                    projectCoordinator = pc.GetString() ?? "";
+                }
+                string projectLead = "";
+                if (header.TryGetProperty("ProjectLead", out JsonElement pl))
+                {
+                    projectLead = pl.GetString() ?? "";
+                }
+                string projectManager = "";
+                if (header.TryGetProperty("ProjectManager", out JsonElement pm))
+                {
+                    projectManager = pm.GetString() ?? "";
+                }
+                // =========================================================
+                // DEBUG
+                // =========================================================
+                Console.WriteLine("ProjectCoordinator = " + projectCoordinator);
+                Console.WriteLine("ProjectLead = " + projectLead);
+                Console.WriteLine("ProjectManager = " + projectManager);
 
-                // ============================================
+                // =========================================================
                 // CREATE TVP DATATABLE
-                // ============================================
-
+                // =========================================================
                 DataTable dtDVRDetails = new DataTable();
-
                 dtDVRDetails.Columns.Add("DVR_IP", typeof(string));
                 dtDVRDetails.Columns.Add("DVR_Port", typeof(string));
                 dtDVRDetails.Columns.Add("UserName", typeof(string));
@@ -692,227 +714,137 @@ namespace ICMS.Controllers
                 dtDVRDetails.Columns.Add("Digital_CH", typeof(int));
                 dtDVRDetails.Columns.Add("Live_Cameras", typeof(string));
 
-                // ============================================
+                // =========================================================
                 // DETAILS → DATATABLE
-                // ============================================
-
+                // =========================================================
                 foreach (JsonElement dvr in details.EnumerateArray())
                 {
                     DataRow row = dtDVRDetails.NewRow();
-
                     row["DVR_IP"] = dvr.GetProperty("DVR_IP").GetString() ?? "";
-
                     row["DVR_Port"] = dvr.GetProperty("DVR_Port").GetString() ?? "";
-
                     row["UserName"] = dvr.GetProperty("UserName").GetString() ?? "";
-
                     row["Password"] = dvr.GetProperty("Password").GetString() ?? "";
-
                     row["DVR_Model"] = dvr.GetProperty("DVR_Model").GetString() ?? "";
-
                     row["DVR_Name"] = dvr.GetProperty("DVR_Name").GetString() ?? "";
-
                     row["NoOfCamera"] = dvr.GetProperty("NoOfCamera").GetInt32();
-
                     row["Selected_Cameras"] = dvr.GetProperty("Selected_Cameras").GetString() ?? "";
-
                     row["Alternate_DVRIP"] = dvr.GetProperty("Alternate_DVRIP").GetString() ?? "";
-
                     row["Digital_CH"] = dvr.GetProperty("Digital_CH").GetInt32();
-
                     row["Live_Cameras"] = dvr.GetProperty("Live_Cameras").GetString() ?? "";
-
                     dtDVRDetails.Rows.Add(row);
                 }
 
-
-                // ============================================
+                // =========================================================
                 // SQL CONNECTION
-                // ============================================
-
-                using (SqlConnection con = new SqlConnection(
-                    _configuration.GetConnectionString("CAMSConnection")))
+                // =========================================================
+                using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
                 {
-                    using (SqlCommand cmd = new SqlCommand(
-                        "dbo.InsertPanel", con))
+                    using (SqlCommand cmd = new SqlCommand("dbo.InsertPanel", con))
                     {
-                        cmd.CommandType =
-                            CommandType.StoredProcedure;
+                        cmd.CommandType = CommandType.StoredProcedure;
 
-
-                        // ========================================
+                        // =================================================
                         // HEADER PARAMETERS
-                        // ========================================
-
+                        // =================================================
                         cmd.Parameters.AddWithValue("@sitename", header.GetProperty("sitename").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@txtBranchCode", header.GetProperty("BranchCode").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@txtDvrIP", header.GetProperty("DvrIP").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@ddldvrmodel", header.GetProperty("ddldvrmodel").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@txtdvrport", header.GetProperty("DvrPort").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@username", header.GetProperty("username").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@password", header.GetProperty("password").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@panelip", header.GetProperty("panelip").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@txtPanelID", header.GetProperty("PanelID").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@txtaddress", header.GetProperty("address").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@ddlstate", header.GetProperty("ddlstate").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@ddldvr", header.GetProperty("ddldvr").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@txtZone", header.GetProperty("Zone").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@txtActivechannels", header.GetProperty("Activechannels").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@txtContactName", header.GetProperty("ContactName").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@txtContactNo", header.GetProperty("ContactNo").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@txtDoorCamera1", header.GetProperty("DoorCamera1").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@txtLatitudeNo", header.GetProperty("LatitudeNo").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@txtLongitudeNo", header.GetProperty("LongitudeNo").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@strval", header.GetProperty("str").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@clientside", header.GetProperty("clientside").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@clientid", header.GetProperty("clientid").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@stateid", header.GetProperty("stateid").GetString() ?? "");
-
-                        //cmd.Parameters.AddWithValue("@location", header.GetProperty("location").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@str", header.GetProperty("str").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@undermaintaince", header.GetProperty("undermaintaince").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@twowaynumber", header.GetProperty("twowaynumber").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@altdvr", header.GetProperty("altdvr").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@altpanel", header.GetProperty("altpanel").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@PoliceNo", header.GetProperty("PoliceNo").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@FireBrigadeNo", header.GetProperty("FireBrigadeNo").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@AmbulanceNo", header.GetProperty("AmbulanceNo").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@EmailID", header.GetProperty("EmailID").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@city", header.GetProperty("city").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@TwoWayNumber2", header.GetProperty("twowaynumber2").GetString() ?? "");
 
-                        // ========================================
+                        // =================================================
                         // PROJECT
-                        // ========================================
-
+                        // =================================================
                         cmd.Parameters.AddWithValue("@ProjectName", header.GetProperty("ProjectName").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@ClientCircle", header.GetProperty("ClientCircle").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@Pincode", header.GetProperty("Pincode").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@PanelType", header.GetProperty("PanelType").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@PanelPort", header.GetProperty("PanelPort").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@PanelManufacturerID", header.GetProperty("PanelManufacturerID").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@PanelModel", header.GetProperty("PanelModel").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@PanelCurrentVersion", header.GetProperty("PanelCurrentVersion").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@SiteID", header.GetProperty("SiteID").GetString() ?? "");
 
-                        // ========================================
+                        // =================================================
+                        // PROJECT COORDINATOR / LEAD / MANAGER
+                        // =================================================
+                        cmd.Parameters.AddWithValue("@ProjectCoordinator", projectCoordinator);
+                        cmd.Parameters.AddWithValue("@ProjectLead", projectLead);
+                        cmd.Parameters.AddWithValue("@ProjectManager", projectManager);
+
+                        // =================================================
                         // ATM
-                        // ========================================
-
+                        // =================================================
                         cmd.Parameters.AddWithValue("@MDNNumber", header.GetProperty("MDNNumber").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@ATM1ID", header.GetProperty("ATM1ID").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@ATM2ID", header.GetProperty("ATM2ID").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@ATM3ID", header.GetProperty("ATM3ID").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@ATM4ID", header.GetProperty("ATM4ID").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@ATM5ID", header.GetProperty("ATM5ID").GetString() ?? "");
 
-                        // ========================================
+                        // =================================================
                         // COMPANY
-                        // ========================================
-
+                        // =================================================
                         cmd.Parameters.AddWithValue("@CRACompany", header.GetProperty("CRACompany").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@MSPCompany", header.GetProperty("MSPCompany").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@HKCompany", header.GetProperty("HKCompany").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@InstallationVendor", header.GetProperty("InstallationVendor").GetString() ?? "");
 
-                        cmd.Parameters.AddWithValue("@ProjectCoordinator", header.GetProperty("ProjectCoordinator").GetString() ?? "");
-
-                        cmd.Parameters.AddWithValue("@ProjectLead", header.GetProperty("ProjectLead").GetString() ?? "");
-
-                        cmd.Parameters.AddWithValue("@ProjectManager", header.GetProperty("ProjectManager").GetString() ?? "");
-
+                        // =================================================
+                        // OTHER PROJECT DETAILS
+                        // =================================================
                         cmd.Parameters.AddWithValue("@ViselTerritoryName", header.GetProperty("ViselTerritoryName").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@TerritoryManagerName", header.GetProperty("TerritoryManagerName").GetString() ?? "");
-
-                        // ========================================
-                        // OTHER
-                        // ========================================
-
                         cmd.Parameters.AddWithValue("@Antenna", header.GetProperty("Antenna").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@Subscription", header.GetProperty("Subscription").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@TypeATMBranch", header.GetProperty("TypeATMBRANCH").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@AlarmTemplate", header.GetProperty("AlarmTemplate").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@DigitalCh", header.GetProperty("DigitalCh").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@Remark", header.GetProperty("Remark").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@CustomerLiveDate", header.GetProperty("CustomerLiveDate").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@SiteID2", header.GetProperty("SiteID2").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@ServiceEngineerID", header.GetProperty("ServiceEngineerID").GetString() ?? "");
 
-
-                        // ========================================
+                        // =================================================
                         // TVP
-                        // ========================================
-
+                        // =================================================
                         SqlParameter tvp = cmd.Parameters.Add("@DVRDetails", SqlDbType.Structured);
-
                         tvp.TypeName = "dbo.PanelDVRDetailsType";
-
                         tvp.Value = dtDVRDetails;
 
-                        // ========================================
+                        // =================================================
                         // EXECUTE
-                        // ========================================
-
+                        // =================================================
                         con.Open();
-
                         using (SqlDataReader reader = cmd.ExecuteReader())
                         {
                             if (reader.Read())
@@ -920,15 +852,17 @@ namespace ICMS.Controllers
                                 return Json(new
                                 {
                                     success = Convert.ToInt32(reader["Success"]),
-
                                     panelSrNo = Convert.ToInt32(reader["PanelSrNo"]),
-
                                     message = reader["Message"].ToString()
                                 });
                             }
                         }
                     }
                 }
+
+                // =========================================================
+                // NO DATABASE RESPONSE
+                // =========================================================
                 return Json(new
                 {
                     success = 0,
@@ -937,6 +871,9 @@ namespace ICMS.Controllers
             }
             catch (Exception ex)
             {
+                // =========================================================
+                // ERROR
+                // =========================================================
                 return Json(new
                 {
                     success = 0,
@@ -950,27 +887,49 @@ namespace ICMS.Controllers
         {
             try
             {
-
-
-                // ============================================
+                // =========================================================
                 // HEADER OBJECT
-                // ============================================
-
+                // =========================================================
                 JsonElement header = data.GetProperty("Panels");
 
-                // ============================================
+                // =========================================================
                 // DETAIL ARRAY
-                // ============================================
-
+                // =========================================================
                 JsonElement details = data.GetProperty("DVRDetails");
 
+                // =========================================================
+                // PROJECT COORDINATOR / LEAD / MANAGER
+                // =========================================================
+                string projectCoordinator = "";
+                string projectLead = "";
+                string projectManager = "";
 
-                // ============================================
+                if (header.TryGetProperty("ProjectCoordinator", out JsonElement pc))
+                {
+                    projectCoordinator = pc.ValueKind == JsonValueKind.Null ? "" : pc.GetString() ?? "";
+                }
+
+                if (header.TryGetProperty("ProjectLead", out JsonElement pl))
+                {
+                    projectLead = pl.ValueKind == JsonValueKind.Null ? "" : pl.GetString() ?? "";
+                }
+
+                if (header.TryGetProperty("ProjectManager", out JsonElement pm))
+                {
+                    projectManager = pm.ValueKind == JsonValueKind.Null ? "" : pm.GetString() ?? "";
+                }
+
+                // =========================================================
+                // DEBUG
+                // =========================================================
+                Console.WriteLine("ProjectCoordinator = [" + projectCoordinator + "]");
+                Console.WriteLine("ProjectLead = [" + projectLead + "]");
+                Console.WriteLine("ProjectManager = [" + projectManager + "]");
+
+                // =========================================================
                 // CREATE TVP DATATABLE
-                // ============================================
-
+                // =========================================================
                 DataTable dtDVRDetails = new DataTable();
-
                 dtDVRDetails.Columns.Add("DVR_IP", typeof(string));
                 dtDVRDetails.Columns.Add("DVR_Port", typeof(string));
                 dtDVRDetails.Columns.Add("UserName", typeof(string));
@@ -983,228 +942,142 @@ namespace ICMS.Controllers
                 dtDVRDetails.Columns.Add("Digital_CH", typeof(int));
                 dtDVRDetails.Columns.Add("Live_Cameras", typeof(string));
 
-                // ============================================
+                // =========================================================
                 // DETAILS → DATATABLE
-                // ============================================
-
+                // =========================================================
                 foreach (JsonElement dvr in details.EnumerateArray())
                 {
-
                     DataRow row = dtDVRDetails.NewRow();
 
                     row["DVR_IP"] = dvr.GetProperty("DVR_IP").GetString() ?? "";
-
                     row["DVR_Port"] = dvr.GetProperty("DVR_Port").GetString() ?? "";
-
                     row["UserName"] = dvr.GetProperty("UserName").GetString() ?? "";
-
                     row["Password"] = dvr.GetProperty("Password").GetString() ?? "";
-
                     row["DVR_Model"] = dvr.GetProperty("DVR_Model").GetString() ?? "";
-
                     row["DVR_Name"] = dvr.GetProperty("DVR_Name").GetString() ?? "";
-
                     row["NoOfCamera"] = dvr.GetProperty("NoOfCamera").GetInt32();
-
                     row["Selected_Cameras"] = dvr.GetProperty("Selected_Cameras").GetString() ?? "";
-
                     row["Alternate_DVRIP"] = dvr.GetProperty("Alternate_DVRIP").GetString() ?? "";
-
                     row["Digital_CH"] = dvr.GetProperty("Digital_CH").GetInt32();
-
                     row["Live_Cameras"] = dvr.GetProperty("Live_Cameras").GetString() ?? "";
-
                     dtDVRDetails.Rows.Add(row);
                 }
 
-
-                // ============================================
+                // =========================================================
                 // SQL CONNECTION
-                // ============================================
-
+                // =========================================================
                 using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
                 {
                     using (SqlCommand cmd = new SqlCommand("dbo.UpdatePanel", con))
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
 
-                        // ========================================
+                        // =================================================
                         // PANEL ID
-                        // ========================================
-
+                        // =================================================
                         cmd.Parameters.AddWithValue("@id", header.GetProperty("id").GetInt32());
-                        // ========================================
+
+                        // =================================================
                         // HEADER PARAMETERS
-                        // ========================================
-
+                        // =================================================
                         cmd.Parameters.AddWithValue("@sitename", header.GetProperty("sitename").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@txtBranchCode", header.GetProperty("BranchCode").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@txtDvrIP", header.GetProperty("DvrIP").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@ddldvrmodel", header.GetProperty("ddldvrmodel").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@txtdvrport", header.GetProperty("DvrPort").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@username", header.GetProperty("username").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@password", header.GetProperty("password").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@panelip", header.GetProperty("panelip").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@txtPanelID", header.GetProperty("PanelID").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@txtaddress", header.GetProperty("address").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@ddlstate", header.GetProperty("ddlstate").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@ddldvr", header.GetProperty("ddldvr").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@txtZone", header.GetProperty("Zone").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@txtActivechannels", header.GetProperty("Activechannels").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@txtContactName", header.GetProperty("ContactName").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@txtContactNo", header.GetProperty("ContactNo").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@txtDoorCamera1", header.GetProperty("DoorCamera1").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@txtLatitudeNo", header.GetProperty("LatitudeNo").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@txtLongitudeNo", header.GetProperty("LongitudeNo").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@strval", header.GetProperty("str").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@clientside", header.GetProperty("clientside").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@clientid", header.GetProperty("clientid").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@stateid", header.GetProperty("stateid").GetString() ?? "");
-
-                        //cmd.Parameters.AddWithValue("@location", header.GetProperty("location").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@str", header.GetProperty("str").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@undermaintaince", header.GetProperty("undermaintaince").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@twowaynumber", header.GetProperty("twowaynumber").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@altdvr", header.GetProperty("altdvr").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@altpanel", header.GetProperty("altpanel").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@PoliceNo", header.GetProperty("PoliceNo").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@FireBrigadeNo", header.GetProperty("FireBrigadeNo").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@AmbulanceNo", header.GetProperty("AmbulanceNo").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@EmailID", header.GetProperty("EmailID").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@city", header.GetProperty("city").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@TwoWayNumber2", header.GetProperty("twowaynumber2").GetString() ?? "");
 
-                        // ========================================
+                        // =================================================
                         // PROJECT
-                        // ========================================
-
+                        // =================================================
                         cmd.Parameters.AddWithValue("@ProjectName", header.GetProperty("ProjectName").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@ClientCircle", header.GetProperty("ClientCircle").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@Pincode", header.GetProperty("Pincode").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@PanelType", header.GetProperty("PanelType").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@PanelPort", header.GetProperty("PanelPort").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@PanelManufacturerID", header.GetProperty("PanelManufacturerID").GetString() ?? "");
-
-                        cmd.Parameters.AddWithValue("@PanelModel", header.GetProperty("PanelModel").GetString() ?? "");
-
-                        cmd.Parameters.AddWithValue("@PanelCurrentVersion", header.GetProperty("PanelCurrentVersion").GetString() ?? "");
-
+                        cmd.Parameters.AddWithValue("@PanelModel", header.GetProperty("PanelModel").GetString() ?? ""); cmd.Parameters.AddWithValue("@PanelCurrentVersion", header.GetProperty("PanelCurrentVersion").GetString() ?? "");
                         cmd.Parameters.AddWithValue("@SiteID", header.GetProperty("SiteID").GetString() ?? "");
 
-                        // ========================================
+                        // =================================================
+                        // PROJECT COORDINATOR / LEAD / MANAGER
+                        // =================================================
+                        cmd.Parameters.AddWithValue("@ProjectCoordinator", projectCoordinator);
+                        cmd.Parameters.AddWithValue("@ProjectLead", projectLead);
+                        cmd.Parameters.AddWithValue("@ProjectManager", projectManager);
+
+                        // =================================================
                         // ATM
-                        // ========================================
-
+                        // =================================================
                         cmd.Parameters.AddWithValue("@MDNNumber", header.GetProperty("MDNNumber").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@ATM1ID", header.GetProperty("ATM1ID").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@ATM2ID", header.GetProperty("ATM2ID").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@ATM3ID", header.GetProperty("ATM3ID").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@ATM4ID", header.GetProperty("ATM4ID").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@ATM5ID", header.GetProperty("ATM5ID").GetString() ?? "");
 
-                        // ========================================
+                        // =================================================
                         // COMPANY
-                        // ========================================
-
+                        // =================================================
                         cmd.Parameters.AddWithValue("@CRACompany", header.GetProperty("CRACompany").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@MSPCompany", header.GetProperty("MSPCompany").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@HKCompany", header.GetProperty("HKCompany").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@InstallationVendor", header.GetProperty("InstallationVendor").GetString() ?? "");
-
-                        cmd.Parameters.AddWithValue("@ProjectCoordinator", header.GetProperty("ProjectCoordinator").GetString() ?? "");
-
-                        cmd.Parameters.AddWithValue("@ProjectLead", header.GetProperty("ProjectLead").GetString() ?? "");
-
-                        cmd.Parameters.AddWithValue("@ProjectManager", header.GetProperty("ProjectManager").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@ViselTerritoryName", header.GetProperty("ViselTerritoryName").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@TerritoryManagerName", header.GetProperty("TerritoryManagerName").GetString() ?? "");
 
-                        // ========================================
+                        // =================================================
                         // OTHER
-                        // ========================================
-
+                        // =================================================
                         cmd.Parameters.AddWithValue("@Antenna", header.GetProperty("Antenna").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@Subscription", header.GetProperty("Subscription").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@TypeATMBranch", header.GetProperty("TypeATMBRANCH").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@AlarmTemplate", header.GetProperty("AlarmTemplate").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@DigitalCh", header.GetProperty("DigitalCh").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@Remark", header.GetProperty("Remark").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@CustomerLiveDate", header.GetProperty("CustomerLiveDate").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@SiteID2", header.GetProperty("SiteID2").GetString() ?? "");
-
                         cmd.Parameters.AddWithValue("@ServiceEngineerID", header.GetProperty("ServiceEngineerID").GetString() ?? "");
 
-                        // ========================================
+                        // =================================================
                         // TVP
-                        // ========================================
-
+                        // =================================================
                         SqlParameter tvp = cmd.Parameters.Add("@DVRDetails", SqlDbType.Structured);
-
                         tvp.TypeName = "dbo.PanelDVRDetailsType";
-
                         tvp.Value = dtDVRDetails;
 
-                        // ========================================
+                        // =================================================
                         // EXECUTE
-                        // ========================================
-
+                        // =================================================
                         con.Open();
-
                         using (SqlDataReader reader = cmd.ExecuteReader())
                         {
                             if (reader.Read())
@@ -1212,15 +1085,18 @@ namespace ICMS.Controllers
                                 return Json(new
                                 {
                                     success = Convert.ToInt32(reader["Success"]),
-
-                                    panelSrNo = Convert.ToInt32(reader["PanelSrNo"]),
-
+                                    panelSrNo =
+                                        Convert.ToInt32(reader["PanelSrNo"]),
                                     message = reader["Message"].ToString()
                                 });
                             }
                         }
                     }
                 }
+
+                // =========================================================
+                // NO RESPONSE
+                // =========================================================
                 return Json(new
                 {
                     success = 0,

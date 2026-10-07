@@ -86,6 +86,9 @@ function loadCamera(client, camera) {
             Camera: camera
         },
         cache: false,
+        beforeSend: function () {
+            $("#pageLoader").css("display", "flex");
+        },
         success: function (response) {
             if (!response) {
                 hideLoader();
@@ -130,12 +133,13 @@ function loadCamera(client, camera) {
             createCameraDashboard();
             hideLoader();
         },
-
         error: function (xhr, status, error) {
             hideLoader();
             console.error("CreateNebFilePiramal Error:", xhr.responseText || error);
             showMessage("Error while creating NEB file.", "danger");
-
+        },
+        complete: function () {
+            $("#pageLoader").hide();
         }
     });
 }

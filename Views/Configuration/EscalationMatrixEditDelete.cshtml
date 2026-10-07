@@ -158,17 +158,20 @@
                     color: #fff;
                 }
 
-            /* Disabled dropdown/input dark color */
-            .dark-input:disabled, .form-select.dark-select:disabled,
-            .form-control.dark-input:disabled,
-            .form-select.dark-input:disabled {
+            #cmbClientMaster, #cmbBranch, #ddlSites, #ddlType:disabled {
                 background-color: #111827 !important;
                 color: #ffffff !important;
-                border-color: rgba(255,255,255,0.2) !important;
                 opacity: 1 !important;
-                -webkit-text-fill-color: #ffffff !important;
+                border-color: #374151 !important;
                 cursor: not-allowed;
             }
+
+                #cmbClientMaster:not(:disabled),
+                #cmbBranch:not(:disabled),
+                #ddlSites:not(:disabled),
+                #ddlType:not(:disabled) {
+                    cursor: pointer;
+                }
     </style>
 </head>
 

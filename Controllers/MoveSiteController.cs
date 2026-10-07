@@ -23,7 +23,8 @@ namespace ICMS.Controllers
 
         public IActionResult MoveSite()
         {
-            ViewBag.ClientList = _clientService.GetClients();
+            string userId = HttpContext.Session.GetString("UserId");
+            ViewBag.ClientList = _clientService.GetClients(userId);
             return View("~/Views/Configuration/MoveSite.cshtml");
         }
 
@@ -31,7 +32,8 @@ namespace ICMS.Controllers
         // Code Page Routing
         public IActionResult MoveSiteMove()
         {
-            ViewBag.ClientList = _clientService.GetClients();
+            string userId = HttpContext.Session.GetString("UserId");
+            ViewBag.ClientList = _clientService.GetClients(userId);
             return View("~/Views/Configuration/MoveSiteMove.cshtml");
         }
 
@@ -195,7 +197,7 @@ namespace ICMS.Controllers
                                 cmd1.Parameters.AddWithValue("@PanelSrNo", PanelSrNo);
                                 cmd1.Parameters.AddWithValue("@Old_Status", Old_Status);
                                 cmd1.Parameters.AddWithValue("@New_Status", New_Status);
-                                cmd1.Parameters.AddWithValue("@Remark", Remark);
+                                cmd1.Parameters.AddWithValue("@Remark", string.IsNullOrWhiteSpace(Remark) ? DBNull.Value : Remark);
 
                                 object result = cmd1.ExecuteScalar();
 

@@ -29,7 +29,8 @@ namespace ICMS.Controllers
         // Code Page Routing
         public IActionResult ZoneConfigurationAddEdit()
         {
-            ViewBag.ClientList = _clientService.GetClients();
+            string userId = HttpContext.Session.GetString("UserId");
+            ViewBag.ClientList = _clientService.GetClients(userId);
             return View("~/Views/Configuration/ZoneConfigurationAddEdit.cshtml");
         }
 

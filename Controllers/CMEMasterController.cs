@@ -19,7 +19,8 @@ namespace ICMS.Controllers
         // List Page Routing
         public IActionResult CMEMaster()
         {
-            ViewBag.ClientList = _clientService.GetClients();
+            string userId = HttpContext.Session.GetString("UserId");
+            ViewBag.ClientList = _clientService.GetClients(userId);
             return View("~/Views/Configuration/CMEMaster.cshtml");
         }
 
@@ -149,21 +150,72 @@ namespace ICMS.Controllers
 
         // Update CME Master
         [HttpPost]
-        public IActionResult UpdateCMEMaster(string ClientId, string ipaddress)
+        public IActionResult UpdateCMEMaster(string ClientId, string ipaddress, string Status)
         {
             try
             {
+                if (string.IsNullOrWhiteSpace(ClientId))
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "ClientId is required."
+                    });
+                }
+
+                if (string.IsNullOrWhiteSpace(ipaddress))
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "IP address is required."
+                    });
+                }
+
+                if (string.IsNullOrWhiteSpace(Status))
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Status is required."
+                    });
+                }
+
+                string columnName;
+
+                switch (Status.Trim().ToUpperInvariant())
+                {
+                    case "AD":
+                        columnName = @"UPDATE Client_Master SET ClientWorkstationIPs = @ipaddress WHERE Client_Name = @ClientId";
+                        break;
+
+                    case "PIR":
+                        columnName = @"UPDATE Client_Master SET ClientMotionIps = @ipaddress WHERE Client_Name = @ClientId";
+                        break;
+
+                    case "SUPERVISOR":
+                        columnName = @"UPDATE Client_Master SET SupervisorIP = @ipaddress";
+                        break;
+
+                    default:
+                        return BadRequest(new
+                        {
+                            success = false,
+                            message = "Invalid status."
+                        });
+                }
+
+                string query = columnName;
+
                 using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
                 {
                     con.Open();
 
-                    // Insert or Update
-                    string query = @"Update Client_Master Set ClientWorkstationIPs=@ipaddress Where Client_Name = @ClientId";
-
                     using (SqlCommand cmd = new SqlCommand(query, con))
                     {
-                        cmd.Parameters.AddWithValue("@ClientId", ClientId);
-                        cmd.Parameters.AddWithValue("@ipaddress", ipaddress);
+                        cmd.Parameters.Add("@ClientId", SqlDbType.VarChar, 200).Value = ClientId.Trim();
+
+                        cmd.Parameters.Add("@ipaddress", SqlDbType.VarChar, 500).Value = ipaddress.Trim();
 
                         int rowsAffected = cmd.ExecuteNonQuery();
 
@@ -175,14 +227,12 @@ namespace ICMS.Controllers
                                 message = "CME updated successfully."
                             });
                         }
-                        else
+
+                        return Ok(new
                         {
-                            return Ok(new
-                            {
-                                success = false,
-                                message = "No record was affected."
-                            });
-                        }
+                            success = false,
+                            message = "No record was affected."
+                        });
                     }
                 }
             }

@@ -133,8 +133,18 @@ function loadAlarm() {
     });
 }
 
+function pad(value) {
+    return value.toString().padStart(2, '0');
+}
+
+function padMs(value) {
+    return value.toString().padStart(3, '0');
+}
+
 // Save And Update
 function InsertAlertCreation() {
+    var NewDate = new Date();
+
     editUserCode = sessionStorage.getItem("EditUserCode");
     $.ajax({
         url: '/AlertCreation/InsertAlertCreation',
@@ -150,8 +160,15 @@ function InsertAlertCreation() {
             LOCATION: $("#siteDropdown").val(),
             ALARM_STATUS: $("#alarmStatusDropdown").val(),
             ALERT_TYPE: $("#alarmDropdown").val(),
-            STARTDATETIME: $("#txtAlartDate").val()
-            // TICKET_ID:''
+            STARTDATETIME: $("#txtAlartDate").val(),
+            TICKET_ID: NewDate.getFullYear().toString().slice(2) + // last 2 digits of year
+                pad(NewDate.getMonth() + 1) +
+                pad(NewDate.getDate()) +
+                pad(NewDate.getHours()) +
+                pad(NewDate.getMinutes()) +
+                pad(NewDate.getSeconds()) +
+                padMs(NewDate.getMilliseconds()) + // milliseconds added
+                "1051" // hardcoded
         },
         success: function (res) {
             if (res.success) {

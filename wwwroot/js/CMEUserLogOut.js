@@ -41,8 +41,7 @@ function loadTable() {
                 item.logtime,
                 item.loginip,
                 item.loginport == '4469' ? 'AD' : item.loginport == '4470' ? 'PIR' : '',
-                '<button class="btn btn-sm btn-primary" onclick="LogOut(' + item.id + ')"><b>Logout</b></button>'
-            ]);
+                '<button class="btn btn-sm btn-primary" onclick="LogOut(' + item.srno + ', \'' + item.loginip + '\', ' + item.loginport + ')"><b>Logout</b></button>']);
             table.clear();
             table.rows.add(rows);
             table.draw(false);
@@ -105,7 +104,8 @@ $("#excelBtn").click(function () {
         btn.html(originalHtml);
     }, 300);
 });
-function Logout() {
+
+function LogOut(srNo, loginIP, panelPort) {
     $.ajax({
         url: "/CMEUserLogOut/DashADLogout",
         type: "POST",

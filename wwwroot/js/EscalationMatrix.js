@@ -18,16 +18,8 @@ $(document).ready(function () {
     LoadBranchAsClientwise($("#cmbClientMaster").val());
     LoadSiteComboAsClient($("#cmbClientMaster").val());
     LoadEscalationType();
-});
 
-// $("#cmbClientMaster, #cmbBranch, #ddlSites, #ddlType, #excelBtn, #showBtn").on("change click", function () {
-//     if ($(this).attr("id") === "cmbClientMaster") {
-//         sessionStorage.setItem("selectedClient", $(this).val());
-//     }
-//     LoadBranchAsClientwise($("#cmbClientMaster").val());
-//     LoadSiteComboAsClient($("#cmbClientMaster").val());
-//     loadTable();
-// });
+});
 
 $("#cmbClientMaster").on("change", function () {
 
@@ -37,24 +29,26 @@ $("#cmbClientMaster").on("change", function () {
     LoadSiteComboAsClient($(this).val());
 });
 
-
-// $("#cmbBranch").on("change", function () {
-//     loadTable();
-// });
-
-
-// $("#ddlSites").on("change", function () {
-//     loadTable();
-// });
-
-
-// $("#ddlType").on("change", function () {
-//     loadTable();
-// });
-
-
 $("#showBtn").on("click", function () {
     loadTable();
+});
+
+$("#cmbBranch").change(function () {
+    var selectedDvrIp = $(this).val();
+    if (selectedDvrIp === "All") {
+        $("#ddlSites").val("All").trigger('change.select2');
+    } else {
+        $("#ddlSites").val(selectedDvrIp).trigger('change.select2');
+    }
+});
+
+$("#ddlSites").change(function () {
+    var selectedDvrIp = $(this).val();
+    if (selectedDvrIp === "All") {
+        $("#cmbBranch").val("All").trigger('change.select2');
+    } else {
+        $("#cmbBranch").val(selectedDvrIp).trigger('change.select2');
+    }
 });
 function LoadBranchAsClientwise(cmb) {
     $.ajax({
@@ -159,6 +153,7 @@ function loadTable() {
     var PanelSrNo = $("#ddlSites").val();
     var Type = $("#ddlType").val();
     let table = $('#ListEscalationTable').DataTable();
+
     $.ajax({
         url: '/EscalationMatrix/getEscalationList?t=' + new Date().getTime(),
         type: 'GET',
@@ -279,7 +274,7 @@ function ConfirmDelete(SrNo) {
             success: function (response) {
                 if (response === 1 || response === "1") {
                     alert("Data deleted successfully.");
-                    Loaddata();
+                    loadTable();
                 } else {
                     alert("Record not found or could not be deleted.");
                 }

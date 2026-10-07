@@ -42,7 +42,7 @@ function loadTable() {
                 return;
             }
             let rows = response.map(item => [
-                `<button class="btn btn-sm btn-primary" onclick='Update(${item.srnoheader}, ${JSON.stringify(item.clientsite)}, ${JSON.stringify(item.paneL_MODEL)}, ${JSON.stringify(item.name)}, ${JSON.stringify(item.code)}, ${JSON.stringify(item.panelcode)})'><b>VIEW</b></button>`,
+                `<button class="btn btn-sm btn-primary" onclick='Update(${item.srnoheader}, ${JSON.stringify(item.clientsite)}, ${JSON.stringify(item.panelmodel)}, ${JSON.stringify(item.name)}, ${JSON.stringify(item.code)}, ${JSON.stringify(item.panelcode)})'><b>VIEW</b></button>`,
                 item.entrydatE1,
                 item.clientsite,
                 item.paneL_MODEL,

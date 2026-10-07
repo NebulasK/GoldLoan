@@ -17,7 +17,8 @@ namespace ICMS.Controllers
         }
         public IActionResult DVRHealthDashboard()
         {
-            ViewBag.ClientList = _clientService.GetClients();
+            string userId = HttpContext.Session.GetString("UserId");
+            ViewBag.ClientList = _clientService.GetClients(userId);
             return View("~/Views/Dashboard/DVRHealthDashboard.cshtml");
         }
 		public IActionResult CameraMoreInfo()

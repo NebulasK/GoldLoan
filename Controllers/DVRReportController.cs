@@ -19,7 +19,8 @@ namespace ICMS.Controllers
 		}
 		public IActionResult DVRReport()
 		{
-			ViewBag.ClientList = _clientService.GetClients();
+            string userId = HttpContext.Session.GetString("UserId");
+            ViewBag.ClientList = _clientService.GetClients(userId);
 			return View("~/Views/Reports/DVRReport.cshtml");
 		}
 

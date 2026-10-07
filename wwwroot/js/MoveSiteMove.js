@@ -295,9 +295,9 @@ function LoadUpdateForm() {
             $("#city").val(response[0].city);
             $("#twowaynumber").val(response[0].twowaynumber);
             $("#twowaynumber2").val(response[0].twowaynumbeR2);
-            currentStatus = response[0].undermaintaince;
+            currentStatus = response[0].undermaintainance;
         }, error: function () {
-            alert("Unable to check Panel IP.");
+            alert("Unable to load data.");
         }
     });
 };
@@ -325,7 +325,7 @@ function Move() {
             }
         },
         error: function () {
-            alert("Unable to check Panel IP.");
+            alert("Unable to move site.");
         }
     });
 }

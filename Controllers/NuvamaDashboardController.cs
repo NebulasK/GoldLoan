@@ -1,4 +1,5 @@
-﻿using ICMS.Services;
+﻿using DocumentFormat.OpenXml.Spreadsheet;
+using ICMS.Services;
 using Microsoft.AspNetCore.Mvc;
 using System.Data;
 using System.Data.SqlClient;
@@ -19,7 +20,8 @@ namespace ICMS.Controllers
 		}
 		public IActionResult NuvamaDashboard()
 		{
-			ViewBag.ClientList = _clientService.GetClients();
+            string userId = HttpContext.Session.GetString("UserId");
+            ViewBag.ClientList = _clientService.GetClients(userId);
 			return View("~/Views/Dashboard/NuvamaDashboard.cshtml");
 		}
 

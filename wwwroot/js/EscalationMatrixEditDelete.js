@@ -9,8 +9,9 @@ let autoPlayInterval = null;
 let selectedTabValue = null;
 let MultiSingle = null;
 let editUserCode
-let typeid
-let siteid
+let typeid;
+let siteid;
+
 $(document).ready(function () {
     editUserCode = sessionStorage.getItem("EditUserCode");
     const params = new URLSearchParams(window.location.search);
@@ -20,21 +21,33 @@ $(document).ready(function () {
     const type = params.get("type");
     const sitename = params.get("sitename");
     const typename = params.get("typename");
-    typeid = type
-    siteid = site
+    typeid = type;
+    siteid = site;
+
     $("#cmbClientMaster").val(client);
     $("#cmbBranch").val(atm);
     $("#ddlSites").val(sitename);
     $("#ddlType").val(typename);
+
     if (editUserCode) {
+        $("#cmbClientMaster").prop("disabled", true);
+        $("#cmbBranch").prop("disabled", true);
+        $("#ddlSites").prop("disabled", true);
+        $("#ddlType").prop("disabled", true);
         GetData(editUserCode);
     } else {
         editUserCode = 0
+        $("#cmbClientMaster").prop("disabled", false);
+        $("#cmbBranch").prop("disabled", false);
+        $("#ddlSites").prop("disabled", false);
+        $("#ddlType").prop("disabled", false);
     }
+
     let savedClient = sessionStorage.getItem("selectedClient");
     if (savedClient) {
         $("#cmbClientMaster").val(savedClient);
     }
+
     LoadBranchAsClientwise($("#cmbClientMaster").val());
     LoadSiteComboAsClient($("#cmbClientMaster").val());
     LoadEscalationType();
@@ -64,14 +77,15 @@ function LoadBranchAsClientwise(cmb) {
     });
 }
 
-$("#cmbClientMaster, #cmbBranch, #ddlSites, #ddlType").on("change click", function () {
+$("#cmbClientMaster").on("change click", function () {
     if ($(this).attr("id") === "cmbClientMaster") {
         sessionStorage.setItem("selectedClient", $(this).val());
     }
     LoadBranchAsClientwise($("#cmbClientMaster").val());
     LoadSiteComboAsClient($("#cmbClientMaster").val());
-    loadTable();
 });
+
+
 
 function LoadSiteComboAsClient(cmb) {
     $.ajax({

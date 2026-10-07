@@ -120,7 +120,7 @@ function loadPanelModel() {
         $.each(response, function (i, item) {
             ddl.append(
                 $("<option>", {
-                    value: item.panelmodel,
+                    value: item.panelcode,
                     text: item.panelmodel
                 })
             );

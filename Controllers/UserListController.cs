@@ -24,19 +24,22 @@ namespace ICMS.Controllers
         }
         public IActionResult UserList()
 		{
-			ViewBag.ClientList = _clientService.GetClients();
+            string userId = HttpContext.Session.GetString("UserId");
+            ViewBag.ClientList = _clientService.GetClients(userId);
 			return View("~/Views/Configuration/UserList.cshtml");
 		}
 
 		public IActionResult UserAdd()
 		{
-			ViewBag.ClientList = _clientService.GetClients();
+            string userId = HttpContext.Session.GetString("UserId");
+            ViewBag.ClientList = _clientService.GetClients(userId);
 			return View("~/Views/Configuration/UserAdd.cshtml");
 		}
 
 		public IActionResult UserEdit()
 		{
-			ViewBag.ClientList = _clientService.GetClients();
+            string userId = HttpContext.Session.GetString("UserId");
+            ViewBag.ClientList = _clientService.GetClients(userId);
 			return View("~/Views/Configuration/UserEdit.cshtml");
 		}
 
@@ -176,7 +179,7 @@ namespace ICMS.Controllers
 
 
 		[HttpPost]
-		public JsonResult AddUser(string FirstName, string LastName, string EMail, string ContactNo, int UserType, int Role_Code, string Zone)
+		public JsonResult AddUser(string FirstName, string LastName, string EMail, string ContactNo, int UserType, int Role_Code, string Zone, string ClientCode)
 		{
 			try
 			{
@@ -187,14 +190,14 @@ namespace ICMS.Controllers
                     string password = _encryptionService.Encrypt("Secure@123");
 
 
-                    using (SqlCommand cmd = new SqlCommand(@"INSERT INTO MST_USER ([FirstName], [LastName], [EMail], [ContactNo], [UserType], [Role_Code], [Password],[Is_Active],[Zone]) VALUES (@FirstName, @LastName, @EMail, @ContactNo, @UserType, @Role_Code, @password, 1,@Zone)", con))
+                    using (SqlCommand cmd = new SqlCommand(@"INSERT INTO MST_USER ([FirstName], [LastName], [EMail], [ContactNo], [UserType], [Role_Code], [Password],[Is_Active],[Zone], [ClientCode]) VALUES (@FirstName, @LastName, @EMail, @ContactNo, @UserType, @Role_Code, @password, 1,@Zone, @ClientCode)", con))
 
 					{
 						cmd.Parameters.AddWithValue("@FirstName", FirstName);
 						cmd.Parameters.AddWithValue("@LastName", LastName);
 						cmd.Parameters.AddWithValue("@EMail", EMail);
 						cmd.Parameters.AddWithValue("@ContactNo", ContactNo);
-						//cmd.Parameters.AddWithValue("@ClientCode", ClientCode);
+						cmd.Parameters.AddWithValue("@ClientCode", ClientCode);
 						cmd.Parameters.AddWithValue("@UserType", UserType);
 						cmd.Parameters.AddWithValue("@password", password);
 						cmd.Parameters.AddWithValue("@Role_Code", Role_Code);
@@ -254,14 +257,14 @@ namespace ICMS.Controllers
 		}
 
 		[HttpPost]
-		public JsonResult UpdateUser(int Code, string FirstName, string LastName, string EMail, string ContactNo, int UserType, int Role_Code, string Zone)
+		public JsonResult UpdateUser(int Code, string FirstName, string LastName, string EMail, string ContactNo, int UserType, int Role_Code, string Zone, string ClientCode)
 		{
 			try
 			{
 				using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
 				{
 					con.Open();
-					SqlCommand cmd = new SqlCommand(@"UPDATE MST_USER SET FirstName=@FirstName, LastName=@LastName, EMail=@EMail, ContactNo=@ContactNo, UserType=@UserType, Role_Code=@Role_Code,Zone=@Zone WHERE Code=@Code", con);
+					SqlCommand cmd = new SqlCommand(@"UPDATE MST_USER SET FirstName=@FirstName, LastName=@LastName, EMail=@EMail, ContactNo=@ContactNo, UserType=@UserType, Role_Code=@Role_Code,Zone=@Zone, ClientCode=@ClientCode WHERE Code=@Code", con);
 
 					cmd.Parameters.AddWithValue("@Code", Code);
 					cmd.Parameters.AddWithValue("@FirstName", FirstName);
@@ -271,6 +274,7 @@ namespace ICMS.Controllers
 					cmd.Parameters.AddWithValue("@UserType", UserType);
 					cmd.Parameters.AddWithValue("@Role_Code", Role_Code);
 					cmd.Parameters.AddWithValue("@Zone", Zone);
+					cmd.Parameters.AddWithValue("@ClientCode", ClientCode);
 
 					cmd.ExecuteNonQuery();
 				}

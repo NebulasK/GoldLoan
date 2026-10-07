@@ -548,6 +548,7 @@ function CMEMasterAdd() {
             } else {
                 alert(response.message);
             }
+            LoadReport();
         },
         error: function () {
             alert("Something went wrong.");

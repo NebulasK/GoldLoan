@@ -18,7 +18,8 @@ namespace ICMS.Controllers
 		}
 		public IActionResult AIHealth()
 		{
-			ViewBag.ClientList = _clientService.GetClients();
+            string userId = HttpContext.Session.GetString("UserId");
+            ViewBag.ClientList = _clientService.GetClients(userId);
 			return View("~/Views/Views/AIHealth.cshtml");
 		}
 

@@ -21,7 +21,8 @@ namespace ICMS.Controllers
 
         public IActionResult EscalationMatrix()
         {
-            ViewBag.ClientList = _clientService.GetClients();
+            string userId = HttpContext.Session.GetString("UserId");
+            ViewBag.ClientList = _clientService.GetClients(userId);
             return View("~/Views/Configuration/EscalationMatrix.cshtml");
         }
 
@@ -29,7 +30,8 @@ namespace ICMS.Controllers
         // Code Page Routing
         public IActionResult EscalationMatrixEditDelete()
         {
-            ViewBag.ClientList = _clientService.GetClients();
+            string userId = HttpContext.Session.GetString("UserId");
+            ViewBag.ClientList = _clientService.GetClients(userId);
             return View("~/Views/Configuration/EscalationMatrixEditDelete.cshtml");
         }
 

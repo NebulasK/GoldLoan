@@ -19,14 +19,16 @@ namespace ICMS.Controllers
         // List Page Routing
         public IActionResult PIRSetting()
         {
-            ViewBag.ClientList = _clientService.GetClients();
+            string userId = HttpContext.Session.GetString("UserId");
+            ViewBag.ClientList = _clientService.GetClients(userId);
             return View("~/Views/Configuration/PIRSetting.cshtml");
         }
 
         // Code Page Routing
         public IActionResult PIRSettingEdit()
         {
-            ViewBag.ClientList = _clientService.GetClients();
+            string userId = HttpContext.Session.GetString("UserId");
+            ViewBag.ClientList = _clientService.GetClients(userId);
             return View("~/Views/Configuration/PIRSettingEdit.cshtml");
         }
 

@@ -23,7 +23,8 @@ namespace ICMS.Controllers
         // List Page Routing
         public IActionResult CMEUserLogOut()
         {
-            ViewBag.ClientList = _clientService.GetClients();
+            string userId = HttpContext.Session.GetString("UserId");
+            ViewBag.ClientList = _clientService.GetClients(userId);
             return View("~/Views/Configuration/CMEUserLogOut.cshtml");
         }
 
@@ -75,10 +76,7 @@ namespace ICMS.Controllers
 
                 IPAddress ip = IPAddress.Parse(ipAddress);
 
-                socket = new Socket(
-                    AddressFamily.InterNetwork,
-                    SocketType.Stream,
-                    ProtocolType.Tcp);
+                socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
 
                 socket.Connect(ip, port);
 
@@ -94,28 +92,17 @@ namespace ICMS.Controllers
                 char lineFeed = (char)10;
                 char carriageReturn = (char)13;
 
-                string armCmd =
-                    "69360046" +
-                    Convert.ToChar(34) +
-                    "SIA-DCS" +
-                    Convert.ToChar(34) +
-                    "1953R235070L235070#123456[#123456|SUPADLOGOUT]_23:59:55,11-23-2024$$";
+                string armCmd = "69360046" + Convert.ToChar(34) + "SIA-DCS" + Convert.ToChar(34) + "1953R235070L235070#123456[#123456|SUPADLOGOUT]_23:59:55,11-23-2024$$";
 
-                int bytesSent = socket.Send(
-                    Encoding.ASCII.GetBytes(
-                        lineFeed + armCmd + carriageReturn));
+                int bytesSent = socket.Send(Encoding.ASCII.GetBytes(lineFeed + armCmd + carriageReturn));
 
                 if (bytesSent > 0)
                 {
-                    string conStr =  _configuration.GetConnectionString("CAMSConnection");
+                    string conStr = _configuration.GetConnectionString("CAMSConnection");
 
                     using (SqlConnection con = new SqlConnection(conStr))
                     {
-                        SqlCommand cmd = new SqlCommand(@"
-                            UPDATE User_LoginInfo_Trail
-                            SET Status = 1
-                            WHERE SrNo=@SrNo
-                            AND Login_IP=@LoginIP", con);
+                        SqlCommand cmd = new SqlCommand(@"UPDATE User_LoginInfo_Trail SET Status = 1 WHERE SrNo=@SrNo AND Login_IP=@LoginIP", con);
 
                         cmd.Parameters.AddWithValue("@SrNo", code);
                         cmd.Parameters.AddWithValue("@LoginIP", ipAddress);
