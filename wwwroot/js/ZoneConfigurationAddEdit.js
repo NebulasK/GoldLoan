@@ -471,18 +471,20 @@ function AddEditZoneConfiguration() {
 
     } else {
 
-        CheckAlarmCodeIsUnique($("#cmbClientMaster").val(), $("#cmbPanel option:selected").text(), $("#cmbPanelType").val(), $("#txtCode").val());
+        CheckAlarmCodeIsUnique($("#clientDropdown").val(), $("#panelModelDropdown option:selected").text(), $("#panelModelDropdownType").val(), $("#txtCode").val());
 
         if (AlarmCodeCheck == 1) {
             alert("Alarm Code already exsists.");
             return;
         } else {
-            CheckHeaderUnique($("#cmbClientMaster").val(), $("#cmbPanel option:selected").text(), $("#txtCode").val());
-            var editUserCode = sessionStorage.getItem("EditUserCode");
 
             // If no edit code, Header = 0
             // If edit code exists, Header = 1
-            var Header = HeaderCheck;
+            let Header = CheckHeaderUnique($("#clientDropdown").val(), $("#panelModelDropdown").val(), $("#panelTypeDropdown").val());
+            console.log("Header value:", Header);
+            var editUserCode = sessionStorage.getItem("EditUserCode");
+
+
 
             $.ajax({
                 url: "/ZoneConfiguration/InsertAlarmMasterHeaderDetail",
@@ -605,14 +607,10 @@ function CheckHeaderUnique(ClientSite, PanelModel, PanelType) {
         async: false,
         cache: false,
         success: function (data) {
-            if (data.success === true) {
+            if (data == 1) {
                 // Header already exists
-                if (data.value === "1") {
-                    HeaderCheck = 1;
-                }
-                else {
-                    HeaderCheck = 0;
-                }
+                HeaderCheck = 1;
+
             }
             else {
                 HeaderCheck = 0;
@@ -622,5 +620,5 @@ function CheckHeaderUnique(ClientSite, PanelModel, PanelType) {
             HeaderCheck = 0;
         }
     });
-    return HeaderCheck;
+    return HeaderCheck
 }

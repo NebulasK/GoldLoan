@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.Data;
 using System.Data.SqlClient;
 
+
 namespace ICMS.Controllers
 {
     public class PanelConfigurationController : Controller
@@ -408,12 +409,14 @@ namespace ICMS.Controllers
         }
 
         [HttpPost]
-        public IActionResult CheckHeaderUniquePanel(string ClientSite, string PanelModel, string PanelType, string PanelID)
+        public IActionResult CheckHeaderUniquePanel(            string ClientSite,            string PanelModel,            string PanelType,            string PanelID)
         {
             try
             {
-                string connectionString = _configuration.GetConnectionString("CAMSConnection");
-                string query = @"select  Client_Site from AlarmMasterHeaderPanel where  Client_Site =@ClientSite and PanelModel = @PanelModel  and PanelType =@PanelType and PanelID = @PanelID";
+                string connectionString =                    _configuration.GetConnectionString("CAMSConnection");
+
+                string query = @"SELECT CASE WHEN EXISTS (SELECT 1 FROM AlarmMasterHeaderPanel WHERE Client_Site = @ClientSite AND PanelModel = @PanelModel AND PanelType = @PanelType AND PanelID = @PanelID) THEN 1 ELSE 0 END;";
+
                 using (SqlConnection conn = new SqlConnection(connectionString))
                 using (SqlCommand cmd = new SqlCommand(query, conn))
                 {
@@ -421,9 +424,12 @@ namespace ICMS.Controllers
                     cmd.Parameters.AddWithValue("@PanelModel", PanelModel ?? "");
                     cmd.Parameters.AddWithValue("@PanelType", PanelType ?? "");
                     cmd.Parameters.AddWithValue("@PanelID", PanelID ?? "");
+
                     conn.Open();
-                    int count = Convert.ToInt32(cmd.ExecuteScalar());
-                    if (count > 0)
+
+                    int exists = Convert.ToInt32(cmd.ExecuteScalar());
+
+                    if (exists == 1)
                     {
                         return Ok(new
                         {
@@ -433,6 +439,7 @@ namespace ICMS.Controllers
                             message = "Header already exists."
                         });
                     }
+
                     return Ok(new
                     {
                         success = true,

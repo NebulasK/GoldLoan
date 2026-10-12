@@ -604,12 +604,12 @@ function AddEditPanelConfiguration() {
             alert("Alarm Code already exsists.");
             return;
         } else {
-            CheckHeaderUnique($("#clientDropdown").val(), $("#panelModelDropdown option:selected").text(), $("#txtAlarmCode").val(), $("#PanelIdDropdown").val());
+            let Header = CheckHeaderUniquePanel($("#clientDropdown").val(), $("#panelModelDropdown").val(), $("#panelTypeDropdown").val(), $("#PanelIdDropdown").val());
             var editUserCode = sessionStorage.getItem("EditUserCode");
 
             // If no edit code, Header = 0
             // If edit code exists, Header = 1
-            var Header = HeaderCheck;
+            // var Header = HeaderCheck;
 
             $.ajax({
                 url: "/PanelConfiguration/InsertAlarmMasterHeaderDetailPanel",
@@ -621,6 +621,7 @@ function AddEditPanelConfiguration() {
                     "Expires": "0"
                 },
                 data: {
+                    Header: Header,
                     ClientSite: $("#clientDropdown").val(),
                     PanelModel: $("#panelModelDropdown").val(),
                     PanelModelText:$("#panelModelDropdown option:selected").text(),
@@ -721,8 +722,8 @@ function CheckAlarmCodeIsUniqueEdit(RecordNo, ClientSite, PanelModelText, PanelT
     return AlarmCodeCheck;
 }
 
-function CheckHeaderUnique(ClientSite, PanelModel, PanelType, PanelID) {
-    var HeaderCheck = 0;
+function CheckHeaderUniquePanel(ClientSite, PanelModel, PanelType, PanelID) {
+
     $.ajax({
         type: "POST",
         url: "/PanelConfiguration/CheckHeaderUniquePanel",
@@ -735,22 +736,16 @@ function CheckHeaderUnique(ClientSite, PanelModel, PanelType, PanelID) {
         dataType: "json",
         async: false,
         cache: false,
+
         success: function (data) {
-            if (data.success === true) {
-                if (data.value === "1") {
-                    // Header already exists
-                    HeaderCheck = 1;
-                } else {
-                    // Header is unique
-                    HeaderCheck = 0;
-                }
-            } else {
-                HeaderCheck = 0;
-            }
+            HeaderCheck = parseInt(data.value, 10);
         },
+
         error: function (xhr, status, error) {
-            HeaderCheck = 0;
+            console.error("Header check failed:", error);
+            HeaderCheck = -1;
         }
     });
+
     return HeaderCheck;
 }

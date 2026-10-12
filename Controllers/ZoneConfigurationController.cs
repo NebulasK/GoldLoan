@@ -292,14 +292,16 @@ namespace ICMS.Controllers
             }
         }
 
+
         [HttpPost]
         public IActionResult CheckHeaderUnique(string ClientSite, string PanelModel, string PanelType)
         {
             try
             {
-                string connectionString = _configuration.GetConnectionString("CAMSConnection");
+                string connectionString =
+                    _configuration.GetConnectionString("CAMSConnection");
 
-                string query = @"select  Client_Site from AlarmMasterHeader where  Client_Site = @ClientSite and PanelModel =  @PanelModel  and PanelType = @PanelType";
+                string query = @"SELECT CASE WHEN EXISTS (SELECT 1 FROM AlarmMasterHeader WHERE Client_Site = @ClientSite AND PanelModel = @PanelModel AND PanelType = @PanelType) THEN 1 ELSE 0 END;";
 
                 using (SqlConnection conn = new SqlConnection(connectionString))
                 using (SqlCommand cmd = new SqlCommand(query, conn))
@@ -310,9 +312,9 @@ namespace ICMS.Controllers
 
                     conn.Open();
 
-                    int count = Convert.ToInt32(cmd.ExecuteScalar());
+                    int exists = Convert.ToInt32(cmd.ExecuteScalar());
 
-                    return Ok(count > 0 ? "1" : "0");
+                    return Ok(exists.ToString());
                 }
             }
             catch (Exception ex)
@@ -325,6 +327,7 @@ namespace ICMS.Controllers
                 });
             }
         }
+
 
         [HttpPost]
         public IActionResult InsertAlarmMasterHeaderDetail(int Header, int RefSrNoHeader, string ClientSite, string PanelModel, int PanelType, string Alarm_Code, string Alarm_Name, string Alarm_Desc, string Camera_Number, string Alarm_Type, string PanelModelText, string IsCritical, string IsMotion, string SendMail)
