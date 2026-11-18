@@ -20,22 +20,17 @@ namespace ICMS.Controllers
             return View("~/Views/CMEDashboard/CMEDashboard.cshtml");
         }
 
-
         [HttpGet]
         public JsonResult LoadUser()
         {
             var data = new List<object>();
-
             string query = @"select * from [User]";
-
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
             {
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.CommandType = CommandType.Text;
-
                     con.Open();
-
                     using (SqlDataReader rdr = cmd.ExecuteReader())
                     {
                         while (rdr.Read())
@@ -49,19 +44,14 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
-
-
 
         [HttpGet]
         public JsonResult GetCMEReport_CMEDashboard(string User, string StartDate, string EndDate)
         {
             var data = new List<object>();
-
             string conStr = _configuration.GetConnectionString("CAMSConnection");
-
             using (SqlConnection con = new SqlConnection(conStr))
             using (SqlCommand cmd = new SqlCommand("CMEReportUserTicketCount_CMEDashboard", con))
             {
@@ -69,9 +59,7 @@ namespace ICMS.Controllers
                 cmd.Parameters.AddWithValue("@User", User);
                 cmd.Parameters.AddWithValue("@StartDate", StartDate);
                 cmd.Parameters.AddWithValue("@EndDate", EndDate);
-
                 con.Open();
-
                 using (SqlDataReader rdr = cmd.ExecuteReader())
                 {
                     while (rdr.Read())

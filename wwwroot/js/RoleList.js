@@ -19,6 +19,7 @@ function Update(code) {
 
 function loadRoleTable() {
     let table = $('#RoleListTable').DataTable();
+
     $.ajax({
         url:'/RoleList/GetRoleList?t=' + new Date().getTime(),
         type: 'GET',

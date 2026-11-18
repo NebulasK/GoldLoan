@@ -20,6 +20,7 @@ namespace ICMS.Controllers
             _environment = environment;
             _environment = environment;
         }
+
         public IActionResult PlayBack()
         {
             string userId = HttpContext.Session.GetString("UserId");
@@ -31,7 +32,6 @@ namespace ICMS.Controllers
         public JsonResult GetBranchList(string clientSite)
         {
             var data = new List<object>();
-
             string query = @"select SrNo, SiteName,DVR_IP,Panel_ID,Panel_IP,[ATM 1 ID] as Branch_Code, ActiveCameras as NoofCamera,ActiveCameras  from Panels where UnderMaintainance in('Live','Test')  and CLIENT_SITE = @ClientSite order by SiteName";
 
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
@@ -40,7 +40,6 @@ namespace ICMS.Controllers
                 {
                     cmd.CommandType = CommandType.Text;
                     cmd.Parameters.AddWithValue("@ClientSite", clientSite);
-
                     con.Open();
 
                     using (SqlDataReader rdr = cmd.ExecuteReader())
@@ -62,7 +61,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
 
@@ -70,7 +68,6 @@ namespace ICMS.Controllers
         public JsonResult GetDVRList(int SrNo)
         {
             var data = new List<object>();
-
             string query = @"select PanelDVRDetails.Live_Cameras as LiveCAM,PanelDVRDetails.SrNo As PDDSrno,*,PanelDVRDetails.DVR_IP+'_'+convert(nvarchar(20),PanelDVRDetails.DVR_Port)+'_'+convert(nvarchar(20),PanelSrNo) as dvrip_port_PanelSrNo,PanelDVRDetails.DVR_IP+'_'+convert(nvarchar(20),PanelDVRDetails.DVR_Port)+'_'+ convert(nvarchar(20),convert(int,len(Live_Cameras) - len(replace(Live_Cameras, ',', '')) +1) + IsNull(PanelDVRDetails.Digital_CH,0))+'_'+PanelDVRDetails.DVR_Model as dvrip_port_Cam from PanelDVRDetails left outer join panels on panels.srno= PanelDVRDetails.PanelSrNo  where PanelSrNo  = @SrNo";
 
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
@@ -79,7 +76,6 @@ namespace ICMS.Controllers
                 {
                     cmd.CommandType = CommandType.Text;
                     cmd.Parameters.AddWithValue("@SrNo", SrNo);
-
                     con.Open();
 
                     using (SqlDataReader rdr = cmd.ExecuteReader())
@@ -98,7 +94,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
 
@@ -106,7 +101,6 @@ namespace ICMS.Controllers
         public JsonResult GetSiteInfo(string DVRIP, string DVRPORT)
         {
             var data = new List<object>();
-
             string query = @"select P.SiteName,Address,P.Branch_Code,PDD.NoOfCamera,(case when DVRStatus = 'DVR LOGIN SUCCESSFULL' then 'ACTIVE' else 'INACTIVE' end   ) as Status,DVR_Name,Live_Cameras from panels P inner join paneldvrdetails PDD on P.SrNo = PDD.PanelSrNo inner join DVRSites DS on PDD.PanelSrNo = DS.PanelSrNo and PDD.DVR_IP = DS.DVRIP and PDD.DVR_Port = DS.DVRPORT where PDD.DVR_IP = @DVRIP and PDD.DVR_Port = @DVRPORT";
 
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
@@ -116,7 +110,6 @@ namespace ICMS.Controllers
                     cmd.CommandType = CommandType.Text;
                     cmd.Parameters.AddWithValue("@DVRIP", DVRIP);
                     cmd.Parameters.AddWithValue("@DVRPORT", DVRPORT);
-
                     con.Open();
 
                     using (SqlDataReader rdr = cmd.ExecuteReader())
@@ -136,7 +129,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
 
@@ -155,17 +147,13 @@ namespace ICMS.Controllers
                     Directory.CreateDirectory(folderPath);
                 }
 
-                string filePath = Path.Combine(
-                    folderPath,
-                    $"{DVR_IPPORT}.neb");
+                string filePath = Path.Combine(folderPath, $"{DVR_IPPORT}.neb");
 
                 if (!System.IO.File.Exists(filePath))
                 {
                     System.IO.File.WriteAllText(filePath, TicketData);
-
                     return Ok("Neb Playback File Created");
                 }
-
                 return Ok("Neb Playback File Already Exists");
             }
             catch (Exception ex)
@@ -174,16 +162,13 @@ namespace ICMS.Controllers
             }
         }
 
-
         [HttpGet]
         public IActionResult GetImage(string GUID)
         {
             try
             {
                 string folderPath = _configuration["NebFiles:TicketPath"];
-
                 string fileName = $"{GUID}.jpg";
-
                 string imagePath = Path.Combine(folderPath + "\\PlayBack", fileName);
 
                 if (!System.IO.File.Exists(imagePath))
@@ -195,7 +180,6 @@ namespace ICMS.Controllers
                 }
 
                 var stream = new FileStream(imagePath, FileMode.Open, FileAccess.Read);
-
                 return File(stream, "image/jpeg");
             }
             catch (Exception ex)
@@ -203,6 +187,5 @@ namespace ICMS.Controllers
                 return BadRequest(ex.Message);
             }
         }
-
     }
 }

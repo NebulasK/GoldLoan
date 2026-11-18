@@ -162,7 +162,6 @@ namespace ICMS.Controllers
                         });
                     }
                 }
-
             }
             return Json(data);
         }
@@ -171,7 +170,6 @@ namespace ICMS.Controllers
         public JsonResult LoadDiskSpace(string DVRIP, string Client_site, string DVRPORT)
         {
             var data = new List<object>();
-
             string conStr = _configuration.GetConnectionString("HealthConnection");
 
             using (SqlConnection con = new SqlConnection(conStr))
@@ -181,13 +179,9 @@ namespace ICMS.Controllers
                 cmd.Parameters.AddWithValue("@DVRIP", DVRIP);
                 cmd.Parameters.AddWithValue("@Client_site", Client_site);
                 cmd.Parameters.AddWithValue("@DVRPORT", DVRPORT);
-
                 con.Open();
-
                 var result = cmd.ExecuteScalar()?.ToString();
-
                 return Json(result);
-
             }
         }
     }

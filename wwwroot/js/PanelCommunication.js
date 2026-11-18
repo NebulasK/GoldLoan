@@ -6,9 +6,11 @@ let SensorOprationReq = false;
 $(document).ready(function () {
     let today = new Date().toISOString().split('T')[0];
     let savedClient = sessionStorage.getItem("selectedClient");
+
     if (savedClient) {
         $("#clientDropdown").val(savedClient);
     }
+
     $("#fromDate").val(today);
     $("#toDate").val(today);
     LoadATMList();
@@ -26,21 +28,25 @@ $("#clientDropdown").change(function () {
 $("#fromDate, #toDate").change(function () {
     let fromDate = $("#fromDate").val();
     let toDate = $("#toDate").val();
+
     // Check both dates
     if (!fromDate || !toDate) {
         return;
     }
+
     // Validate date range
     if (new Date(fromDate) > new Date(toDate)) {
         alert("From Date is bigger than To Date!");
         return;
     }
+
     loadTable();
 });
 
 $("#showBtn").click(function () {
     var fromDate = new Date($("#fromDate").val());
     var toDate = new Date($("#toDate").val());
+
     if (fromDate > toDate) {
         alert("From Date is bigger than To Date!");
         return false;
@@ -48,10 +54,12 @@ $("#showBtn").click(function () {
     LoadPanelInfo().done(function () {
         // ONLY CHANGE:// Get Panel ID from lblPanelID
         var panelid = $("#lblPanelID").text().trim();
+
         if (!panelid) {
             alert("Panel ID not found.");
             return;
         }
+
         loadTable();
         setTimeout(function () {
             ARMDISARMStatusSite();
@@ -61,6 +69,7 @@ $("#showBtn").click(function () {
 
 $("#ATMDropDown").change(function () {
     var srno = $(this).val();
+
     if (srno === "Select") {
         $("#siteDropDown").val("Select").trigger("change.select2");
         $("#PanelDropDown").val("Select").trigger("change.select2");
@@ -72,6 +81,7 @@ $("#ATMDropDown").change(function () {
 
 $("#siteDropDown").change(function () {
     var srno = $(this).val();
+
     if (srno === "Select") {
         $("#ATMDropDown").val("Select").trigger("change.select2");
         $("#PanelDropDown").val("Select").trigger("change.select2");
@@ -83,6 +93,7 @@ $("#siteDropDown").change(function () {
 
 function LoadATMList() {
     var clientSite = $("#clientDropdown").val();
+
     $.ajax({
         url: '/QueryTicket/GetATMList',
         type: 'GET',
@@ -92,6 +103,7 @@ function LoadATMList() {
             var ddl = $("#ATMDropDown");
             ddl.empty();
             ddl.append('<option value="0">Select</option>');
+
             $.each(response, function (i, item) {
                 ddl.append(
                     $('<option>', {
@@ -107,6 +119,7 @@ function LoadATMList() {
 }
 function LoadSiteList() {
     var clientSite = $("#clientDropdown").val();
+
     $.ajax({
         url: '/QueryTicket/GetSiteNameList',
         type: 'GET',
@@ -116,6 +129,7 @@ function LoadSiteList() {
             var ddl = $("#siteDropDown");
             ddl.empty();
             ddl.append('<option value="0">Select</option>');
+
             $.each(response, function (i, item) {
                 ddl.append(
                     $('<option>', {
@@ -131,6 +145,7 @@ function LoadSiteList() {
 }
 function LoadPanelList() {
     var clientSite = $("#clientDropdown").val();
+
     $.ajax({
         url: '/PanelCommunication/GetPanelList',
         type: 'GET',
@@ -140,6 +155,7 @@ function LoadPanelList() {
             var ddl = $("#PanelDropDown");
             ddl.empty();
             ddl.append('<option value="0">Select</option>');
+
             $.each(response, function (i, item) {
                 ddl.append(
                     $('<option>', {
@@ -156,6 +172,7 @@ function LoadPanelList() {
 function LoadPanelInfo() {
     var SRNO = $("#PanelDropDown").val();
     var CLIENTSITE = $("#clientDropdown").val();
+
     return $.ajax({
         url: '/PanelCommunication/GetPanelInfo',
         type: 'GET',
@@ -178,6 +195,7 @@ function LoadPanelInfo() {
             $("#lblAlternetIP").text(SiteData.panelalternateip);
             var Panelstatus = SiteData.panelstatus;
             $("#lblPanelStatus").text(Panelstatus).removeClass("status-success status-danger");
+
             if (Panelstatus === "ACTIVE") {
                 $("#lblPanelStatus").addClass("status-success");
             } else {
@@ -190,6 +208,7 @@ function LoadPanelInfo() {
 function ARMDISARMStatusSite() {
     // Show loader when API call starts
     $("#lblArmStatus").removeClass("status-success status-danger").html('<span class="status-loader"></span>');
+
     $.ajax({
         url: '/PanelDashboard/SiteSensorOprations',
         type: 'POST',
@@ -205,8 +224,10 @@ function ARMDISARMStatusSite() {
         }, success: function (response) {
             // Remove loader and show value
             $("#lblArmStatus").empty();
+
             if (response.success) {
                 $("#lblArmStatus").text(response.message).removeClass("status-success status-danger");
+
                 if (response.message === "ARM" || response.message === "PARTIAL ARM") {
                     $("#lblArmStatus").addClass("status-success");
                 } else {
@@ -217,12 +238,12 @@ function ARMDISARMStatusSite() {
             }
         }, error: function () {
             $("#lblArmStatus").text("Error").removeClass("status-success").addClass("status-danger");
-            console.log("Error While Loading ARM Status data");
         }
     });
 }
 function loadTable() {
     let table = $('#PanelTable').DataTable();
+
     $.ajax({
         url: '/PanelCommunication/GetPanelCommunicationData?t=' + new Date().getTime(),
         type: 'GET',
@@ -239,12 +260,11 @@ function loadTable() {
             'Expires': '0'
         }, beforeSend: function () {
             $("#pageLoader").css("display", "flex");
-
             table.clear().draw();
             table.search('').draw();
         }, success: function (response) {
             tableData = response; // Save for Excel export
-            console.log(response);
+
             if (!response || response.length === 0) {
                 table.clear().draw();
                 return;
@@ -276,6 +296,7 @@ function loadTable() {
 }
 
 $("#excelBtn").click(function () {
+
     if (!tableData || tableData.length === 0) {
         alert("No data available.");
         return;
@@ -286,17 +307,20 @@ $("#excelBtn").click(function () {
     // Show loading state
     btn.prop("disabled", true);
     btn.html(`<span class="spinner-border spinner-border-sm me-1"></span>Downloading...`);
+
     setTimeout(() => {
         // =====================================================
         // Excel / CSV Formula Injection Protection
         // =====================================================
         function sanitizeExcelValue(value) {
+
             if (value === null || value === undefined) {
                 return "";
             }
             const str = String(value);
             // Check after removing leading whitespace
             const trimmed = str.trimStart();
+
             // Prevent Excel from interpreting the value as a formula
             if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
                 // Prefix with apostrophe so Excel treats it as text
@@ -326,6 +350,7 @@ $("#excelBtn").click(function () {
         // Create Worksheet
         // =====================================================
         const worksheet = XLSX.utils.json_to_sheet(excelData);
+
         // =====================================================
         // Force all worksheet cells to TEXT
         // =====================================================
@@ -336,15 +361,18 @@ $("#excelBtn").click(function () {
             }
             worksheet[cell].t = "s";
         });
+
         // =====================================================
         // Create Workbook
         // =====================================================
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, "Panel Communication Data");
+
         // =====================================================
         // Download Excel File
         // =====================================================
         XLSX.writeFile(workbook, `PanelCommunicationData_${new Date().toISOString().split("T")[0]}.xlsx`);
+
         // =====================================================
         // Restore Button
         // =====================================================

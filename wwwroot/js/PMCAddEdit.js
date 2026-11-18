@@ -10,11 +10,11 @@ $(document).ready(function () {
     GetIntrusionSystem();
     GetFireSystem();
     GetCCTVSystem();
+
     // alert(searchParams.get("id"));
     if (UserCode == null || UserCode == 0) {
         $('#clientDropdown').prop('disabled', false);
         $('#ddlSites').prop('disabled', false);
-
         $('#GenerateExcel').hide();
         $('#SaveBtnDiv').show();
     } else {
@@ -64,6 +64,7 @@ $("#cancelBtn").click(function () {
 });
 
 function GetData(UserID) {
+
     if (UserCode != "") {
         $.ajax({
             url: "/PMC/GetPMCData",
@@ -120,17 +121,21 @@ function GetData(UserID) {
 }
 
 function Save() {
+
     if ($('#ddlSites').val() == -1) {
         alert("Please Select Site");
         $('#ddlSites').focus();
         return false;
     }
+
     if ($('#VisitDate').val() == "") {
         alert("Please Enter visit Date");
         $('#VisitDate').focus();
         return false;
     }
+
     var strReportFromDate = $('#VisitDate').val();
+
     $.ajax({
         url: "/PMC/InsertPMC",
         type: "GET",
@@ -175,6 +180,7 @@ function Save() {
             UserCode: sessionStorage.getItem('GlobalLogin')
         },
         success: function (res) {
+
             if (res.success) {
                 alert(res.message);
                 window.location.href = "/PMC/PMC?t=" + new Date().getTime();
@@ -191,6 +197,7 @@ function Save() {
 }
 
 function LoadSiteAsClientwise() {
+
     $.ajax({
         url: "/PMC/LoadSiteComboAsClient",
         type: "GET",
@@ -220,6 +227,7 @@ function LoadSiteAsClientwise() {
 }
 
 $('#ddlSites').change(function () {
+
     $.ajax({
         url: "/PMC/getloadforupdate",
         type: "GET",
@@ -238,6 +246,7 @@ $('#ddlSites').change(function () {
 });
 
 function GetTypeService() {
+
     $.ajax({
         url: "/PMC/LoadServiceTypeList",
         type: "GET",
@@ -264,6 +273,7 @@ function GetTypeService() {
 }
 
 function GetSiteType() {
+
     $.ajax({
         url: "/PMC/LoadSiteType",
         type: "GET",
@@ -290,6 +300,7 @@ function GetSiteType() {
 }
 
 function GetIntrusionSystem() {
+
     $.ajax({
         url: "/PMC/getPanelTypeList",
         type: "GET",
@@ -316,6 +327,7 @@ function GetIntrusionSystem() {
 }
 
 function GetFireSystem() {
+
     $.ajax({
         url: "/PMC/getFireSystem",
         type: "GET",
@@ -342,6 +354,7 @@ function GetFireSystem() {
 }
 
 function GetCCTVSystem() {
+
     $.ajax({
         url: "/PMC/GetDVRModel",
         type: "GET",
@@ -368,6 +381,7 @@ function GetCCTVSystem() {
 }
 
 function GenerateExcel() {
+
     $.ajax({
         url: "/PMC/GeneratePMCExcel",
         type: "GET",

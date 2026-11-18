@@ -7,6 +7,7 @@ function getQueryParam(name) {
 }
 
 $(document).ready(function () {
+
     let today = new Date().toISOString().split('T')[0];
     $("#fromDate").val(today);
     $("#toDate").val(today);
@@ -28,6 +29,7 @@ $(document).ready(function () {
 });
 
 function loadTable(fromDate, toDate, dvrIp) {
+
     $.ajax({
         url: '/Dashboard/GetBranchwiseData?t=' + new Date().getTime(),
         type: 'GET',
@@ -44,16 +46,17 @@ function loadTable(fromDate, toDate, dvrIp) {
         },
         beforeSend: function () {
             $("#pageLoader").css("display", "flex");
-
             table.clear().draw();
             table.search('').draw();
         },
         success: function (response) {
             tableData = response; // Save for Excel export
+
             if (!response || response.length === 0) {
                 table.clear().draw();
                 return;
             }
+
             let rows = response.map(item => [
                 item.siteName,
                 item.alertType,
@@ -78,6 +81,7 @@ function loadTable(fromDate, toDate, dvrIp) {
 $("#showBtn").click(function () {
     var fromDate = new Date($("#fromDate").val());
     var toDate = new Date($("#toDate").val());
+
     if (fromDate > toDate) {
         alert("From Date Time is bigger than To Date Time!");
         return false;
@@ -87,6 +91,7 @@ $("#showBtn").click(function () {
 
 
 $("#excelBtn").click(function () {
+
     if (!tableData || tableData.length === 0) {
         alert("No data available.");
         return;
@@ -97,6 +102,7 @@ $("#excelBtn").click(function () {
     // Show loading state
     btn.prop("disabled", true);
     btn.html(`<span class="spinner-border spinner-border-sm me-1"></span>Downloading...`);
+
     setTimeout(() => {
         const excelData = tableData.map(item => ({
             "Site Name": String(item.siteName ?? ""),
@@ -106,12 +112,14 @@ $("#excelBtn").click(function () {
             "Time Difference": String(item.timeDiff ?? ""),
             "Remark": String(item.remark ?? "")
         }));
+
         const worksheet = XLSX.utils.json_to_sheet(excelData);
         Object.keys(worksheet).forEach(cell => {
             if (cell.startsWith('!'))
                 return;
             worksheet[cell].t = 's';
         });
+
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, "Branchwise Data");
         XLSX.writeFile(workbook, `BranchwiseData_${new Date().toISOString().split('T')[0]}.xlsx`);

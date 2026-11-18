@@ -19,11 +19,14 @@ const ZoneStatusConfig = {
 
 $(document).ready(function () {
     let savedClient = sessionStorage.getItem("selectedClient");
+
     if (savedClient) {
         $("#clientDropdown").val(savedClient);
     }
+
     LoadATMList();
     LoadSiteList();
+
     setTimeout(function () {
         ARMDISARMStatusSite();
     }, 1000); // 1 second delay
@@ -41,6 +44,7 @@ $("#refPanelZoneStatus").click(function () {
 $("#togglePassword").click(function () {
     let lbl = $("#lblDVRPassword");
     let pwd = lbl.attr("data-password");
+
     if ($(this).hasClass("ti-eye")) {
         lbl.text(pwd);
         $(this).removeClass("ti-eye").addClass("ti-eye-off");
@@ -58,6 +62,7 @@ $("#clientDropdown").change(function () {
 
 $("#ATMDropDown").change(function () {
     var srno = $(this).val();
+
     if (srno === "Select") {
         $("#siteDropDown").val("Select").trigger('change.select2');
     } else {
@@ -68,6 +73,7 @@ $("#ATMDropDown").change(function () {
 
 $("#siteDropDown").change(function () {
     var srno = $(this).val();
+
     if (srno === "Select") {
         $("#ATMDropDown").val("Select").trigger('change.select2');
     } else {
@@ -82,6 +88,7 @@ $("#showBtn").click(function () {
 
 function LoadATMList() {
     var clientSite = $("#clientDropdown").val();
+
     $.ajax({
         url: '/QueryTicket/GetATMList',
         type: 'GET',
@@ -109,6 +116,7 @@ function LoadATMList() {
 
 function LoadSiteList() {
     var clientSite = $("#clientDropdown").val();
+
     $.ajax({
         url: '/QueryTicket/GetSiteNameList',
         type: 'GET',
@@ -135,6 +143,7 @@ function LoadSiteList() {
 }
 
 function LoadDVRData(SrNo) {
+
     $.ajax({
         url: '/LiveView/GetDVRList',
         type: 'GET',
@@ -161,6 +170,7 @@ function LoadDVRData(SrNo) {
 
 function LoadSiteInfo() {
     var SRNO = $("#DVRIDDropDown").val();
+
     $.ajax({
         url: '/PanelDashboard/GetSiteInfo',
         type: 'GET',
@@ -183,19 +193,23 @@ function LoadSiteInfo() {
             $("#lblAlternetIP").text(SiteData.panelalternateip);
             var Panelstatus = SiteData.panelstatus;
             $("#lblPanelStatus").text(Panelstatus).removeClass("status-success status-danger");
+
             if (Panelstatus === "ACTIVE") {
                 $("#lblPanelStatus").addClass("status-success");
             } else {
                 $("#lblPanelStatus").addClass("status-danger");
             }
+
             //DVR Data
             var DVRstatus = SiteData.dvrstatus;
             $("#lblDVRStatus").text(DVRstatus).removeClass("status-success status-danger");
+
             if (DVRstatus === "DVR LOGIN SUCCESSFULL") {
                 $("#lblDVRStatus").addClass("status-success");
             } else {
                 $("#lblDVRStatus").addClass("status-danger");
             }
+
             $("#lblDVRIP").text(SiteData.dvrip);
             $("#lblDVRPort").text(SiteData.dvrport);
             $("#lblDVRUser").text(SiteData.dvruser);
@@ -212,6 +226,7 @@ function LoadSiteInfo() {
 function ARMDISARMStatusSite() {
     // Show loader when API call starts
     $("#lblArmStatus").removeClass("status-success status-danger").html('<span class="status-loader"></span>');
+
     $.ajax({
         url: '/PanelDashboard/SiteSensorOprations',
         type: 'POST',
@@ -228,13 +243,16 @@ function ARMDISARMStatusSite() {
         success: function (response) {
             // Remove loader and show value
             $("#lblArmStatus").empty();
+
             if (response.success) {
                 $("#lblArmStatus").text(response.message).removeClass("status-success status-danger");
+
                 if (response.message === "ARM" || response.message === "PARTIAL ARM") {
                     $("#lblArmStatus").addClass("status-success");
                 } else {
                     $("#lblArmStatus").addClass("status-danger");
                 }
+
             } else {
                 $("#lblArmStatus").text("No Reply").removeClass("status-success").addClass("status-danger");
             }
@@ -249,6 +267,7 @@ function ARMDISARMStatusSite() {
 function GetZoneColor(panelModel, statusCode) {
     let statuses = ZoneStatusConfig[panelModel] || [];
     let statusName = "";
+
     switch (statusCode) {
         // SMART
         case "RA": statusName = "Restore(Close) ARM";
@@ -309,8 +328,10 @@ function GetZoneColor(panelModel, statusCode) {
     return item ? item.color : "gray";
 }
 function RenderZoneStatusCards(panelModel) {
+
     let statuses = ZoneStatusConfig[panelModel] || [];
     let html = "";
+
     statuses.forEach(function (item) {
         html += `
             <div class="info-card zone-card ${item.color}-1">
@@ -322,10 +343,12 @@ function RenderZoneStatusCards(panelModel) {
                 </div>
             </div>`;
     });
+
     $("#ZoneStatusCards").html(html);
 }
 
 function LoadPanelZoneStatus(IP, Port, ID, Model) {
+
     $.ajax({
         url: "/PanelDashBoard/PanelZoneStatus",
         type: "GET",
@@ -361,6 +384,7 @@ function LoadPanelZoneStatus(IP, Port, ID, Model) {
 function RenderZoneOverview(zoneString, panelModel) {
     let html = "";
     let zones = [];
+
     if (panelModel == "RASS_SAP_500" || panelModel == "RASS_SAP_300") {
         zones = zoneString.split("|");
         zones.forEach(function (item) {
@@ -369,6 +393,7 @@ function RenderZoneOverview(zoneString, panelModel) {
             let lastChar = item.slice(-1);       // R,A,U,B
             let color = GetZoneColor(panelModel, lastChar);
             let statusCode = "";
+
             switch (lastChar) {
                 case "R": statusCode = "ZR";
                     break;
@@ -395,11 +420,13 @@ function RenderZoneOverview(zoneString, panelModel) {
             </div>`;
         });
     } else if (panelModel == "SEC-GX4816") {
+
         for (let i = 0; i < zoneString.length; i++) {
             // 001, 002, 003 ... 010 ... 048
             let zoneNo = (i + 1).toString().padStart(3, "0");
             let lastChar = zoneString.charAt(i);
             let statusCode = "";
+
             switch (lastChar) {
                 case "2": statusCode = "NC";
                     break;
@@ -420,6 +447,7 @@ function RenderZoneOverview(zoneString, panelModel) {
                 default: statusCode = "";
                     break;
             }
+
             let color = GetZoneColor(panelModel, lastChar);
             html += `
         <div class="zone-item">
@@ -437,7 +465,10 @@ function RenderZoneOverview(zoneString, panelModel) {
         zoneString = zoneString.replace("|", "");
         zones = zoneString.split("!");
         zones.forEach(function (item) {
-            if (item == "") return;
+
+            if (item == "")
+                return;
+
             let zoneNo = item.substring(0, 2);
             let statusCode = item.substring(2);
             let color = GetZoneColor(panelModel, statusCode);

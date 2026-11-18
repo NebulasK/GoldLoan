@@ -20,6 +20,7 @@ function Update(srNo) {
 // Load Table
 function loadTable() {
     let table = $('#ListADUserTable').DataTable();
+
     $.ajax({
         url: '/ADUser/GetListADUser?t=' + new Date().getTime(),
         type: 'GET',
@@ -61,36 +62,46 @@ function loadTable() {
 
 // Generate Excel
 $("#excelBtn").click(function () {
+
     if (!tableData || tableData.length === 0) {
         alert("No data available.");
         return;
     }
+
     const btn = $(this);
     // Save original HTML
     const originalHtml = btn.html();
+
     // Excel Formula Injection Protection
     function sanitizeExcelValue(value) {
+
         if (value === null || value === undefined) {
             return "";
         }
+
         const str = String(value);
         const trimmed = str.trimStart();
+
         if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
             return "'" + str;
         }
+
         return str;
     }
 
     // Show loading state
     btn.prop("disabled", true);
     btn.html(`<span class="spinner-border spinner-border-sm me-1"></span> Downloading...`);
+
     setTimeout(() => {
         const excelData = tableData.map(item => ({
             "Name": sanitizeExcelValue(item.name),
             "Login": sanitizeExcelValue(item.login),
             "Status": sanitizeExcelValue(item.status)
         }));
+
         const worksheet = XLSX.utils.json_to_sheet(excelData);
+
         // Force all worksheet cells to string type
         Object.keys(worksheet).forEach(cell => {
             if (cell.startsWith('!')) {
@@ -98,6 +109,7 @@ $("#excelBtn").click(function () {
             }
             worksheet[cell].t = 's';
         });
+
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, "AD User List");
         XLSX.writeFile(workbook, `ADUser_${new Date().toISOString().split('T')[0]}.xlsx`);

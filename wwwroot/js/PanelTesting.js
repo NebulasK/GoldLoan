@@ -19,6 +19,7 @@ const ZoneStatusConfig = {
 
 $(document).ready(function () {
     let savedClient = sessionStorage.getItem("selectedClient");
+
     if (savedClient) {
         $("#clientDropdown").val(savedClient);
     }
@@ -29,6 +30,7 @@ $(document).ready(function () {
 $("#togglePassword").click(function () {
     let lbl = $("#lblDVRPassword");
     let pwd = lbl.attr("data-password");
+
     if ($(this).hasClass("ti-eye")) {
         lbl.text(pwd);
         $(this).removeClass("ti-eye").addClass("ti-eye-off");
@@ -46,6 +48,7 @@ $("#clientDropdown").change(function () {
 
 $("#ATMDropDown").change(function () {
     var srno = $(this).val();
+
     if (srno === "Select") {
         $("#siteDropDown").val("Select").trigger('change.select2');
     } else {
@@ -56,6 +59,7 @@ $("#ATMDropDown").change(function () {
 
 $("#siteDropDown").change(function () {
     var srno = $(this).val();
+
     if (srno === "Select") {
         $("#ATMDropDown").val("Select").trigger('change.select2');
     } else {
@@ -70,6 +74,7 @@ $("#showBtn").click(function () {
     let consoleBox = document.getElementById("txtConsole");
     consoleBox.innerHTML = "> Waiting for command...";
     LoadSiteInfo();
+
     setTimeout(function () {
         ARMDISARMStatusSite();
     }, 1000); // 1 second delay
@@ -90,6 +95,7 @@ $("#refPanelZoneStatus").click(function () {
 });
 function LoadATMList() {
     var clientSite = $("#clientDropdown").val();
+
     $.ajax({
         url: '/PanelTesting/LoadBranchComboAsClientQcPanelDash',
         type: 'GET',
@@ -100,6 +106,7 @@ function LoadATMList() {
             var ddl = $("#cmbBranch");
             ddl.empty();
             ddl.append('<option value="0">Select</option>');
+
             $.each(response, function (i, item) {
                 ddl.append(
                     $('<option>', {
@@ -117,6 +124,7 @@ function LoadATMList() {
 
 function LoadSiteList() {
     var clientSite = $("#clientDropdown").val();
+
     $.ajax({
         url: '/QueryTicket/GetSiteNameList',
         type: 'GET',
@@ -127,6 +135,7 @@ function LoadSiteList() {
             var ddl = $("#siteDropDown");
             ddl.empty();
             ddl.append('<option value="0">Select</option>');
+
             $.each(response, function (i, item) {
                 ddl.append(
                     $('<option>', {
@@ -142,6 +151,7 @@ function LoadSiteList() {
 }
 
 function LoadDVRData(SrNo) {
+
     $.ajax({
         url: '/LiveView/GetDVRList',
         type: 'GET',
@@ -167,6 +177,7 @@ function LoadDVRData(SrNo) {
 
 function LoadSiteInfo() {
     var SRNO = $("#DVRIDDropDown").val();
+
     $.ajax({
         url: '/PanelDashboard/GetSiteInfo',
         type: 'GET',
@@ -189,6 +200,7 @@ function LoadSiteInfo() {
             $("#lblAlternetIP").text(SiteData.panelalternateip);
             var Panelstatus = SiteData.panelstatus;
             $("#lblPanelStatus").text(Panelstatus).removeClass("status-success status-danger");
+
             if (Panelstatus === "ACTIVE") {
                 $("#lblPanelStatus").addClass("status-success");
             } else {
@@ -197,6 +209,7 @@ function LoadSiteInfo() {
             //DVR Data
             var DVRstatus = SiteData.dvrstatus;
             $("#lblDVRStatus").text(DVRstatus).removeClass("status-success status-danger");
+
             if (DVRstatus === "DVR LOGIN SUCCESSFULL") {
                 $("#lblDVRStatus").addClass("status-success");
             } else {
@@ -228,6 +241,7 @@ function LoadSiteInfo() {
 
 function LoadStorageChart(Used, Free) {
     const ctx = document.getElementById("storageChart");
+
     if (storageChart) {
         storageChart.destroy();
     }
@@ -254,6 +268,7 @@ function LoadStorageChart(Used, Free) {
 
 function LoadSensorAlarmTable(PanelType, PanelId, DVRIP, DVRPort) {
     let table = $('#SensorAlarmStatusDataTable').DataTable();
+
     $.ajax({
         url: '/PanelDashboard/GetSensorAlarmStatus?t=' + new Date().getTime(),
         type: 'GET',
@@ -299,6 +314,7 @@ function LoadSensorAlarmTable(PanelType, PanelId, DVRIP, DVRPort) {
 
 function LoadRecordingDaysTable(DVRIP, DVRPort) {
     let table = $('#RecordingDaysDataTable').DataTable();
+
     $.ajax({
         url: '/PanelDashboard/GetRecordingDays?t=' + new Date().getTime(),
         type: 'GET',
@@ -318,6 +334,7 @@ function LoadRecordingDaysTable(DVRIP, DVRPort) {
             table.search('').draw();
         }, success: function (response) {
             tableData = response;
+
             if (!response || response.length === 0) {
                 table.clear().draw();
                 return;
@@ -351,11 +368,13 @@ function LoadRecordingDaysTable(DVRIP, DVRPort) {
 function pingSite() {
     let consoleBox = $("#txtConsole");
     let count = 1;
+
     if (pingRunning) {
         consoleBox.append('<div class="console-error">> Ping Test Already Running...</div>');
         consoleBox.scrollTop(consoleBox[0].scrollHeight);
         return;
     }
+
     if ($("#lblPanelIP").text() == "") {
         consoleBox.append('<div class="console-error">> Panel IP Is Not Available.</div>');
         return;
@@ -368,6 +387,7 @@ function pingSite() {
             consoleBox.scrollTop(consoleBox[0].scrollHeight);
             return;
         }
+
         $.ajax({
             url: '/PanelDashboard/PingSite',
             type: 'POST',
@@ -393,64 +413,24 @@ function pingSite() {
     executePing();
 }
 
-//ARM Button Operation
-function ARMSite() {
-    let consoleBox = $("#txtConsole");
-    consoleBox.empty();
-    consoleBox.html("> Waiting for command...");
-    if (SensorOprationReq) {
-        consoleBox.append('<div class="console-error">> ARM Request Already Running...</div>');
-        consoleBox.scrollTop(consoleBox[0].scrollHeight);
-        return;
-    }
-    if ($("#lblPanelID").text() == "") {
-        consoleBox.append('<div class="console-error">> Panel ID Is Not Available.</div>');
-        return;
-    }
-    SensorOprationReq = true;
-    $.ajax({
-        url: '/PanelDashboard/SiteSensorOprations',
-        type: 'POST',
-        cache: false,
-        data: {
-            PanelIP: $("#lblPanelIP").text().trim(),
-            PanelPort: $("#lblPanelPort").text().trim(),
-            SensorCommand: "ARM",
-            PanelID: $("#lblPanelID").text().trim(),
-            PanelMacId: $("#lblPanelMacID").text().trim(),
-            PanelVersion: $("#lblPanelVersion").text().trim(),
-            PanelModel: $("#lblPanelModel").text().trim()
-        }, success: function (response) {
-            SensorOprationReq = false;
-            if (response.success) {
-                consoleBox.append('<div class="console-success">> ' + response.message + '</div>');
-            } else {
-                consoleBox.append('<div class="console-error">> ' + response.message + '</div>');
-            }
-            consoleBox.scrollTop(consoleBox[0].scrollHeight);
-            ARMDISARMStatusSite();
-        }, error: function () {
-            SensorOprationReq = false;
-            consoleBox.append('<div class="console-error">> ARM Request Error.</div>');
-        }
-    });
-}
-
 //DISARM Button Operation
 function DISARMSite() {
     let consoleBox = $("#txtConsole");
     consoleBox.empty();
     consoleBox.html("> Waiting for command...");
+
     if (SensorOprationReq) {
         consoleBox.append('<div class="console-error">> DISARM Request Already Running...</div>');
         consoleBox.scrollTop(consoleBox[0].scrollHeight);
         return;
     }
+
     if ($("#lblPanelID").text() == "") {
         consoleBox.append('<div class="console-error">> Panel ID Is Not Available.</div>');
         return;
     }
     SensorOprationReq = true;
+
     $.ajax({
         url: '/PanelDashboard/SiteSensorOprations',
         type: 'POST',
@@ -484,16 +464,19 @@ function SounderOnSite() {
     let consoleBox = $("#txtConsole");
     consoleBox.empty();
     consoleBox.html("> Waiting for command...");
+
     if (SensorOprationReq) {
         consoleBox.append('<div class="console-error">> Siren On Request Already Running...</div>');
         consoleBox.scrollTop(consoleBox[0].scrollHeight);
         return;
     }
+
     if ($("#lblPanelID").text() == "") {
         consoleBox.append('<div class="console-error">> Panel ID Is Not Available.</div>');
         return;
     }
     SensorOprationReq = true;
+
     $.ajax({
         url: '/PanelDashboard/SiteSensorOprations',
         type: 'POST',
@@ -526,16 +509,19 @@ function SounderOffSite() {
     let consoleBox = $("#txtConsole");
     consoleBox.empty();
     consoleBox.html("> Waiting for command...");
+
     if (SensorOprationReq) {
         consoleBox.append('<div class="console-error">> Siren Off Request Already Running...</div>');
         consoleBox.scrollTop(consoleBox[0].scrollHeight);
         return;
     }
+
     if ($("#lblPanelID").text() == "") {
         consoleBox.append('<div class="console-error">> Panel ID Is Not Available.</div>');
         return;
     }
     SensorOprationReq = true;
+
     $.ajax({
         url: '/PanelDashboard/SiteSensorOprations',
         type: 'POST',
@@ -567,6 +553,7 @@ function SounderOffSite() {
 function ARMDISARMStatusSite() {
     // Show loader when API call starts
     $("#lblArmStatus").removeClass("status-success status-danger").html('<span class="status-loader"></span>');
+
     $.ajax({
         url: '/PanelDashboard/SiteSensorOprations',
         type: 'POST',
@@ -605,6 +592,7 @@ function ARMDISARMStatusSite() {
 function GetZoneColor(panelModel, statusCode) {
     let statuses = ZoneStatusConfig[panelModel] || [];
     let statusName = "";
+
     switch (statusCode) {
         // SMART
         case "RA": statusName = "Restore(Close) ARM";
@@ -667,6 +655,7 @@ function GetZoneColor(panelModel, statusCode) {
 function RenderZoneStatusCards(panelModel) {
     let statuses = ZoneStatusConfig[panelModel] || [];
     let html = "";
+
     statuses.forEach(function (item) {
         html += `
             <div class="info-card zone-card ${item.color}-1">
@@ -682,6 +671,7 @@ function RenderZoneStatusCards(panelModel) {
 }
 
 function LoadPanelZoneStatus(IP, Port, ID, Model) {
+
     $.ajax({
         url: "/PanelDashBoard/PanelZoneStatus",
         type: "GET",
@@ -711,8 +701,10 @@ function LoadPanelZoneStatus(IP, Port, ID, Model) {
     });
 }
 function RenderZoneOverview(zoneString, panelModel) {
+
     let html = "";
     let zones = [];
+
     if (panelModel == "RASS_SAP_500" || panelModel == "RASS_SAP_300") {
         zones = zoneString.split("|");
         zones.forEach(function (item) {

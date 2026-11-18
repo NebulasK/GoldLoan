@@ -3,9 +3,11 @@ let tableData = [];
 
 $(document).ready(function () {
     let savedClient = sessionStorage.getItem("selectedClient");
+
     if (savedClient) {
         $("#clientDropdown").val(savedClient);
     }
+
     loadDVRReportCountData();
     loadDVRReportData();
 });
@@ -17,6 +19,7 @@ $("#clientDropdown").change(function () {
 });
 
 function loadDVRReportCountData() {
+
     $.ajax({
         url: '/DVRReport/GetDVRReportCountData',
         type: 'GET',
@@ -41,6 +44,7 @@ function loadDVRReportCountData() {
 
 function loadDVRReportData() {
     let table = $('#DVRReportTable').DataTable();
+
     $.ajax({
         url: '/DVRReport/GetDVRReportData?t=' + new Date().getTime(),
         type: 'GET',
@@ -100,23 +104,29 @@ function loadDVRReportData() {
 }
 
 $("#excelBtn").click(function () {
+
     if (!tableData || tableData.length === 0) {
         alert("No data available.");
         return;
     }
+
     const btn = $(this);
     // Save original HTML
     const originalHtml = btn.html();
     // Excel Formula Injection Protection
     function sanitizeExcelValue(value) {
+
         if (value === null || value === undefined) {
             return "";
         }
+
         const str = String(value);
         const trimmed = str.trimStart();
+
         if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
             return "'" + str;
         }
+
         return str;
     }
 

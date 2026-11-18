@@ -12,6 +12,7 @@ let MultiSingle = null;
 
 $(document).ready(function () {
     let savedClient = sessionStorage.getItem("selectedClient");
+
     if (savedClient) {
         $("#clientDropdown").val(savedClient);
     }
@@ -31,6 +32,7 @@ document.getElementById("portalStatus").addEventListener("change", function () {
 
 function getPortalValue() {
     let selectedPortalValue = document.getElementById("portalStatus").value;
+
     if (selectedPortalValue === "All") {
         selectedPortalValue = "'Test,Qc,Live,Dismantle,Service,Low Priority'";
         MultiSingle = "Multi";
@@ -40,13 +42,16 @@ function getPortalValue() {
     }
     return selectedPortalValue;
 }
+
 function Update(srNo) {
     sessionStorage.setItem("EditUserCode", srNo);
     window.location.href = "/MoveSite/MoveSiteMove?id=" + srNo;
 }
+
 function loadTable() {
     getPortalValue();
     let table = $('#ListMoveSiteTable').DataTable();
+
     $.ajax({
         url: '/MoveSite/GetMoveListSiteData?t=' + new Date().getTime(),
         type: 'GET',
@@ -62,17 +67,17 @@ function loadTable() {
         },
         beforeSend: function () {
             $("#pageLoader").css("display", "flex");
-
             table.clear().draw();
             table.search('').draw();
         },
         success: function (response) {
             tableData = response; // Save for Excel export
-            //console.log(response);
+
             if (!response || response.length === 0) {
                 table.clear().draw();
                 return;
             }
+
             let rows = response.map(item => [
                 '<button class="btn btn-sm btn-primary" onclick="Update(' + item.srno + ')"><b>MOVE</b></button>',
                 item.srno,
@@ -113,28 +118,36 @@ function loadTable() {
 }
 
 $("#excelBtn").click(function () {
+
     if (!tableData || tableData.length === 0) {
         alert("No data available.");
         return;
     }
+
     const btn = $(this);
     // Save original HTML
     const originalHtml = btn.html();
+
     // Excel Formula Injection Protection
     function sanitizeExcelValue(value) {
+
         if (value === null || value === undefined) {
             return "";
         }
+
         const str = String(value);
         const trimmed = str.trimStart();
+
         if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
             return "'" + str;
         }
+
         return str;
     }
     // Show loading state
     btn.prop("disabled", true);
     btn.html(`<span class="spinner-border spinner-border-sm me-1"></span>Downloading...`);
+
     setTimeout(() => {
         const excelData = tableData.map(item => ({
             "SrNo": sanitizeExcelValue(item.srno),
@@ -162,6 +175,7 @@ $("#excelBtn").click(function () {
             "ATM ID": sanitizeExcelValue(item.atM1ID)
         }));
         const worksheet = XLSX.utils.json_to_sheet(excelData);
+
         // Force all worksheet cells to string type
         Object.keys(worksheet).forEach(cell => {
             if (cell.startsWith("!")) {
@@ -169,6 +183,7 @@ $("#excelBtn").click(function () {
             }
             worksheet[cell].t = "s";
         });
+
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, "List Move Site Data");
         XLSX.writeFile(workbook, `ListMoveSiteData_${new Date().toISOString().split('T')[0]}.xlsx`);

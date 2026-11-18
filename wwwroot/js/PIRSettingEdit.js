@@ -1,5 +1,6 @@
 ﻿let ClientName;
 let editUserCode;
+
 // Save Update button hide show
 $(document).ready(function () {
     editUserCode = sessionStorage.getItem("EditUserCode");
@@ -20,6 +21,7 @@ $("#cancelBtn").click(function () {
 
 // Load code wise data
 function loadData(editUserCode) {
+
     $.ajax({
         url: "/PIRSetting/GetCodePIRSetting",
         type: "GET",
@@ -38,17 +40,21 @@ function loadData(editUserCode) {
 function PIRSettingAdd() {
     var fromTime = $("#txtMotionPanelFrom").val();
     var toTime = $("#txtMotionPanelTo").val();
+
     if (fromTime == "") {
         alert("Please Enter From Time.");
         $("#txtMotionPanelFrom").focus();
         return;
     }
+
     if (toTime == "") {
         alert("Please Enter To Time.");
         $("#txtMotionPanelTo").focus();
         return;
     }
+
     editUserCode = sessionStorage.getItem("EditUserCode");
+
     $.ajax({
         url: '/PIRSetting/UpdatePIRSetting',
         type: 'POST',

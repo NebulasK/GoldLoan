@@ -31,17 +31,13 @@ namespace ICMS.Controllers
         public JsonResult GetListSiteName(string clientCode)
         {
             var data = new List<object>();
-
             string query = @"SELECT * FROM PanelDVRDetails WHERE PanelSrNo IN (SELECT SrNo FROM Panels WHERE Client_Site = @clientCode AND UnderMaintainance NOT IN ('Dismantle')) ORDER BY DVR_Name";
-
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
             {
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.Parameters.AddWithValue("@clientCode", clientCode);
-
                     con.Open();
-
                     using (SqlDataReader rdr = cmd.ExecuteReader())
                     {
                         while (rdr.Read())
@@ -54,7 +50,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
 
@@ -63,19 +58,13 @@ namespace ICMS.Controllers
         public JsonResult GetListAlarm(string clientCode)
         {
             var data = new List<object>();
-
-
             string query = @"select distinct(Alarm_Name) from AlarmMasterDetail  where Client_site = @clientCode";
-
-
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
             {
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.Parameters.AddWithValue("@clientCode", clientCode);
-
                     con.Open();
-
                     using (SqlDataReader rdr = cmd.ExecuteReader())
                     {
                         while (rdr.Read())
@@ -88,7 +77,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
 
@@ -99,11 +87,9 @@ namespace ICMS.Controllers
             try
             {
                 string query = @"INSERT INTO ALARM_DETAIL ([Client_site],[LOCATION],[ALARM_STATUS],[ALERT_TYPE],[STARTDATETIME],[LASTUPDATETIME],[AlarmRec_DateTime],[TICKET_ID],[ALARM_TYPE],[DVR_IP],[DVR_PORT],[DVR_USER],[DVR_PASSWORD],[DVR_TYPE],[Address],[Panel_ID],[ATM_ID],[CITY],[UnderMaintainance],[Zone],[STATE],[Branch_Code],[CLIENT_ID]) SELECT @Client_site, @LOCATION, @ALARM_STATUS, @ALERT_TYPE,@STARTDATETIME, @STARTDATETIME, @STARTDATETIME,@TICKET_ID, 'V',d.DVR_IP, d.DVR_PORT, d.UserName, d.Password,d.DVR_Model,p.Address, p.Panel_ID,p.[ATM 1 ID],p.city,p.UnderMaintainance,p.Zone,p.STATE,p.Branch_Code,p.CLIENT_ID FROM Panels p INNER JOIN PanelDVRDetails d ON d.PanelSrNo = p.SrNo WHERE p.LOCATION = @LOCATION";
-
                 using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
                 {
                     con.Open();
-
                     using (SqlCommand cmd = new SqlCommand(query, con))
                     {
                         cmd.Parameters.AddWithValue("@Client_site", Client_site);

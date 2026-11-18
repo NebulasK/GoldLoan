@@ -24,7 +24,6 @@ namespace ICMS.Controllers
         public JsonResult GetHourlyAlertsCount(string StartDate)
         {
             var data = new List<object>();
-
             string conStr = _configuration.GetConnectionString("CAMSConnection");
 
             using (SqlConnection con = new SqlConnection(conStr))
@@ -32,7 +31,6 @@ namespace ICMS.Controllers
             {
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@StartDate", StartDate);
-
                 con.Open();
 
                 using (SqlDataReader rdr = cmd.ExecuteReader())

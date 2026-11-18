@@ -15,21 +15,22 @@ const LIVE_VIEW_DURATION_MINUTES = 3;
 const IMAGE_REFRESH_INTERVAL = 2000;
 
 $(document).ready(function () {
-
     $("#clientDropdown").val("Piramal_MFI");
     $("#cameradropdown").val("1");
     ClearLiveView(false);
 });
 
 $("#clientDropdown").on("change", function () {
-
     currentClient = $(this).val();
     // Stop previous live view
     StopAllTimers();
+
     // Clear camera grid
     $("#cameraGrid").empty();
+
     // Clear status
     $("#liveStatusContainer").empty();
+
     // Reset variables
     LIVECAM = null;
     MIP = [];
@@ -63,9 +64,7 @@ $("#showBtn").on("click", function () {
     expandedCard = null;
     $("#cameraGrid").empty();
     $("#liveStatusContainer").empty();
-
     loadCamera(client, camera);
-
 });
 
 // CLEAR BUTTON
@@ -76,8 +75,8 @@ $("#clearBtn").on("click", function () {
 // LOAD CAMERA
 function loadCamera(client, camera) {
     showLoader();
-    $.ajax({
 
+    $.ajax({
         url: "/PiramalLiveView/CreateNebFilePiramal",
         type: "GET",
         data:
@@ -95,9 +94,9 @@ function loadCamera(client, camera) {
                 showMessage("No DVR data found.", "warning");
                 return;
             }
-
             const responseText = response.toString();
             const parts = responseText.split("$");
+
             if (parts.length < 2) {
                 hideLoader();
                 showMessage("Invalid DVR response.", "danger");
@@ -111,17 +110,12 @@ function loadCamera(client, camera) {
             if (IPData !== "") {
                 MIP = IPData.split("|").map(function (x) {
                     return x.trim();
-                })
-                    .filter(function (x) {
-                        return x !== "";
-
-                    });
-
+                }).filter(function (x) {
+                    return x !== "";
+                });
             }
             else {
-
                 MIP = [];
-
             }
 
             DDCamNo = camera;
@@ -135,7 +129,6 @@ function loadCamera(client, camera) {
         },
         error: function (xhr, status, error) {
             hideLoader();
-            console.error("CreateNebFilePiramal Error:", xhr.responseText || error);
             showMessage("Error while creating NEB file.", "danger");
         },
         complete: function () {
@@ -147,9 +140,11 @@ function loadCamera(client, camera) {
 function createCameraDashboard() {
     const container = $("#cameraGrid");
     container.empty();
+
     if (!MIP || MIP.length === 0) {
         return;
     }
+
     let html = "";
     $.each(MIP, function (index, dvrData) {
         const split = dvrData.split("_");
@@ -173,15 +168,13 @@ function createCameraDashboard() {
                     <div class="camera-image">
                         <img id="cameraImage${cardIndex}" class="camera-preview" src="" alt="Camera ${escapeHtml(DDCamNo)}">
                     </div>
-
                     <div class="camera-footer">
                         Camera ${escapeHtml(DDCamNo)}
                         <br>
                     </div>
                 </div>
             `;
-    }
-    );
+    });
 
     container.html(html);
     RefreshImages();
@@ -195,7 +188,6 @@ function GetCameraImageUrl(DVRIP, DVRPORT, CAMNO) {
 
 function RefreshImages() {
     if (!MIP || MIP.length === 0) {
-
         return;
     }
 
@@ -208,9 +200,7 @@ function RefreshImages() {
         }
         const imageUrl = GetCameraImageUrl(DVRIP, DVRPORT, DDCamNo);
         $("#cameraImage" + (index + 1)).attr("src", imageUrl);
-
-    }
-    );
+    });
 }
 function StartImageRefresh() {
     // Stop previous refresh
@@ -223,15 +213,17 @@ function StartImageRefresh() {
     RefreshImages();
 
     imageRefreshTimer = setInterval(function () {
+
         if (liveTimerInterval === null) {
             return;
         }
+
         RefreshImages();
-    },
-        IMAGE_REFRESH_INTERVAL);
+    }, IMAGE_REFRESH_INTERVAL);
 }
 
 function clearRefreshTimer() {
+
     if (imageRefreshTimer !== null) {
         clearInterval(imageRefreshTimer);
         imageRefreshTimer = null;
@@ -253,8 +245,8 @@ function TimeDuration(liveDuration) {
     const durationMinutes = parseInt(liveDuration, 10) || 0;
     let remainingSeconds = durationMinutes * 60;
     const container = document.getElementById("liveStatusContainer");
-    if (!container) {
 
+    if (!container) {
         return;
     }
 
@@ -265,7 +257,6 @@ function TimeDuration(liveDuration) {
 
     const timerElement = document.getElementById("liveTimer");
     if (!timerElement) {
-
         return;
     }
 
@@ -274,48 +265,40 @@ function TimeDuration(liveDuration) {
         const minutes = Math.floor((remainingSeconds % 3600) / 60);
         const seconds = remainingSeconds % 60;
         timerElement.textContent = String(hours).padStart(2, "0") + ":" + String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
-
     }
 
     UpdateTimer();
 
-    liveTimerInterval = setInterval(
-        function () {
-            remainingSeconds--;
-            if (remainingSeconds <= 0) {
-                remainingSeconds = 0;
-                UpdateTimer();
-                clearInterval(liveTimerInterval);
-                liveTimerInterval = null;
-                clearRefreshTimer();
-                container.innerHTML = `
+    liveTimerInterval = setInterval(function () {
+        remainingSeconds--;
 
-                        <div class="live-status-card">
-
-                            <span class="live-status-stopped">
-
-                                <i class="ti ti-player-stop-filled"></i>Live View stopped </span>
-
-                        </div>`;
-
-                return;
-            }
-
+        if (remainingSeconds <= 0) {
+            remainingSeconds = 0;
             UpdateTimer();
-        },
-        1000);
-
+            clearInterval(liveTimerInterval);
+            liveTimerInterval = null;
+            clearRefreshTimer();
+            container.innerHTML = `
+                        <div class="live-status-card">
+                            <span class="live-status-stopped">
+                                <i class="ti ti-player-stop-filled"></i>Live View stopped </span>
+                        </div>`;
+            return;
+        }
+        UpdateTimer();
+    }, 1000);
 }
 
 function ToggleCamera(button) {
     const card = button.closest(".camera-card");
-    if (!card) {
 
+    if (!card) {
         return;
     }
-    const grid = document.querySelector("#cameraGrid");
-    if (!grid) {
 
+    const grid = document.querySelector("#cameraGrid");
+
+    if (!grid) {
         return;
     }
 
@@ -323,13 +306,13 @@ function ToggleCamera(button) {
     const icon = button.querySelector("i");
 
     if (card.classList.contains("camera-expanded")) {
-        cards.forEach(function (c) { c.style.display = "block"; }
-        );
+        cards.forEach(function (c) { c.style.display = "block"; });
         card.classList.remove("camera-expanded");
+
         if (icon) {
             icon.className = "ti ti-maximize";
-
         }
+
         button.title = "Expand";
         expandedCard = null;
         return;
@@ -338,11 +321,8 @@ function ToggleCamera(button) {
     cards.forEach(function (c) {
         if (c !== card) {
             c.style.display = "none";
-
         }
-
-    }
-    );
+    });
 
     card.classList.add("camera-expanded");
 
@@ -357,22 +337,21 @@ function ToggleCamera(button) {
 function DownloadSnapshot(cardIndex) {
 
     if (!MIP || !MIP[cardIndex - 1]) {
-
         return;
     }
+
     const dvrData = MIP[cardIndex - 1];
     const split = dvrData.split("_");
     const DVRIP = split[0] || "";
     const DVRPORT = split[1] || "";
 
-
     if (!DVRIP || !DVRPORT) {
-
         return;
     }
-    const img = document.getElementById("cameraImage" + cardIndex);
-    if (!img || !img.src) {
 
+    const img = document.getElementById("cameraImage" + cardIndex);
+
+    if (!img || !img.src) {
         return;
     }
 
@@ -385,9 +364,7 @@ function DownloadSnapshot(cardIndex) {
 }
 
 function ClearLiveView(showStoppedMessage = true) {
-
     StopAllTimers();
-
     LIVECAM = null;
     MIP = [];
     CameraNo = 0;
@@ -398,63 +375,40 @@ function ClearLiveView(showStoppedMessage = true) {
     currentCamera = "";
 
     // Clear camera grid
-
     $("#cameraGrid").empty();
 
     // Clear timer/status
-
     if (showStoppedMessage) {
-
         $("#liveStatusContainer").html(`
-
             <div class="live-status-card">
-
                 <span class="live-status-stopped">
-
                     <i class="ti ti-player-pause"></i>
-
                     Live View stopped by user
-
                 </span>
-
-            </div>
-
-        `);
-
+            </div>`);
     }
     else {
-
         $("#liveStatusContainer").empty();
-
     }
-
     $("#clientDropdown").val("Piramal_MFI");
     $("#cameradropdown").val("1");
-
 }
 
 function StopAllTimers() {
 
     if (liveTimerInterval !== null) {
-
         clearInterval(liveTimerInterval);
         liveTimerInterval = null;
-
     }
-
     clearRefreshTimer();
-
 }
 
 function showLoader() {
     $("#pageLoader").css("display", "flex");
-
 }
 
 function hideLoader() {
-
     $("#pageLoader").hide();
-
 }
 
 function showMessage(message, type) {
@@ -464,16 +418,8 @@ function showMessage(message, type) {
 function escapeHtml(value) {
 
     if (value === null || value === undefined) {
-
         return "";
     }
 
-    return String(value)
-
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-
+    return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
 }

@@ -14,6 +14,7 @@ function Update(srNo) {
 // Load Table
 function loadTable() {
     let table = $('#ListPIRSettingTable').DataTable();
+
     $.ajax({
         url: '/PIRSetting/GetListPIRSetting?t=' + new Date().getTime(),
         type: 'GET',
@@ -31,6 +32,7 @@ function loadTable() {
         },
         success: function (response) {
             tableData = response; // Save for Excel export
+
             if (!response || response.length === 0) {
                 table.clear().draw();
                 return;
@@ -59,20 +61,25 @@ function loadTable() {
 
 // Generate Excel
 $("#excelBtn").click(function () {
+
     if (!tableData || tableData.length === 0) {
         alert("No data available.");
         return;
     }
+
     const btn = $(this);
     // Save original HTML
     const originalHtml = btn.html();
+
     // Excel Formula Injection Protection
     function sanitizeExcelValue(value) {
+
         if (value === null || value === undefined) {
             return "";
         }
         const str = String(value);
         const trimmed = str.trimStart();
+
         if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
             return "'" + str;
         }
@@ -81,6 +88,7 @@ $("#excelBtn").click(function () {
     // Show loading state
     btn.prop("disabled", true);
     btn.html(`<span class="spinner-border spinner-border-sm me-1"></span>Downloading...`);
+
     setTimeout(() => {
         const excelData = tableData.map(item => ({
             "SrNo": sanitizeExcelValue(item.srno),
@@ -89,6 +97,7 @@ $("#excelBtn").click(function () {
             "Motion Panel To": sanitizeExcelValue(item.motiontotime)
         }));
         const worksheet = XLSX.utils.json_to_sheet(excelData);
+
         // Force all worksheet cells to string type
         Object.keys(worksheet).forEach(cell => {
             if (cell.startsWith("!")) {
@@ -109,6 +118,7 @@ $("#excelBtn").click(function () {
 // SAVE AND UPDATE
 // ======================================================
 function SaveD(code) {
+
     $.ajax({
         url: "/PIRSetting/UpdatePIRSetting",
         type: "POST",
@@ -132,7 +142,6 @@ function SaveD(code) {
             }
         },
         error: function (xhr) {
-            console.log(xhr.responseText);
             alert("Something went wrong.");
             $("#txtAlarmCode").focus();
         }
@@ -140,6 +149,7 @@ function SaveD(code) {
 }
 
 function SaveN(code) {
+
     $.ajax({
         url: "/PIRSetting/UpdatePIRSetting",
         type: "POST",
@@ -163,7 +173,6 @@ function SaveN(code) {
             }
         },
         error: function (xhr) {
-            console.log(xhr.responseText);
             alert("Something went wrong.");
             $("#txtAlarmCode").focus();
         }
@@ -171,6 +180,7 @@ function SaveN(code) {
 }
 
 function SaveJKBL(code) {
+
     $.ajax({
         url: "/PIRSetting/UpdatePIRSetting",
         type: "POST",
@@ -194,7 +204,6 @@ function SaveJKBL(code) {
             }
         },
         error: function (xhr) {
-            console.log(xhr.responseText);
             alert("Something went wrong.");
             $("#txtAlarmCode").focus();
         }

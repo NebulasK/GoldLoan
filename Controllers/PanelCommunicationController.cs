@@ -9,7 +9,6 @@ namespace ICMS.Controllers
 {
 	public class PanelCommunicationController : Controller
 	{
-
 		private readonly ClientService _clientService;
 		private readonly IConfiguration _configuration;
 
@@ -26,13 +25,10 @@ namespace ICMS.Controllers
 			return View("~/Views/DashBoard/PanelCommunication.cshtml");
 		}
 
-
-
 		[HttpGet]
 		public JsonResult GetPanelList(string clientSite)
 		{
 			var data = new List<object>();
-
 			string query = @"select SrNo, SiteName,DVR_IP,Panel_ID,Panel_IP ,Branch_Code,ActiveCameras as  NoofCamera from Panels where  CLIENT_SITE=@ClientSite order by SiteName";
 
 			using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
@@ -41,7 +37,6 @@ namespace ICMS.Controllers
 				{
 					cmd.CommandType = CommandType.Text;
 					cmd.Parameters.AddWithValue("@ClientSite", clientSite);
-
 					con.Open();
 
 					using (SqlDataReader rdr = cmd.ExecuteReader())
@@ -57,10 +52,8 @@ namespace ICMS.Controllers
 					}
 				}
 			}
-
 			return Json(data);
 		}
-
 
 		[HttpGet]
 		public JsonResult GetPanelInfo(int SRNO,string CLIENTSITE)
@@ -74,7 +67,6 @@ namespace ICMS.Controllers
 					cmd.CommandType = CommandType.StoredProcedure;
 					cmd.Parameters.AddWithValue("@PanelSrNo", SRNO);
 					cmd.Parameters.AddWithValue("@Client_site", CLIENTSITE);
-
 					con.Open();
 
 					SqlDataReader rdr = cmd.ExecuteReader();
@@ -99,16 +91,13 @@ namespace ICMS.Controllers
 					}
 				}
 			}
-
 			return Json(data);
 		}
-
 
 		[HttpGet]
 		public JsonResult GetPanelCommunicationData(string fromDate, string toDate, string panelid,string clientName)
 		{
 			var data = new List<object>();
-
 			using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
 			{
 				using (SqlCommand cmd = new SqlCommand("LoadTRNPanelLog", con))
@@ -120,7 +109,6 @@ namespace ICMS.Controllers
 					cmd.Parameters.AddWithValue("@PanelID", panelid);
 					cmd.Parameters.AddWithValue("@Client_site", clientName);
 					
-
 					con.Open();
 
 					SqlDataReader rdr = cmd.ExecuteReader();
@@ -128,7 +116,6 @@ namespace ICMS.Controllers
 					while (rdr.Read())
 					{
 						data.Add(new
-
 						{
 							SRNO = rdr["SrNo1"].ToString(),
 							MSGF = rdr["MessageFrom"].ToString(),
@@ -147,9 +134,7 @@ namespace ICMS.Controllers
 					}
 				}
 			}
-
 			return Json(data);
 		}
-
 	}
 }

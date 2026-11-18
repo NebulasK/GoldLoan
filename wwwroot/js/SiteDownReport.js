@@ -3,6 +3,7 @@ let tableData = [];
 
 $(document).ready(function () {
     let savedClient = sessionStorage.getItem("selectedClient");
+
     if (savedClient) {
         $("#clientDropdown").val(savedClient);
     }
@@ -17,6 +18,7 @@ $("#clientDropdown").change(function () {
 });
 
 function loadSiteDownReportCountData() {
+
     $.ajax({
         url: '/SiteDownReport/GetSiteDownReportCountData',
         type: 'GET',
@@ -39,6 +41,7 @@ function loadSiteDownReportCountData() {
 
 function loadSiteDownReportData() {
     let table = $('#SiteDownReportTable').DataTable();
+
     $.ajax({
         url: '/SiteDownReport/SiteDownReportData?t=' + new Date().getTime(),
         type: 'GET',
@@ -88,6 +91,7 @@ function loadSiteDownReportData() {
 }
 
 $("#excelBtn").click(function () {
+
     if (!tableData || tableData.length === 0) {
         alert("No data available.");
         return;
@@ -97,11 +101,13 @@ $("#excelBtn").click(function () {
     const originalHtml = btn.html();
     // Excel Formula Injection Protection
     function sanitizeExcelValue(value) {
+
         if (value === null || value === undefined) {
             return "";
         }
         const str = String(value);
         const trimmed = str.trimStart();
+
         if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
             return "'" + str;
         }
@@ -125,8 +131,10 @@ $("#excelBtn").click(function () {
             "Status": sanitizeExcelValue(item.panelStatus)
         }));
         const worksheet = XLSX.utils.json_to_sheet(excelData);
+
         // Force all worksheet cells to string type
         Object.keys(worksheet).forEach(cell => {
+
             if (cell.startsWith("!")) {
                 return;
             }

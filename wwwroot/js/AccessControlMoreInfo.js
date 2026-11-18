@@ -3,13 +3,11 @@ let tableData = [];
 var clientName = sessionStorage.getItem("MoreInfoClientName");
 var status = sessionStorage.getItem("MoreInfoStatus");
 
-$(document).ready(function ()
-{
+$(document).ready(function () {
     var status = sessionStorage.getItem("MoreInfoStatus");
     var clientName = sessionStorage.getItem("MoreInfoClientName");
 
-    if (String(status) === "3")
-    {
+    if (String(status) === "3") {
         // Hide DVR heading completely
         $("#headerAC").css("display", "none");
         $("#headerStatus").html('<i class="bi bi-border-all me-2"></i>Total Sites');
@@ -22,18 +20,17 @@ $(document).ready(function ()
             "width": "100%"
         });
 
-        $("#excelBtn").css({ "display": "inline-flex","margin-left": "auto"});}
+        $("#excelBtn").css({ "display": "inline-flex", "margin-left": "auto" });
+    }
 
-    else if (String(status) === "1")
-    {
+    else if (String(status) === "1") {
         $("#headerAC").css("display", "block").html('<i class="bi bi-lock-fill text-success me-2"></i>' + 'Access Control Panel Status - ' + (clientName || ""));
         $("#headerStatus").html('<i class="bi bi-building me-2"></i>Sites Online');
     }
 
     else {
-
-        $("#headerAC").css("display", "block").html( '<i class="bi bi-unlock-fill text-danger me-2"></i>' + 'Access Control Panel Status - ' + (clientName || ""));
-        $("#headerStatus").html( '<i class="bi bi-building me-2"></i>Sites Offline');
+        $("#headerAC").css("display", "block").html('<i class="bi bi-unlock-fill text-danger me-2"></i>' + 'Access Control Panel Status - ' + (clientName || ""));
+        $("#headerStatus").html('<i class="bi bi-building me-2"></i>Sites Offline');
     }
 
     loadDVRData();
@@ -96,21 +93,22 @@ $("#excelBtn").click(function () {
 
     // Show loading state
     btn.prop("disabled", true);
-    btn.html(`<span class="spinner-border spinner-border-sm me-1"></span>  Downloading...    `);
-    setTimeout(() =>
-    {
+    btn.html(`<span class="spinner-border spinner-border-sm me-1"></span>  Downloading...`);
+
+    setTimeout(() => {
         // =====================================================
         // Excel / CSV Formula Injection Protection
         // =====================================================
-        function sanitizeExcelValue(value)
-        {
+        function sanitizeExcelValue(value) {
 
             if (value === null || value === undefined) {
                 return "";
             }
+
             const str = String(value);
             // Check after removing leading whitespace
             const trimmed = str.trimStart();
+
             // Prevent Excel from interpreting the value as a formula
             if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
                 // Prefix with apostrophe so Excel treats it as text
@@ -151,7 +149,6 @@ $("#excelBtn").click(function () {
         // Create Workbook
         // =====================================================
         const workbook = XLSX.utils.book_new();
-
         XLSX.utils.book_append_sheet(workbook, worksheet, "AccessControl Status Data");
 
         // =====================================================

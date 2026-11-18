@@ -7,7 +7,6 @@ namespace ICMS.Controllers
 {
     public class DVRReportQCController : Controller
     {
-        private readonly ClientService _clientService;
         private readonly IConfiguration _configuration;
 
         public DVRReportQCController(IConfiguration configuration)
@@ -33,7 +32,6 @@ namespace ICMS.Controllers
             {
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@Client_site", Client_site);
-
                 con.Open();
 
                 using (SqlDataReader rdr = cmd.ExecuteReader())
@@ -57,7 +55,6 @@ namespace ICMS.Controllers
                             BRANCHCODE = rdr["Branch_Code"].ToString(),
                             STATENAME = rdr["StateName"].ToString(),
                             ZONE = rdr["Zone"].ToString()
-
                         });
                     }
                 }

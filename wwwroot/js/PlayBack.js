@@ -20,9 +20,11 @@ $(document).ready(function () {
     let oneMinuteBefore = new Date(now);
     oneMinuteBefore.setMinutes(oneMinuteBefore.getMinutes() - 1);
     let savedClient = sessionStorage.getItem("selectedClient");
+
     if (savedClient) {
         $("#clientDropdown").val(savedClient);
     }
+
     $("#fromDate").val(formatDateTimeLocal(oneMinuteBefore));
     $("#toDate").val(formatDateTimeLocal(now));
     LoadDropdownData();
@@ -51,7 +53,6 @@ $("#panelIDDropDown").change(function () {
     LoadDVRData(srno);
 });
 
-
 $("#showBtn").click(function () {
     let fromDate = $("#fromDate").val();
     let toDate = $("#toDate").val();
@@ -79,6 +80,7 @@ function SyncDropdowns(srno) {
 
 function LoadDropdownData() {
     var clientSite = $("#clientDropdown").val();
+
     $.ajax({
         url: '/PlayBack/GetBranchList',
         type: 'GET',
@@ -96,6 +98,7 @@ function LoadDropdownData() {
             branchDDL.append(new Option("Select", ""));
             siteDDL.append(new Option("Select", ""));
             panelDDL.append(new Option("Select", ""));
+
             $.each(response, function (i, item) {
                 branchDDL.append(new Option(item.branchcode, item.srno));
                 siteDDL.append(new Option(item.sitename, item.srno));
@@ -112,6 +115,7 @@ function LoadDropdownData() {
     });
 }
 function LoadDVRData(SrNo) {
+
     $.ajax({
         url: '/PlayBack/GetDVRList',
         type: 'GET',
@@ -157,6 +161,7 @@ function LoadSiteInfo() {
             $("#lblCameraCount").text(SiteData.nocam);
             var status = SiteData.status ? SiteData.status.trim().toUpperCase() : "";
             $("#statusID").removeClass("status-active status-inactive").text(status);
+
             if (status === "ACTIVE") {
                 $("#statusID").addClass("status-active");
             } else {
@@ -194,9 +199,11 @@ function LoadCameraList() {
 }
 
 function TimeDuration(liveDuration) {
+
     clearInterval(liveTimerInterval);
     let remainingSeconds = parseInt(liveDuration || 0) * 60;
     const container = document.getElementById("liveStatusContainer");
+
     container.innerHTML = `
         <span class="live-status-running">
             <i class="ti ti-player-play-filled me-2"></i>
@@ -205,6 +212,7 @@ function TimeDuration(liveDuration) {
         </span>
     `;
     const timerElement = document.getElementById("liveTimer");
+
     function UpdateTimer() {
         let hours = Math.floor(remainingSeconds / 3600);
         let minutes = Math.floor((remainingSeconds % 3600) / 60);
@@ -213,8 +221,10 @@ function TimeDuration(liveDuration) {
     }
 
     UpdateTimer();
+
     liveTimerInterval = setInterval(function () {
         remainingSeconds--;
+
         if (remainingSeconds < 0) {
             clearInterval(liveTimerInterval);
             clearInterval(imageRefreshInterval);
@@ -233,10 +243,13 @@ function TimeDuration(liveDuration) {
 function RenderCameraGrid(liveCameraList) {
     const container = $("#cameraContainer");
     container.empty();
+
     if (!liveCameraList)
         return;
+
     let cameras = liveCameraList.split(',').map(x => x.trim()).filter(x => x != "");
     let html = `<div class="camera-grid">`;
+
     $.each(cameras, function (index, camNo) {
         html += `
             <div class="camera-card camera-expanded">
@@ -284,32 +297,38 @@ function ToggleCamera(button) {
         if (c !== card)
             c.style.display = "none";
     });
+
     card.classList.add("camera-expanded");
     icon.className = "ti ti-minimize";
     button.title = "Restore";
     expandedCard = card;
 }
 function StartImageRefresh() {
+
     clearInterval(imageRefreshInterval);
     const GUID = globalGUID;
+
     function RefreshImages() {
         const cam = $("#cameraDropdown").val();
+
         if (!cam)
             return;
 
         const imageUrl = "/PlayBack/GetImage" + "?GUID=" + encodeURIComponent(GUID) + "&t=" + Date.now();
-
         const newImage = new Image();
 
         newImage.onload = function () {
             const cameraImage = document.getElementById("cameraImage" + cam);
+
             if (cameraImage) {
                 cameraImage.src = newImage.src;
             }
         };
+
         newImage.onerror = function () {
             console.log("Failed to load camera image:", imageUrl);
         };
+
         newImage.src = imageUrl;
     }
     RefreshImages();
@@ -321,8 +340,10 @@ function DownloadSnapshot(camNo) {
     const DVRIP = split[0];
     const DVRPORT = split[1];
     const img = document.getElementById("cameraImage" + camNo);
+
     if (!img || !img.src)
         return;
+
     const link = document.createElement("a");
     link.href = img.src;
     link.download = `${DVRIP}_${DVRPORT}_Camera${camNo}.jpg`;
@@ -355,6 +376,7 @@ function CreateGuid() {
         var p = (Math.random().toString(16) + "000000000").substr(2, 8);
         return s ? "-" + p.substr(0, 4) + "-" + p.substr(4, 4) : p;
     }
+
     return _p8() + _p8(true) + _p8(true) + _p8();
 }
 
@@ -363,14 +385,17 @@ function CreateNebFile(callback) {
     let fromDate = $("#fromDate").val();
     let toDate = $("#toDate").val();
     let CamNo = $("#cameraDropdown").val();
+
     if (fromDate || toDate) {
         fromDate = fromDate.replace("T", " ") + ":00";
         toDate = toDate.replace("T", " ") + ":00";
     }
+
     globalGUID = CreateGuid();
     var DVRIP = SplitedData[0];
     var DVRPORT = SplitedData[1];
     var TicketData = fromDate + "|" + toDate + "|" + globalGUID;
+
     $.ajax({
         url: '/PlayBack/CreateNebPlaybackFile',
         type: 'GET',

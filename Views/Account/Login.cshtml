@@ -23,8 +23,8 @@
             }
 
             /* =========================
-                 LEFT BRANDING PANEL
-             ========================= */
+                             LEFT BRANDING PANEL
+                         ========================= */
 
             .left-panel {
                 background: linear-gradient(135deg, #0f172a, #111827);
@@ -48,8 +48,8 @@
 
 
             /* =========================
-                RIGHT LOGIN PANEL
-             ========================= */
+                            RIGHT LOGIN PANEL
+                         ========================= */
 
             .login-panel {
                 background: rgba(255, 255, 255, 0.08);
@@ -81,8 +81,8 @@
 
 
             /* =========================
-                LOGIN BUTTON
-             ========================= */
+                            LOGIN BUTTON
+                         ========================= */
 
             .btn-login {
                 background: #22c55e;
@@ -97,8 +97,8 @@
 
 
             /* =========================
-               FORGOT PASSWORD LINK
-             ========================= */
+                           FORGOT PASSWORD LINK
+                         ========================= */
 
             .forgot-link {
                 display: block;
@@ -125,8 +125,8 @@
 
 
             /* =====================================================
-                     FORGOT PASSWORD MODAL
-             ===================================================== */
+                                 FORGOT PASSWORD MODAL
+                         ===================================================== */
 
             .forgot-modal .modal-content {
                 background: #111827;
@@ -335,8 +335,8 @@
             }
 
             /* =========================================================
-                         LOGIN CONTAINER
-             ========================================================= */
+                                     LOGIN CONTAINER
+                         ========================================================= */
 
             .login-container {
                 width: 350px;
@@ -348,8 +348,8 @@
             }
 
             /* =========================================================
-                                   LOGO
-             ========================================================= */
+                                               LOGO
+                         ========================================================= */
 
             .logo-wrapper {
                 width: 350px;
@@ -414,8 +414,8 @@
                             <input type="password" name="Password" class="form-control" id="Password" placeholder="Enter Password" autocomplete="off">
                         </div>
                         <!-- FORGOT PASSWORD -->
-                        <div class="mb-3">
-                            <a class="forgot-link" data-bs-toggle="modal" data-bs-target="#forgotPasswordModal">
+                        <div class="mb-3" id="forgotPasswordBlock">
+                            <a  class="forgot-link" onclick="ForgotPasswordOTP();">
                                 Forgot Password?
                             </a>
                         </div>
@@ -431,31 +431,44 @@
     <!-- Bootstrap -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">    </script>
     <!-- jQuery -->
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js">    </script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    @inject IConfiguration Configuration
+
     <script>
+            let value = '@Configuration["ForgotPassword:Enable"]';
+
+            if (value == 0) {
+                document.getElementById("forgotPasswordBlock").style.display = "block";
+            }
+            else if (value == 1) {
+                document.getElementById("forgotPasswordBlock").style.display = "none";
+            }
             // =============================================
             // HIDE LOGIN ERROR
             // =============================================
-            setTimeout(function() {
+            setTimeout(function () {
                 var errorDiv = document.getElementById("errorMessage");
                 if (errorDiv) {
                     errorDiv.style.transition = "opacity 0.5s";
                     errorDiv.style.opacity = "0";
-                    setTimeout(function() {
+                    setTimeout(function () {
                         errorDiv.remove();
                     }, 500);
                 }
 
             }, 1500);
+
     </script>
 
     <!-- LOGIN SUCCESS -->
-    @if (ViewBag.UserId != null && ViewBag.AuthToken != null && ViewBag.Controller != null && ViewBag.Action != null)
+    @if (ViewBag.UserId != null && ViewBag.AuthToken != null && ViewBag.Controller != null && ViewBag.Action != null && ViewBag.GlobalEMail != null)
     {
         <script>
+            debugger
                 sessionStorage.setItem("GlobalLogin", "@ViewBag.UserId");
                 sessionStorage.setItem("RoleCode", "@ViewBag.RoleCode");
                 sessionStorage.setItem("AuthToken", "@ViewBag.AuthToken");
+                sessionStorage.setItem("GlobalEMail", "@ViewBag.GlobalEMail");
                 var controller = "@ViewBag.Controller";
                 var action = "@ViewBag.Action";
                 var token = "@ViewBag.AuthToken";
@@ -463,5 +476,8 @@
                 window.location.href = url;
         </script>
     }
+
+        <!-- Page Specific JavaScript -->
+    @* <script src="~/js/ForgotPassword.js"></script> *@
 </body>
 </html>

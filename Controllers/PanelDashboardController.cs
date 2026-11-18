@@ -19,7 +19,7 @@ namespace ICMS.Controllers
         private readonly ClientService _clientService;
         private readonly IConfiguration _configuration;
 
-        public PanelDashboardController(ClientService clientService,IConfiguration configuration)
+        public PanelDashboardController(ClientService clientService, IConfiguration configuration)
         {
             _clientService = clientService;
             _configuration = configuration;
@@ -43,7 +43,6 @@ namespace ICMS.Controllers
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.AddWithValue("@PDDSRNO", PDDSRNO);
-
                     con.Open();
 
                     SqlDataReader rdr = cmd.ExecuteReader();
@@ -74,7 +73,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
 
@@ -94,7 +92,6 @@ namespace ICMS.Controllers
                     cmd.Parameters.AddWithValue("@DVRIP", DVRIP);
                     cmd.Parameters.AddWithValue("@DVRPort", DVRPort);
                     cmd.Parameters.AddWithValue("@Client_Site", ClientSite);
-
                     con.Open();
 
                     SqlDataReader rdr = cmd.ExecuteReader();
@@ -110,7 +107,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
 
@@ -129,7 +125,6 @@ namespace ICMS.Controllers
                     cmd.Parameters.AddWithValue("@DVRIP", DVRIP);
                     cmd.Parameters.AddWithValue("@Client_Site", ClientSite);
                     cmd.Parameters.AddWithValue("@DVRPort", DVRPort);
-                    
                     con.Open();
 
                     SqlDataReader rdr = cmd.ExecuteReader();
@@ -146,7 +141,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
 
@@ -156,7 +150,6 @@ namespace ICMS.Controllers
             try
             {
                 Ping ping = new Ping();
-
                 PingReply reply = ping.Send(ip, 3000);
 
                 if (reply.Status == IPStatus.Success)
@@ -164,8 +157,7 @@ namespace ICMS.Controllers
                     return Json(new
                     {
                         success = true,
-                        message = "PING SUCCESS - " + ip +
-                                  " (" + reply.RoundtripTime + " ms)"
+                        message = "PING SUCCESS - " + ip + " (" + reply.RoundtripTime + " ms)"
                     });
                 }
                 else
@@ -188,16 +180,16 @@ namespace ICMS.Controllers
         }
 
         [HttpPost]
-        public JsonResult SiteSensorOprations(string PanelIP, int PanelPort, string SensorCommand,string PanelID, string PanelMacId, string PanelVersion, string PanelModel)
+        public JsonResult SiteSensorOprations(string PanelIP, int PanelPort, string SensorCommand, string PanelID, string PanelMacId, string PanelVersion, string PanelModel)
         {
             // SEC-GX1616 Panel Operations
 
-            if (PanelModel == "SEC-GX1616") {
+            if (PanelModel == "SEC-GX1616")
+            {
                 try
                 {
                     PanelIP = PanelIP.Trim();
                     IPAddress IP = IPAddress.Parse(PanelIP);
-
                     Socket s = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
                     s.Connect(IP, PanelPort);
 
@@ -213,16 +205,12 @@ namespace ICMS.Controllers
                     if (SensorCommand == "ARM" || SensorCommand == "DISARM")
                     {
                         s.Send(Encoding.ASCII.GetBytes("SSTARTACC" + PanelID + "MAC" + PanelMacId + "RAFLENDD"));
-
                         Thread.Sleep(1000);
 
                         byte[] data = new byte[1024];
                         int receivedDataLength = s.Receive(data);
-
                         string stringData = Encoding.ASCII.GetString(data, 0, receivedDataLength);
-
                         int strMacPOS = stringData.IndexOf("&");
-
                         string panelStatus = stringData.Substring(strMacPOS + 1, 1) == "1" ? "ARM" : "DISARM";
 
                         if (panelStatus == SensorCommand)
@@ -235,20 +223,13 @@ namespace ICMS.Controllers
                         }
 
                         strMacPOS = stringData.IndexOf("#");
-
                         string strSetting = stringData.Substring(strMacPOS);
-
                         string command = "SSTARTACC" + PanelID + "MAC" + PanelMacId + (SensorCommand == "ARM" ? "WAFL&1" : "WAFL&0") + strSetting + "D";
-
                         s.Send(Encoding.ASCII.GetBytes(command));
-
                         Thread.Sleep(1000);
-
                         data = new byte[1024];
                         receivedDataLength = s.Receive(data);
-
                         stringData = Encoding.ASCII.GetString(data, 0, receivedDataLength);
-
                         s.Disconnect(false);
 
                         if (stringData.Contains("WADHT OK"))
@@ -270,18 +251,12 @@ namespace ICMS.Controllers
                     if (SensorCommand == "ARMDISARMSTATUS")
                     {
                         s.Send(Encoding.ASCII.GetBytes("SSTARTACC" + PanelID + "MAC" + PanelMacId + "RAFLENDD"));
-
                         Thread.Sleep(1000);
-
                         byte[] data = new byte[1024];
                         int receivedDataLength = s.Receive(data);
-
                         string stringData = Encoding.ASCII.GetString(data, 0, receivedDataLength);
-
                         int strMacPOS = stringData.IndexOf("&");
-
                         string status = stringData.Substring(strMacPOS + 1, 1) == "1" ? "ARM" : "DISARM";
-
                         s.Disconnect(false);
 
                         return Json(new
@@ -310,14 +285,12 @@ namespace ICMS.Controllers
             }
 
             // SEC-GX4816 Panel Operations
-
             else if (PanelModel == "SEC-GX4816")
             {
                 try
                 {
                     PanelIP = PanelIP.Trim();
                     IPAddress IP = IPAddress.Parse(PanelIP);
-
                     Socket s = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
                     s.Connect(IP, PanelPort);
 
@@ -478,7 +451,7 @@ namespace ICMS.Controllers
                     PanelIP = PanelIP.Trim();
                     IPAddress IP = IPAddress.Parse(PanelIP);
 
-                    Socket s = new Socket(AddressFamily.InterNetwork,SocketType.Stream,ProtocolType.Tcp);
+                    Socket s = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
 
                     s.Connect(IP, PanelPort);
 
@@ -621,9 +594,7 @@ namespace ICMS.Controllers
                         return Json(new
                         {
                             success = status,
-                            message = status
-                                ? "Panel " + SensorCommand + " Success."
-                                : "Panel " + SensorCommand + " Failed."
+                            message = status ? "Panel " + SensorCommand + " Success." : "Panel " + SensorCommand + " Failed."
                         });
                     }
 
@@ -636,9 +607,7 @@ namespace ICMS.Controllers
                         return Json(new
                         {
                             success = status,
-                            message = status
-                                ? "Sounder ON Success."
-                                : "Sounder ON Failed."
+                            message = status ? "Sounder ON Success." : "Sounder ON Failed."
                         });
                     }
 
@@ -651,9 +620,7 @@ namespace ICMS.Controllers
                         return Json(new
                         {
                             success = status,
-                            message = status
-                                ? "Sounder OFF Success."
-                                : "Sounder OFF Failed."
+                            message = status ? "Sounder OFF Success." : "Sounder OFF Failed."
                         });
                     }
 
@@ -666,9 +633,7 @@ namespace ICMS.Controllers
                         return Json(new
                         {
                             success = status,
-                            message = status
-                                ? "Shutter OPEN Success."
-                                : "Shutter OPEN Failed."
+                            message = status ? "Shutter OPEN Success." : "Shutter OPEN Failed."
                         });
                     }
 
@@ -681,9 +646,7 @@ namespace ICMS.Controllers
                         return Json(new
                         {
                             success = status,
-                            message = status
-                                ? "Shutter CLOSE Success."
-                                : "Shutter CLOSE Failed."
+                            message = status ? "Shutter CLOSE Success." : "Shutter CLOSE Failed."
                         });
                     }
 
@@ -696,9 +659,7 @@ namespace ICMS.Controllers
                         return Json(new
                         {
                             success = status,
-                            message = status
-                                ? "UPS MAINS ON Success."
-                                : "UPS MAINS ON Failed."
+                            message = status ? "UPS MAINS ON Success." : "UPS MAINS ON Failed."
                         });
                     }
 
@@ -711,9 +672,7 @@ namespace ICMS.Controllers
                         return Json(new
                         {
                             success = status,
-                            message = status
-                                ? "UPS MAINS OFF Success."
-                                : "UPS MAINS OFF Failed."
+                            message = status ? "UPS MAINS OFF Success." : "UPS MAINS OFF Failed."
                         });
                     }
 
@@ -744,7 +703,7 @@ namespace ICMS.Controllers
                     PanelIP = PanelIP.Trim();
                     IPAddress IP = IPAddress.Parse(PanelIP);
 
-                    Socket s = new Socket(AddressFamily.InterNetwork,SocketType.Stream,ProtocolType.Tcp);
+                    Socket s = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
 
                     s.Connect(IP, PanelPort);
 
@@ -884,8 +843,6 @@ namespace ICMS.Controllers
 
                     bool status = stringData.Trim().Contains("ACK");
 
-                    
-
                     if (SensorCommand == "ARM")
                     {
                         s.Disconnect(false);
@@ -893,9 +850,7 @@ namespace ICMS.Controllers
                         return Json(new
                         {
                             success = status,
-                            message = status
-                                ? "Panel ARM Success."
-                                : "Panel ARM Failed."
+                            message = status ? "Panel ARM Success." : "Panel ARM Failed."
                         });
                     }
 
@@ -906,9 +861,7 @@ namespace ICMS.Controllers
                         return Json(new
                         {
                             success = status,
-                            message = status
-                                ? "Panel DISARM Success."
-                                : "Panel DISARM Failed."
+                            message = status ? "Panel DISARM Success." : "Panel DISARM Failed."
                         });
                     }
 
@@ -919,9 +872,7 @@ namespace ICMS.Controllers
                         return Json(new
                         {
                             success = status,
-                            message = status
-                                ? "Sounder ON Success."
-                                : "Sounder ON Failed."
+                            message = status ? "Sounder ON Success." : "Sounder ON Failed."
                         });
                     }
 
@@ -932,9 +883,7 @@ namespace ICMS.Controllers
                         return Json(new
                         {
                             success = status,
-                            message = status
-                                ? "Sounder OFF Success."
-                                : "Sounder OFF Failed."
+                            message = status ? "Sounder OFF Success." : "Sounder OFF Failed."
                         });
                     }
 
@@ -945,9 +894,7 @@ namespace ICMS.Controllers
                         return Json(new
                         {
                             success = status,
-                            message = status
-                                ? "Fire Reset Success."
-                                : "Fire Reset Failed."
+                            message = status ? "Fire Reset Success." : "Fire Reset Failed."
                         });
                     }
 
@@ -958,9 +905,7 @@ namespace ICMS.Controllers
                         return Json(new
                         {
                             success = status,
-                            message = status
-                                ? "Shutter OPEN Success."
-                                : "Shutter OPEN Failed."
+                            message = status ? "Shutter OPEN Success." : "Shutter OPEN Failed."
                         });
                     }
 
@@ -971,9 +916,7 @@ namespace ICMS.Controllers
                         return Json(new
                         {
                             success = status,
-                            message = status
-                                ? "Shutter CLOSE Success."
-                                : "Shutter CLOSE Failed."
+                            message = status ? "Shutter CLOSE Success." : "Shutter CLOSE Failed."
                         });
                     }
 
@@ -1004,9 +947,7 @@ namespace ICMS.Controllers
                     PanelIP = PanelIP.Trim();
                     IPAddress IP = IPAddress.Parse(PanelIP);
 
-                    Socket s = new Socket(AddressFamily.InterNetwork,
-                                          SocketType.Stream,
-                                          ProtocolType.Tcp);
+                    Socket s = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
 
                     s.Connect(IP, PanelPort);
 
@@ -1115,7 +1056,6 @@ namespace ICMS.Controllers
 
                     bool status = stringData.Trim().Contains("ACK");
 
-                   
                     if (SensorCommand == "ARM")
                     {
                         s.Disconnect(false);
@@ -1123,9 +1063,7 @@ namespace ICMS.Controllers
                         return Json(new
                         {
                             success = status,
-                            message = status
-                                ? "Panel ARM Success."
-                                : "Panel ARM Failed."
+                            message = status ? "Panel ARM Success." : "Panel ARM Failed."
                         });
                     }
 
@@ -1136,9 +1074,7 @@ namespace ICMS.Controllers
                         return Json(new
                         {
                             success = status,
-                            message = status
-                                ? "Panel DISARM Success."
-                                : "Panel DISARM Failed."
+                            message = status ? "Panel DISARM Success." : "Panel DISARM Failed."
                         });
                     }
 
@@ -1149,9 +1085,7 @@ namespace ICMS.Controllers
                         return Json(new
                         {
                             success = status,
-                            message = status
-                                ? "Panel PARTIAL DISARM Success."
-                                : "Panel PARTIAL DISARM Failed."
+                            message = status ? "Panel PARTIAL DISARM Success." : "Panel PARTIAL DISARM Failed."
                         });
                     }
 
@@ -1162,9 +1096,7 @@ namespace ICMS.Controllers
                         return Json(new
                         {
                             success = status,
-                            message = status
-                                ? "Sounder ON Success."
-                                : "Sounder ON Failed."
+                            message = status ? "Sounder ON Success." : "Sounder ON Failed."
                         });
                     }
 
@@ -1175,9 +1107,7 @@ namespace ICMS.Controllers
                         return Json(new
                         {
                             success = status,
-                            message = status
-                                ? "Sounder OFF Success."
-                                : "Sounder OFF Failed."
+                            message = status ? "Sounder OFF Success." : "Sounder OFF Failed."
                         });
                     }
 
@@ -1188,9 +1118,7 @@ namespace ICMS.Controllers
                         return Json(new
                         {
                             success = status,
-                            message = status
-                                ? "DVR Reset Success."
-                                : "DVR Reset Failed."
+                            message = status ? "DVR Reset Success." : "DVR Reset Failed."
                         });
                     }
 
@@ -1201,9 +1129,7 @@ namespace ICMS.Controllers
                         return Json(new
                         {
                             success = status,
-                            message = status
-                                ? "Panel Restart Success."
-                                : "Panel Restart Failed."
+                            message = status ? "Panel Restart Success." : "Panel Restart Failed."
                         });
                     }
 
@@ -1214,9 +1140,7 @@ namespace ICMS.Controllers
                         return Json(new
                         {
                             success = status,
-                            message = status
-                                ? "Two Way Restart Success."
-                                : "Two Way Restart Failed."
+                            message = status ? "Two Way Restart Success." : "Two Way Restart Failed."
                         });
                     }
 
@@ -1251,15 +1175,13 @@ namespace ICMS.Controllers
         public JsonResult PanelZoneStatus(string PanelIP, int PanelPort, string SensorCommand, string PanelID, string PanelModel)
         {
             if (PanelModel == "RASS_SAP_500" || PanelModel == "RASS_SAP_300")
-            { 
+            {
                 try
                 {
                     PanelIP = PanelIP.Trim();
                     IPAddress IP = IPAddress.Parse(PanelIP);
 
-                    Socket s = new Socket(AddressFamily.InterNetwork,
-                                          SocketType.Stream,
-                                          ProtocolType.Tcp);
+                    Socket s = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
 
                     s.Connect(IP, PanelPort);
 
@@ -1318,7 +1240,6 @@ namespace ICMS.Controllers
                         {
                             int index1 = stringData.LastIndexOf('[') + 3;
                             int index2 = stringData.LastIndexOf(']');
-
                             stringDataAll2 = stringData.Substring(index1, index2 - index1) + "|";
                         }
 
@@ -1357,9 +1278,7 @@ namespace ICMS.Controllers
                     PanelIP = PanelIP.Trim();
                     IPAddress IP = IPAddress.Parse(PanelIP);
 
-                    Socket s = new Socket(AddressFamily.InterNetwork,
-                                          SocketType.Stream,
-                                          ProtocolType.Tcp);
+                    Socket s = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
 
                     s.Connect(IP, PanelPort);
 
@@ -1445,9 +1364,7 @@ namespace ICMS.Controllers
                     PanelIP = PanelIP.Trim();
                     IPAddress IP = IPAddress.Parse(PanelIP);
 
-                    Socket s = new Socket(AddressFamily.InterNetwork,
-                                          SocketType.Stream,
-                                          ProtocolType.Tcp);
+                    Socket s = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
 
                     s.Connect(IP, PanelPort);
 
@@ -1462,9 +1379,7 @@ namespace ICMS.Controllers
 
                     if (SensorCommand == "STATUS")
                     {
-                        string command = "LF>092A0046" + Convert.ToChar(34) +
-                                         "SIA-DCS" +
-                                         "0001R000001L000000#<PANELID>[#<PANELID>|INS]_10:59:10,10-02-2013<CR>";
+                        string command = "LF>092A0046" + Convert.ToChar(34) + "SIA-DCS" + "0001R000001L000000#<PANELID>[#<PANELID>|INS]_10:59:10,10-02-2013<CR>";
 
                         command = command.Replace("<PANELID>", PanelID);
 
@@ -1537,9 +1452,7 @@ namespace ICMS.Controllers
 
                         // ---------------- Zone 1 ----------------
 
-                        Socket s = new Socket(AddressFamily.InterNetwork,
-                                              SocketType.Stream,
-                                              ProtocolType.Tcp);
+                        Socket s = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
 
                         s.Connect(IP, PanelPort);
 
@@ -1577,9 +1490,7 @@ namespace ICMS.Controllers
 
                         // ---------------- Zone 2 ----------------
 
-                        Socket s1 = new Socket(AddressFamily.InterNetwork,
-                                               SocketType.Stream,
-                                               ProtocolType.Tcp);
+                        Socket s1 = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
 
                         s1.Connect(IP, PanelPort);
 
@@ -1611,9 +1522,7 @@ namespace ICMS.Controllers
 
                         // ---------------- Zone 3 ----------------
 
-                        Socket s2 = new Socket(AddressFamily.InterNetwork,
-                                               SocketType.Stream,
-                                               ProtocolType.Tcp);
+                        Socket s2 = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
 
                         s2.Connect(IP, PanelPort);
 
@@ -1642,14 +1551,12 @@ namespace ICMS.Controllers
                             //s2.Disconnect(true);
                             //s2.Close();
                         }
-
                         return Json(new
                         {
                             success = true,
                             message = stringDataAll
                         });
                     }
-
                     return Json(new
                     {
                         success = false,
@@ -1665,15 +1572,11 @@ namespace ICMS.Controllers
                     });
                 }
             }
-
             return Json(new
             {
                 success = false,
                 message = "Unsupported Panel Model."
             });
-
         }
-
-
     }
 }

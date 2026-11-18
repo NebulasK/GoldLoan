@@ -26,7 +26,6 @@ namespace ICMS.Controllers
             return View("~/Views/Configuration/EscalationMatrix.cshtml");
         }
 
-
         // Code Page Routing
         public IActionResult EscalationMatrixEditDelete()
         {
@@ -36,12 +35,10 @@ namespace ICMS.Controllers
         }
 
         // Load CLIENT WISE ATM Data
-
         [HttpGet]
         public JsonResult LoadBranchAsClientwise(string Client_site)
         {
             var data = new List<object>();
-
             string query = @"select SrNo, SiteName,DVR_IP,DVR_Port,Panel_ID,Panel_IP,[ATM 1 ID] as Branch_Code,NoofCamera,ActiveCameras,IsNull([Contact Number],'') as ContactNumber  from Panels where (Branch_Code != null or Branch_Code !='' ) and UnderMaintainance not in('Dismantle') and CLIENT_SITE=@Client_site order by SiteName";
 
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
@@ -49,7 +46,6 @@ namespace ICMS.Controllers
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.Parameters.AddWithValue("@Client_site", Client_site);
-
                     con.Open();
 
                     using (SqlDataReader rdr = cmd.ExecuteReader())
@@ -74,7 +70,6 @@ namespace ICMS.Controllers
         public JsonResult LoadSiteComboAsClient(string Client_site)
         {
             var data = new List<object>();
-
             string query = @"select SrNo, SiteName,DVR_IP,DVR_Port,Panel_ID,Panel_IP,Branch_Code,ActiveCameras,IsNull([Contact Number],'') as ContactNumber, NoofCamera from Panels where  CLIENT_SITE= @Client_site and UnderMaintainance not in('Dismantle') order by SiteName";
 
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
@@ -82,7 +77,6 @@ namespace ICMS.Controllers
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.Parameters.AddWithValue("@Client_site", Client_site);
-
                     con.Open();
 
                     using (SqlDataReader rdr = cmd.ExecuteReader())
@@ -107,7 +101,6 @@ namespace ICMS.Controllers
         public JsonResult LoadEscalationType()
         {
             var data = new List<object>();
-
             string query = @"select * from MST_Escalation order by Type";
 
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
@@ -115,7 +108,6 @@ namespace ICMS.Controllers
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.CommandType = CommandType.Text;
-
                     con.Open();
 
                     using (SqlDataReader rdr = cmd.ExecuteReader())
@@ -135,7 +127,6 @@ namespace ICMS.Controllers
         }
 
         // Delete
-
         [HttpGet]
         public JsonResult DeleteEscalation(int SrNo)
         {
@@ -146,23 +137,18 @@ namespace ICMS.Controllers
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.Parameters.AddWithValue("@SrNo", SrNo);
-
                     con.Open();
-
                     int rowsAffected = cmd.ExecuteNonQuery();
-
                     return Json(rowsAffected > 0 ? 1 : 0);
                 }
             }
         }
 
         // Load Escalation Data
-
         [HttpGet]
         public JsonResult getEscalationList(string ClientName, string PanelSrNo, string Type)
         {
             var data = new List<object>();
-
             string query = @"GetEscalationDetails";
 
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
@@ -170,11 +156,9 @@ namespace ICMS.Controllers
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-
                     cmd.Parameters.AddWithValue("@ClientName", ClientName);
                     cmd.Parameters.AddWithValue("@PanelSrNo", PanelSrNo);
                     cmd.Parameters.AddWithValue("@Type", Type);
-
                     con.Open();
 
                     using (SqlDataReader rdr = cmd.ExecuteReader())
@@ -207,7 +191,6 @@ namespace ICMS.Controllers
         public JsonResult getEscalationData(int SrNo)
         {
             var data = new List<object>();
-
             string query = @"select Escalation.SrNo, PanelSrNo,[Client Name] as ClientName,[Panel ID] as PanelID, [Escalation Type] as EscalationType, [Escalation Name] as EscalationName,Designation,[Send SMS] as SMS,[Mobile Number] as Mobile, [Send Email] as Email,[Escalation Email] as EscEmail, [Landline Number] as Landline,Priority,Duration, [Repeat Interval] as Interval,PanelSrNo ,MST_Escalation.Type  as Type,Panels.SiteName as SiteName,Panels.Branch_Code as Branch_Code from Escalation left outer join MST_Escalation ON  MST_Escalation.SrNo =Escalation.[Escalation Type] left outer join Panels ON Panels.SrNo = Escalation.PanelSrNo where Escalation.SrNO =@SrNo";
 
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
@@ -215,7 +198,6 @@ namespace ICMS.Controllers
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.Parameters.AddWithValue("@SrNo", SrNo);
-
                     con.Open();
 
                     using (SqlDataReader rdr = cmd.ExecuteReader())
@@ -285,6 +267,7 @@ namespace ICMS.Controllers
                     cmd.CommandType = CommandType.Text;
                     con.Open();
                     int recordsAffected = cmd.ExecuteNonQuery();
+
                     if (recordsAffected > 0)
                     {
                         data = Code == 0 ? "Data Insert Success." : "Data Update Success.";
@@ -294,7 +277,6 @@ namespace ICMS.Controllers
                         data = "No record affected.";
                     }
                 }
-
                 return Json(new
                 {
                     success = true,

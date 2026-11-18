@@ -11,6 +11,7 @@ $(document).ready(function () {
 // LOAD DASHBOARD CARDS
 // ==========================================
 function loadCard() {
+
     $.ajax({
         url: "/SiteHealthQC/getStatusClient_siteQc_MultiDVR",
         type: "GET",
@@ -48,6 +49,7 @@ function loadCard() {
 // Load Table
 function loadTable() {
     let table = $('#tblDVRData').DataTable();
+
     $.ajax({
         url: '/SiteHealthQC/LoadDvrDataClient_siteQc_MultiDVR?t=' + new Date().getTime(),
         type: 'GET',
@@ -67,15 +69,18 @@ function loadTable() {
         },
         success: function (response) {
             tableData = response || [];
+
             // No data
             if (!response || response.length === 0) {
                 table.clear().draw();
                 return;
             }
+
             // ==========================================
             // CREATE TABLE ROWS
             // ==========================================
             let rows = response.map(function (item) {
+
                 // --------------------------------------
                 // DVR STATUS ICON
                 // --------------------------------------
@@ -95,10 +100,12 @@ function loadTable() {
                     panelIcon = '<i class="bi bi-circle-fill text-success" title="Panel Online"></i>';
                 }
                 infoIcon = '<a href="javascript:void(0);" class="view-dvr-info" data-dvrip="' + (item.dvrip || '') + '" data-clientsite="' + (item.clientsite || '') + '" data-dvrport="' + (item.dvrport || '') + '" data-sitename="' + (item.location || '') + '" style="text-decoration: underline; color:#0d6efd; cursor:pointer;"> Info </a>';
+
                 // --------------------------------------
                 // ALTERNATE DVR IP
                 // --------------------------------------
                 let alternateDvrIp = item.alternatedvrip == null || item.alternatedvrip === "" ? "-" : item.alternatedvrip;
+
                 return [
                     item.srno || "",
                     item.clientsite || "",
@@ -119,6 +126,7 @@ function loadTable() {
                     item.zone || ""
                 ];
             });
+
             // ==========================================
             // BIND DATA TO DATATABLE
             // ==========================================
@@ -138,6 +146,7 @@ function loadTable() {
 // Load Table
 function loadTableOff() {
     let table = $('#tblDVRDataOffline').DataTable();
+
     $.ajax({
         url: '/SiteHealthQC/LoadDvrDataOfflineClient_siteQc_MultiDVR?t=' + new Date().getTime(),
         type: 'GET',
@@ -157,15 +166,18 @@ function loadTableOff() {
         },
         success: function (response) {
             tableDataOff = response || [];
+
             // No data
             if (!response || response.length === 0) {
                 table.clear().draw();
                 return;
             }
+
             // ==========================================
             // CREATE TABLE ROWS
             // ==========================================
             let rows = response.map(function (item) {
+
                 // --------------------------------------
                 // DVR STATUS ICON
                 // --------------------------------------
@@ -176,6 +188,7 @@ function loadTableOff() {
                 } else {
                     dvrIcon = '<i class="bi bi-circle-fill text-danger" title="DVR Offline"></i>';
                 }
+
                 // --------------------------------------
                 // PANEL STATUS ICON
                 // --------------------------------------
@@ -186,10 +199,12 @@ function loadTableOff() {
                     panelIcon = '<i class="bi bi-circle-fill text-danger" title="Panel Offline"></i>';
                 }
                 infoIcon = '<a href="javascript:void(0);" class="view-dvr-info" data-dvrip="' + (item.dvrip || '') + '" data-clientsite="' + (item.clientsite || '') + '" data-dvrport="' + (item.dvrport || '') + '" data-sitename="' + (item.location || '') + '" style="text-decoration: underline; color:#0d6efd; cursor:pointer;"> Info </a>';
+
                 // --------------------------------------
                 // ALTERNATE DVR IP
                 // --------------------------------------
                 let alternateDvrIp = item.alternatedvrip == null || item.alternatedvrip === "" ? "-" : item.alternatedvrip;
+
                 // --------------------------------------
                 // RETURN DATATABLE ROW
                 // --------------------------------------
@@ -244,6 +259,7 @@ $(document).on("click", ".view-dvr-info", function () {
 // OPEN DVR INFO
 // ==========================================
 function OpenDvrInfo(dvrip, clientSite, dvrport, sitename) {
+
     // ==========================================
     // OPEN MODAL
     // ==========================================
@@ -251,10 +267,12 @@ function OpenDvrInfo(dvrip, clientSite, dvrport, sitename) {
     let modal = bootstrap.Modal.getOrCreateInstance(modalElement);
     modal.show();
     $("#modalSiteName").text(sitename);
+
     // ==========================================
     // AJAX CALL
     // ==========================================
     let infoTable = $('#infoTable').DataTable();
+
     $.ajax({
         url: "/SiteHealthQC/Get_CameraInfoForPanelDashboard",
         type: "GET",
@@ -271,6 +289,7 @@ function OpenDvrInfo(dvrip, clientSite, dvrport, sitename) {
             if (!response || response.length === 0) {
                 return;
             }
+
             // ==========================================
             // CREATE MODAL TABLE ROWS
             // ==========================================
@@ -282,6 +301,7 @@ function OpenDvrInfo(dvrip, clientSite, dvrport, sitename) {
                     item.daysrec || ""
                 ];
             });
+
             // ==========================================
             // BIND MODAL TABLE
             // ==========================================
@@ -309,9 +329,11 @@ function OpenDvrInfo(dvrip, clientSite, dvrport, sitename) {
             $("#pageLoader").css("display", "flex");
         },
         success: function (response) {
+
             if (!response || response.length === 0) {
                 return;
             }
+
             if (!response) {
                 $("#modalTotalSpace").text("0");
                 $("#modalFreeSpace").text("0");
@@ -337,13 +359,16 @@ function OpenDvrInfo(dvrip, clientSite, dvrport, sitename) {
 
 // Generate Excel
 $("#excelBtn").click(function () {
+
     if (!tableData || tableData.length === 0) {
         alert("No data available.");
         return;
     }
     const btn = $(this);
+
     // Save original HTML
     const originalHtml = btn.html();
+
     // ==========================================
     // Excel Formula Injection Protection
     // ==========================================
@@ -353,6 +378,7 @@ $("#excelBtn").click(function () {
         }
         const str = String(value);
         const trimmed = str.trimStart();
+
         if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
             return "'" + str;
         }
@@ -362,8 +388,10 @@ $("#excelBtn").click(function () {
     // Show loading state
     btn.prop("disabled", true);
     btn.html(`<span class="spinner-border spinner-border-sm me-1"></span> Downloading...    `);
+
     setTimeout(() => {
         const excelData = tableData.map(item => {
+
             // ==========================================
             // DVR ICON
             // ==========================================
@@ -373,6 +401,7 @@ $("#excelBtn").click(function () {
             } else {
                 dvrIcon = "🔴 Offline";
             }
+
             // ==========================================
             // PANEL ICON
             // ==========================================
@@ -382,10 +411,12 @@ $("#excelBtn").click(function () {
             } else {
                 panelIcon = "🔴 Offline";
             }
+
             // ==========================================
             // ALTERNATE DVR IP
             // ==========================================
             let alternateDvrIp = item.alternatedvrip == null || item.alternatedvrip === "" ? "-" : item.alternatedvrip;
+
             // ==========================================
             // RETURN EXCEL DATA
             // ==========================================
@@ -408,7 +439,9 @@ $("#excelBtn").click(function () {
                 "Zone": sanitizeExcelValue(item.zone)
             };
         });
+
         const worksheet = XLSX.utils.json_to_sheet(excelData);
+
         // ==========================================
         // Force all worksheet cells to String
         // ==========================================
@@ -418,6 +451,7 @@ $("#excelBtn").click(function () {
             }
             worksheet[cell].t = "s";
         });
+
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, "DRV Online QC");
         XLSX.writeFile(workbook, `DVROnlineQC_${new Date().toISOString().split('T')[0]}.xlsx`);
@@ -429,22 +463,28 @@ $("#excelBtn").click(function () {
 
 // Generate Excel
 $("#excelBtnOff").click(function () {
+
     if (!tableDataOff || tableDataOff.length === 0) {
         alert("No data available.");
         return;
     }
+
     const btn = $(this);
+
     // Save original HTML
     const originalHtml = btn.html();
+
     // ==========================================
     // Excel Formula Injection Protection
     // ==========================================
     function sanitizeExcelValue(value) {
+
         if (value === null || value === undefined) {
             return "";
         }
         const str = String(value);
         const trimmed = str.trimStart();
+
         if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
             return "'" + str;
         }
@@ -453,8 +493,10 @@ $("#excelBtnOff").click(function () {
     // Show loading state
     btn.prop("disabled", true);
     btn.html(`<span class="spinner-border spinner-border-sm me-1"></span> Downloading...    `);
+
     setTimeout(() => {
         const excelData = tableDataOff.map(item => {
+
             // ==========================================
             // DVR ICON
             // ==========================================
@@ -464,6 +506,7 @@ $("#excelBtnOff").click(function () {
             } else {
                 dvrIcon = "🔴 Offline";
             }
+
             // ==========================================
             // PANEL ICON
             // ==========================================
@@ -473,10 +516,12 @@ $("#excelBtnOff").click(function () {
             } else {
                 panelIcon = "🔴 Offline";
             }
+
             // ==========================================
             // ALTERNATE DVR IP
             // ==========================================
             let alternateDvrIp = item.alternatedvrip == null || item.alternatedvrip === "" ? "-" : item.alternatedvrip;
+
             // ==========================================
             // RETURN EXCEL DATA
             // ==========================================
@@ -499,7 +544,9 @@ $("#excelBtnOff").click(function () {
                 "Zone": sanitizeExcelValue(item.zone)
             };
         });
+
         const worksheet = XLSX.utils.json_to_sheet(excelData);
+
         // ==========================================
         // Force all worksheet cells to String
         // ==========================================
@@ -509,6 +556,7 @@ $("#excelBtnOff").click(function () {
             }
             worksheet[cell].t = "s";
         });
+
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, "DVROfflineQC");
         XLSX.writeFile(workbook, `DVROfflineQC_${new Date().toISOString().split('T')[0]}.xlsx`);
@@ -520,13 +568,16 @@ $("#excelBtnOff").click(function () {
 
 // Generate Excel
 $("#btnExportCameraExcel").click(function () {
+
     if (!tableDataModal || tableDataModal.length === 0) {
         alert("No data available.");
         return;
     }
+
     const btn = $(this);
     // Save original HTML
     const originalHtml = btn.html();
+
     // ==========================================
     // Excel Formula Injection Protection
     // ==========================================
@@ -536,14 +587,17 @@ $("#btnExportCameraExcel").click(function () {
         }
         const str = String(value);
         const trimmed = str.trimStart();
+
         if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
             return "'" + str;
         }
         return str;
     }
+
     // Show loading state
     btn.prop("disabled", true);
     btn.html(`<span class="spinner-border spinner-border-sm me-1"></span> Downloading...    `);
+
     setTimeout(() => {
         const excelData = tableDataModal.map(item => ({
             "Channel No.": sanitizeExcelValue(item.channelno),
@@ -551,7 +605,9 @@ $("#btnExportCameraExcel").click(function () {
             "Latest Recording Date": sanitizeExcelValue(item.oldestrecordingdate),
             "Day Difference": sanitizeExcelValue(item.daysrec)
         }));
+
         const worksheet = XLSX.utils.json_to_sheet(excelData);
+
         // ==========================================
         // Force all worksheet cells to String
         // ==========================================
@@ -561,6 +617,7 @@ $("#btnExportCameraExcel").click(function () {
             }
             worksheet[cell].t = "s";
         });
+
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, "InfoQC");
         XLSX.writeFile(workbook, `InfoQC_${new Date().toISOString().split('T')[0]}.xlsx`);

@@ -32,22 +32,27 @@ $("#clientDropdown").change(function () {
 $("#showBtn").click(function () {
     var fromDateValue = $("#fromDate").val();
     var toDateValue = $("#toDate").val();
+
     if (fromDateValue === "" || toDateValue === "") {
         alert("Please select both From Date and To Date.");
         return false;
     }
+
     var fromDate = new Date(fromDateValue);
     var toDate = new Date(toDateValue);
+
     if (fromDate > toDate) {
         alert("From Date should be less than or equal to To Date.");
         $("#fromDate").focus();
         return false;
     }
+
     LoadDVRHealthReport();
 });
 
 function LoadDVRHealthReport() {
     let table = $('#DVRHealthReportTable').DataTable();
+
     $.ajax({
         url: '/DVRHealthReport/GetLoadDVRHealthReportData?t=' + new Date().getTime(),
         type: 'GET',
@@ -68,27 +73,31 @@ function LoadDVRHealthReport() {
             table.search('').draw();
         },
         success: function (response) {
+
             if (response.error) {
                 alert(response.error);
                 table.clear().draw();
                 return;
             }
+
             if (!response || response.length === 0) {
                 table.clear().draw();
                 return;
             }
+
             var rows = [];
+
             $.each(response, function (index, item) {
                 var pdfName = item.PDFName || item.pdfName;
                 rows.push([pdfName, '<a href="#" onclick="downloadFile(\'/DVRHealthReport/Download?fileName=' + encodeURIComponent(pdfName) + '\', \'' + pdfName + '\')">Download</a>']);
             });
+
             table.clear();
             table.rows.add(rows);
             table.draw(false);
         },
         error: function (xhr) {
             alert("Error loading PDF data");
-            console.log(xhr);
         },
         complete: function () {
             $("#pageLoader").hide();
@@ -99,6 +108,7 @@ function downloadFile(urlToSend, PDFName) {
     var req = new XMLHttpRequest();
     req.open("GET", urlToSend, true);
     req.responseType = "blob";
+
     req.onload = function () {
         var blob = req.response;
         var link = document.createElement("a");
@@ -106,5 +116,6 @@ function downloadFile(urlToSend, PDFName) {
         link.download = PDFName;
         link.click();
     };
+
     req.send();
 }

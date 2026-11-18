@@ -33,7 +33,6 @@ namespace ICMS.Controllers
         public JsonResult GetListPIRComment()
         {
             var data = new List<object>();
-
             string query = @"SELECT *,(case when IsActive=1 then 'Active' else 'InActive' end) as strIsActive from PIRComments Where IsNull(IsActive,0) = 1 order by Srno";
 
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("DVRDATAConnection")))
@@ -41,7 +40,6 @@ namespace ICMS.Controllers
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.CommandType = CommandType.Text;
-
                     con.Open();
 
                     using (SqlDataReader rdr = cmd.ExecuteReader())
@@ -60,7 +58,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
 
@@ -69,7 +66,6 @@ namespace ICMS.Controllers
         public JsonResult GetPIRCommentData(int code)
         {
             var data = new List<object>();
-
             string query = @"select * from PIRComments Where Srno =  @SrNo";
 
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("DVRDATAConnection")))
@@ -77,7 +73,6 @@ namespace ICMS.Controllers
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.Parameters.AddWithValue("@SrNo", code);
-
                     con.Open();
 
                     using (SqlDataReader rdr = cmd.ExecuteReader())
@@ -95,7 +90,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
 
@@ -105,9 +99,7 @@ namespace ICMS.Controllers
         {
             try
             {
-                string query = editUserCode == 0
-                    ? "select  Comments from PIRComments where Comments=@Comments"
-                    : "select  Comments from PIRComments where Comments=@Comments AND SrNo<>@SrNo";
+                string query = editUserCode == 0 ? "select  Comments from PIRComments where Comments=@Comments" : "select  Comments from PIRComments where Comments=@Comments AND SrNo<>@SrNo";
 
                 using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("DVRDATAConnection")))
                 {
@@ -136,14 +128,7 @@ namespace ICMS.Controllers
                     }
 
                     // Insert or Update
-                    string operation = editUserCode == 0
-                        ? @"INSERT INTO PIRComments (Comments, TYPE, IsActive)
-                    VALUES (@Comments, @TYPE, @IsActive)"
-                        : @"UPDATE PIRComments
-                    SET Comments = @Comments,
-                        TYPE = @TYPE,
-                        IsActive = @IsActive
-                    WHERE SrNo = @SrNo";
+                    string operation = editUserCode == 0 ? @"INSERT INTO PIRComments (Comments, TYPE, IsActive) VALUES (@Comments, @TYPE, @IsActive)" : @"UPDATE PIRComments SET Comments = @Comments, TYPE = @TYPE, IsActive = @IsActive WHERE SrNo = @SrNo";
 
                     using (SqlCommand cmd = new SqlCommand(operation, con))
                     {
@@ -163,9 +148,7 @@ namespace ICMS.Controllers
                             return Ok(new
                             {
                                 success = true,
-                                message = editUserCode == 0
-                                    ? "Comment saved successfully."
-                                    : "Comment updated successfully."
+                                message = editUserCode == 0 ? "Comment saved successfully." : "Comment updated successfully."
                             });
                         }
                         else

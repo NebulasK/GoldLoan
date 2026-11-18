@@ -20,24 +20,29 @@ $(document).ready(function () {
 $("#showBtn").click(function () {
     var fromDate = new Date($("#fromDate").val());
     var toDate = new Date($("#toDate").val());
+
     if (fromDate > toDate) {
         alert("From Date is bigger than To Date!");
         return false;
     }
+
     loadTable(fromDate, toDate, ClientName);
 });
 
 $("#excelBtn").click(function () {
+
     if (!tableData || tableData.length === 0) {
         alert("No data available.");
         return;
     }
+
     const btn = $(this);
     // Save original HTML
     const originalHtml = btn.html();
     // Show loading state
     btn.prop("disabled", true);
     btn.html(`<span class="spinner-border spinner-border-sm me-1"></span> Downloading...`);
+
     setTimeout(() => {
         // =====================================================
         // Excel / CSV Formula Injection Protection
@@ -49,6 +54,7 @@ $("#excelBtn").click(function () {
             let str = String(value);
             // Check value after removing leading whitespace
             const trimmed = str.trimStart();
+
             // Prevent Excel formula execution
             if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
                 // Prefix with apostrophe so Excel treats it as text
@@ -106,6 +112,7 @@ $("#excelBtn").click(function () {
 });
 
 $("#updateBtn").click(function () {
+
     $.ajax({
         url: '/Dashboard/UpdateCameraFeedStatus',
         type: 'POST',
@@ -118,6 +125,7 @@ $("#updateBtn").click(function () {
             alert(response.message);
         },
         error: function (xhr) {
+
             if (xhr.responseJSON && xhr.responseJSON.message) {
                 alert(xhr.responseJSON.message);
             } else {
@@ -129,6 +137,7 @@ $("#updateBtn").click(function () {
 
 function loadTable(fromDate, toDate, ClientName) {
     let table = $('#criticalAlarmTable').DataTable();
+
     $.ajax({
         url: '/Dashboard/GetCriticalAlarmsMoreInfoData?t=' + new Date().getTime(),
         type: 'GET',
@@ -184,6 +193,7 @@ $(document).on("click", ".camera-feed-link", function () {
     $("#modalTicketId").text(ticketId);
     $("#modalTicketTime").text($(this).data("time"));
     $("#modalLocation").text($(this).data("location"));
+
     $.ajax({
         url: "/Dashboard/GetDvrImages",
         type: "GET",
@@ -196,6 +206,7 @@ $(document).on("click", ".camera-feed-link", function () {
             clearInterval(autoPlayInterval);
             autoPlayInterval = null;
             renderAutoPlayButton();
+
             if (imageList.length > 0) {
                 renderImage(0);
                 renderPagination();
@@ -204,18 +215,22 @@ $(document).on("click", ".camera-feed-link", function () {
             }
         }
     });
+
     $.ajax({
         url: '/Dashboard/GetCameraFeedStatus/',
         type: 'GET',
         data: { ticketId: ticketId },
         success: function (response) {
+
             if (response.alarmStatus != "Closed") {
                 response.alarmStatus = "Attended"
             }
+
             $("#modalStatus").val(response.alarmStatus);
             $("#modalComments").val(response.remark);
         }
     });
+
     $("#cameraFeedModal").modal("show");
 });
 
@@ -284,6 +299,7 @@ function prevPageGroup() {
 // Auto Play Button Code
 function renderAutoPlayButton() {
     let oldBtn = $("#autoPlayBtnWrapper button");
+
     if (oldBtn.length) {
         let tooltipInstance = bootstrap.Tooltip.getInstance(oldBtn[0]);
         if (tooltipInstance) {
@@ -291,21 +307,26 @@ function renderAutoPlayButton() {
         }
     }
 
-    let icon = isAutoPlay        ? `<i class="bi bi-pause-fill"></i>`        : `<i class="bi bi-play-fill"></i>`;
+    let icon = isAutoPlay ? `<i class="bi bi-pause-fill"></i>` : `<i class="bi bi-play-fill"></i>`;
     let title = isAutoPlay ? "Pause Auto Play" : "Start Auto Play";
     let html = `<button class="btn btn-primary auto-play-pill" onclick="toggleAutoPlay()" data-bs-toggle="tooltip" data-bs-placement="top" title="${title}"> ${icon} </button> `;
     $("#autoPlayBtnWrapper").html(html);
     const btn = $("#autoPlayBtnWrapper button")[0];
+
     if (btn) {
         new bootstrap.Tooltip(btn);
     }
 }
 
 function toggleAutoPlay() {
+
     if (imageList.length === 0)
         return;
+
     isAutoPlay = !isAutoPlay;
+
     renderAutoPlayButton();
+
     if (isAutoPlay) {
         autoPlayInterval = setInterval(() => {
             currentImageIndex++;

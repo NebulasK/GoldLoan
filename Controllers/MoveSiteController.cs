@@ -28,7 +28,6 @@ namespace ICMS.Controllers
             return View("~/Views/Configuration/MoveSite.cshtml");
         }
 
-
         // Code Page Routing
         public IActionResult MoveSiteMove()
         {
@@ -49,8 +48,8 @@ namespace ICMS.Controllers
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.AddWithValue("@ClientID", clientName);
                     cmd.Parameters.AddWithValue("@UnderMaintainance", status);
-
                     con.Open();
+
                     SqlDataReader rdr = cmd.ExecuteReader();
                     while (rdr.Read())
                     {
@@ -99,12 +98,10 @@ namespace ICMS.Controllers
                             SIMNAME = rdr["SIMName"].ToString(),
                             SIMICCIDNO = rdr["SIMICCIDNo"].ToString(),
                             CUSTOMERLIVEDATE = rdr["Customer_LiveDate"].ToString()
-
                         });
                     }
                 }
             }
-
             return Json(data);
         }
 
@@ -113,7 +110,6 @@ namespace ICMS.Controllers
         public JsonResult getloadforupdate(string SrNo)
         {
             var data = new List<object>();
-
             string query = @"Select [SrNo],[SiteName],[Branch_Code],[Address],[DVR_IP],Panels.[Zone],[DVR_PORT],[DVR_Model],[DVR_User],[DVR_Pass],[Contact Name]as ContactName ,[Contact Number]as ContactNumber,[Latitude],[Longitude],[Panel_ID],[NoofCamera],[ActiveCameras],[Door_Facing_Camera],[State],[StateID],[Selected_Cameras],[LiveCameras],[Client_Site],[Client_ID],[UnderMaintainance],[TwoWayNumber],[PoliceNo],[FireBrigadeNo],[Alternate_DVRIP],[Alternate_Panel_IP],[AmbulanceNo],[EmailID],[TwoWayNumber2],[city],Panel_IP, ProjectName ,[Client Circle] as ClientCircle,Pincode ,[Panel Manufacturer ID] as PanelManufacturerID, [Panel Manufacturer] as PanelManufacturer,[Panel Model] as PanelModel,[Panel Current Version] as PanelCurrentVersion,[Site ID] as SiteID ,[MDN Number] as MDNNumber,[ATM 1 ID] as ATM1ID,[ATM 2 ID] as ATM2ID,[ATM 3 ID] as ATM3ID,[ATM 4 ID] as ATM4ID,[ATM 5 ID] as ATM5ID,[CRA Company] as CRACompany,[MSP Company] as MSPCompany,[HK Company] as HKCompany,[Installation Vendor] as InstallationVendor,[Project Co-ordinator] as ProjectCoordinator, [Project Lead] as ProjectLead,[Project Manager] as ProjectManager,[Visel Territory Name] as ViselTerritoryName,[Territory Manager Name] as TerritoryManagerName, Antenna,Subscription ,TypeATMBRANCH,AlarmTemplate,PanelType as PanelType, Panel_Port as  PanelPort ,IsNull(Digital_CH,0) as Digital_CH1 ,  Remark,(convert(nvarchar(10),Customer_LiveDate,103)) Customer_LiveDate,SiteID2,ServiceEngineerID from Panels INNER JOIN MST_State ON Panels.StateID=MST_State.StateCode Where SrNo = @SrNo";
 
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
@@ -121,7 +117,6 @@ namespace ICMS.Controllers
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.Parameters.AddWithValue("@SrNo", SrNo);
-
                     con.Open();
 
                     using (SqlDataReader rdr = cmd.ExecuteReader())
@@ -152,7 +147,6 @@ namespace ICMS.Controllers
                                 CLIENTSITE = rdr["Client_Site"].ToString(),
                                 CLIENTID = rdr["Client_ID"].ToString(),
                                 UNDERMAINTAINANCE = rdr["UnderMaintainance"].ToString()
-
                             });
                         }
                     }
@@ -182,7 +176,6 @@ namespace ICMS.Controllers
                     {
                         cmd.Parameters.AddWithValue("@undermaintaince", New_Status);
                         cmd.Parameters.AddWithValue("@PanelSrNo", PanelSrNo);
-
                         int i = cmd.ExecuteNonQuery();
 
                         // ==========================================
@@ -198,7 +191,6 @@ namespace ICMS.Controllers
                                 cmd1.Parameters.AddWithValue("@Old_Status", Old_Status);
                                 cmd1.Parameters.AddWithValue("@New_Status", New_Status);
                                 cmd1.Parameters.AddWithValue("@Remark", string.IsNullOrWhiteSpace(Remark) ? DBNull.Value : Remark);
-
                                 object result = cmd1.ExecuteScalar();
 
                                 if (result != null)
@@ -213,7 +205,6 @@ namespace ICMS.Controllers
                         }
                     }
                 }
-
                 return Ok(new
                 {
                     success = true,

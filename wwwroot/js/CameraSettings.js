@@ -12,9 +12,11 @@ let MultiSingle = null;
 
 $(document).ready(function () {
     let savedClient = sessionStorage.getItem("selectedClient");
+
     if (savedClient) {
         $("#cmbClientMaster").val(savedClient);
     }
+
     LoadBranchAsClientwise($("#cmbClientMaster").val());
     LoadSiteComboAsClient($("#cmbClientMaster").val());
 });
@@ -40,6 +42,7 @@ $("#ddlSites").on("change", function () {
 });
 
 function LoadBranchAsClientwise(cmb) {
+
     $.ajax({
         url: "/EscalationMatrix/LoadBranchAsClientwise",
         type: "GET",
@@ -65,6 +68,7 @@ function LoadBranchAsClientwise(cmb) {
 }
 
 function LoadSiteComboAsClient(cmb) {
+
     $.ajax({
         url: "/EscalationMatrix/LoadSiteComboAsClient",
         type: "GET",
@@ -91,6 +95,7 @@ function LoadSiteComboAsClient(cmb) {
 }
 
 function LoadDVRComboAsSiteWise(cmb) {
+
     $.ajax({
         url: "/CameraSettings/LoadDVRComboAsSiteWise",
         type: "GET",
@@ -116,12 +121,14 @@ function LoadDVRComboAsSiteWise(cmb) {
 }
 
 $("#newBtn").click(function () {
+
     const params = new URLSearchParams({
         client: $("#cmbClientMaster").val(),
         atm: $("#cmbBranch").val(),
         site: $("#ddlSites").val(),
         sitename: $("#ddlSites").val()
     });
+
     sessionStorage.removeItem("EditUserCode");
     window.location.href = "/EscalationMatrix/EscalationMatrixEditDelete?" + params.toString();
 });
@@ -132,6 +139,7 @@ $("#showBtn").click(function () {
     var strDVRPORT = res[1];
     var strPanelSrNo = res[2];
     let table = $('#ListCameraSettingTable').DataTable();
+
     $.ajax({
         url: '/CameraSettings/GetCameraInfoForReport?t=' + new Date().getTime(),
         type: 'GET',
@@ -148,16 +156,17 @@ $("#showBtn").click(function () {
         },
         beforeSend: function () {
             $("#pageLoader").css("display", "flex");
-
             table.clear().draw();
             table.search('').draw();
         },
         success: function (response) {
             tableData = response;
+
             if (!response || response.length === 0) {
                 table.clear().draw();
                 return;
             }
+
             let rows = response.map(item => [
                 item.channelno,
                 item.lastrecordingdate,
@@ -166,6 +175,7 @@ $("#showBtn").click(function () {
                 // Edit button 
                 `<button type="button" class="btn btn-sm btn-primary edit-report-btn" data-id="${item.incrno}"> Edit </button>`
             ]);
+
             table.clear();
             table.rows.add(rows);
             table.draw(false);
@@ -201,42 +211,6 @@ $('#ListCameraSettingTable tbody').on('click', '.edit-report-btn', function () {
     $(this).removeClass('edit-report-btn btn-primary').addClass('save-report-btn btn-success').text('Save').attr('data-id', incrNo);
 });
 
-// ========================================
-// SAVE BUTTON
-// ========================================
-// $('#ListCameraSettingTable tbody').on('click', '.save-report-btn', function () {
-//     var button = $(this);
-//     var row = button.closest('tr');
-//     Get IncrNo
-//     var incrNo = button.data('id');
-//     Get selected dropdown value
-//     var selectedValue = row.find('.show-report-dropdown').val();
-//     $.ajax({
-//         url: '/CameraSettings/UpdateCameraStatus',
-//         type: 'POST',
-//         cache: false,
-//         headers: {
-//             "Cache-Control": "no-cache, no-store, must-revalidate",
-//             "Pragma": "no-cache", "Expires": "0"
-//         }, data: {
-//             id: incrNo,
-//             Status: selectedValue
-//         },
-//         success: function (res) {
-//             if (res.success) {
-//                 Change dropdown back to text
-//                 row.find('td:eq(3)').text(selectedValue);
-//                 Change Save back to Edit button .
-//                 removeClass('save-report-btn btn-success').addClass('edit-report-btn btn-primary').text('Edit'); alert(res.message);
-//             } else {
-//                 alert(res.message);
-//             }
-//         }, error: function () {
-//             alert("Something went wrong.");
-//         }
-//     });
-// });
-
 $('#ListCameraSettingTable tbody').on('click', '.save-report-btn', function () {
     var button = $(this);
     var row = button.closest('tr');
@@ -244,6 +218,7 @@ $('#ListCameraSettingTable tbody').on('click', '.save-report-btn', function () {
     var incrNo = button.data('id');
     // Get selected dropdown value
     var selectedValue = row.find('.show-report-dropdown').val();
+
     $.ajax({
         url: '/CameraSettings/UpdateCameraStatus',
         type: 'POST',

@@ -3,6 +3,7 @@
 ============================================================ */
 let allSites = [];
 let currentCategory = "all";
+
 /* ============================================================
    DOCUMENT READY
 ============================================================ */
@@ -33,18 +34,21 @@ function bindEvents() {
         currentCategory = String($(this).data("category") || "all").toLowerCase();
         filterSites();
     });
+
     /* ========================================================
        SEARCH
     ======================================================== */
     $(document).on("input", "#siteSearch", function () {
         filterSites();
     });
+
     /* ========================================================
        REFRESH
     ======================================================== */
     $(document).on("click", "#btnRefresh", function () {
         loadSiteDashboard(true);
     });
+
     /* ========================================================
        VIEW DETAILS
     ======================================================== */
@@ -75,9 +79,11 @@ function loadSiteDashboard(showRefreshAnimation = false) {
     if (showRefreshAnimation) {
         $("#refreshIcon").addClass("spin");
     }
+
     /* ========================================================
        AJAX
     ======================================================== */
+
     $.ajax({
         url: "/SiteDashboard/SP_GetSiteDashboard",
         type: "GET",
@@ -99,11 +105,13 @@ function loadSiteDashboard(showRefreshAnimation = false) {
             /* ------------------------------------------------
                RESPONSE VALIDATION
             ------------------------------------------------ */
+
             if (!response) {
                 allSites = [];
                 showNoSites("Unable to load site data.");
                 return;
             }
+
             if (response.success !== true) {
                 allSites = [];
                 showNoSites(response.message || "Unable to load site data.");
@@ -121,6 +129,7 @@ function loadSiteDashboard(showRefreshAnimation = false) {
                SITE ARRAY
             ================================================= */
             allSites = Array.isArray(response.sites) ? response.sites : [];
+
             /* ------------------------------------------------
                NO DATA
             ------------------------------------------------ */
@@ -128,14 +137,17 @@ function loadSiteDashboard(showRefreshAnimation = false) {
                 showNoSites("No sites found");
                 return;
             }
+
             /* ------------------------------------------------
                RENDER
             ------------------------------------------------ */
             renderSiteCards(allSites);
+
             /* ------------------------------------------------
                FILTER
             ------------------------------------------------ */
             filterSites();
+
         },
         /* ====================================================
            ERROR
@@ -144,12 +156,14 @@ function loadSiteDashboard(showRefreshAnimation = false) {
             allSites = [];
             showNoSites("Unable to load site dashboard.");
         },
+
         /* ====================================================
            COMPLETE
         ==================================================== */
         complete: function () {
             $("#dashboardLoading").hide();
             const cardCount = $("#siteGrid .site-card").length;
+
             if (cardCount > 0) {
                 $("#siteGrid").show();
                 $("#noSites").hide();
@@ -157,6 +171,7 @@ function loadSiteDashboard(showRefreshAnimation = false) {
                 $("#siteGrid").hide();
                 $("#noSites").show();
             }
+
             setTimeout(function () {
                 $("#refreshIcon").removeClass("spin");
             }, 750);
@@ -175,6 +190,7 @@ function renderSiteCards(sites) {
     if (grid.length === 0) {
         return;
     }
+
     /* --------------------------------------------------------
        CLEAR OLD CARDS
     -------------------------------------------------------- */
@@ -185,7 +201,9 @@ function renderSiteCards(sites) {
     if (!Array.isArray(sites) || sites.length === 0) {
         return;
     }
+
     let html = "";
+
     /* ========================================================
        LOOP SITES
     ======================================================== */
@@ -323,10 +341,12 @@ function renderSiteCards(sites) {
             console.error("Error rendering site:", index, error);
         }
     });
+
     /* ========================================================
        INSERT CARDS
     ======================================================== */
     grid.html(html);
+
     /* ========================================================
        VERIFY
     ======================================================== */
@@ -361,10 +381,12 @@ function filterSites() {
             default: categoryMatch = true;
                 break;
         }
+
         /* ------------------------------------------------
            SEARCH
         ------------------------------------------------ */
         const searchMatch = searchText === "" || siteName.includes(searchText);
+
         /* ------------------------------------------------
            DISPLAY
         ------------------------------------------------ */
@@ -375,12 +397,14 @@ function filterSites() {
             card.hide();
         }
     });
+
     /* ========================================================
        NO RESULT
     ======================================================== */
     if (visibleCount === 0) {
         $("#siteGrid").hide();
         $("#noSites").show();
+
         if (searchText !== "") {
             $("#noSites .no-sites-text").text("No sites found for \"" + searchText + "\"");
         } else {
@@ -405,13 +429,17 @@ function showNoSites(message) {
    GET VALUE
 ============================================================ */
 function getValue(object, possibleKeys, defaultValue) {
+
     if (!object || typeof object !== "object") {
         return defaultValue;
     }
+
     for (let i = 0; i < possibleKeys.length; i++) {
         const key = possibleKeys[i];
+
         if (Object.prototype.hasOwnProperty.call(object, key)) {
             const value = object[key];
+
             if (value !== null && value !== undefined && String(value).trim() !== "") {
                 return value;
             }
@@ -425,6 +453,7 @@ function getValue(object, possibleKeys, defaultValue) {
 ============================================================ */
 function formatNumber(value) {
     const number = Number(value || 0);
+
     if (!Number.isFinite(number)) {
         return "0";
     }
@@ -435,6 +464,7 @@ function formatNumber(value) {
    ESCAPE HTML
 ============================================================ */
 function escapeHtml(value) {
+
     if (value === null || value === undefined) {
         return "";
     }

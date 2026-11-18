@@ -8,6 +8,7 @@ $(document).ready(function () {
 
 function loadDVRNotSyncData() {
     let table = $('#DVRSYNCStatusTable').DataTable();
+
     $.ajax({
         url: '/DVRHealth/DVRTimeNotSYNCMoreInfoData?t=' + new Date().getTime(),
         type: 'GET',
@@ -28,10 +29,12 @@ function loadDVRNotSyncData() {
         },
         success: function (response) {
             tableData = response; // Save for Excel export
+
             if (!response || response.length === 0) {
                 table.clear().draw();
                 return;
             }
+
             let rows = response.map(item => [
                 item.siteName,
                 item.atM1ID,
@@ -53,32 +56,38 @@ function loadDVRNotSyncData() {
 }
 
 $("#excelBtn").click(function () {
+
     if (!tableData || tableData.length === 0) {
         alert("No data available.");
         return;
     }
+
     const btn = $(this);
     // Save original HTML
     const originalHtml = btn.html();
     // Show loading state
     btn.prop("disabled", true);
     btn.html(`<span class="spinner-border spinner-border-sm me-1"></span> Downloading...`);
+
     setTimeout(() => {
         // =====================================================
         // Excel / CSV Formula Injection Protection
         // =====================================================
         function sanitizeExcelValue(value) {
+
             if (value === null || value === undefined) {
                 return "";
             }
             const str = String(value);
             // Check after removing leading whitespace
             const trimmed = str.trimStart();
+
             // Prevent Excel from interpreting the value as a formula
             if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
                 // Prefix with apostrophe so Excel treats it as text
                 return "'" + str;
             }
+
             return str;
         }
 
@@ -102,10 +111,12 @@ $("#excelBtn").click(function () {
         // Force all worksheet cells to TEXT
         // =====================================================
         Object.keys(worksheet).forEach(cell => {
+
             // Skip SheetJS metadata cells
             if (cell.startsWith("!")) {
                 return;
             }
+
             worksheet[cell].t = "s";
         });
 

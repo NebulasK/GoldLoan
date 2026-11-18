@@ -33,17 +33,13 @@ namespace ICMS.Controllers
         public JsonResult GetListADComment()
         {
             var data = new List<object>();
-
             string query = @"SELECT *,(case when IsActive=1 then 'Active' else 'InActive' end) as strIsActive from ADComments Where IsNull(IsActive,0) = 1 order by Srno";
-
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("DVRDATAConnection")))
             {
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.CommandType = CommandType.Text;
-
                     con.Open();
-
                     using (SqlDataReader rdr = cmd.ExecuteReader())
                     {
                         while (rdr.Read())
@@ -60,7 +56,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
 
@@ -69,19 +64,14 @@ namespace ICMS.Controllers
         public JsonResult GetADCommentData(int code)
         {
             var data = new List<object>();
-
-            string query = @"SELECT *
-                    FROM ADComments
-                    WHERE SrNo = @SrNo";
+            string query = @"SELECT * FROM ADComments WHERE SrNo = @SrNo";
 
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("DVRDATAConnection")))
             {
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.Parameters.AddWithValue("@SrNo", code);
-
                     con.Open();
-
                     using (SqlDataReader rdr = cmd.ExecuteReader())
                     {
                         while (rdr.Read())
@@ -97,7 +87,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
 
@@ -107,45 +96,31 @@ namespace ICMS.Controllers
         {
             try
             {
-                string query = editUserCode == 0
-                    ? "SELECT Comments FROM ADComments WHERE Comments=@Comments"
-                    : "SELECT Comments FROM ADComments WHERE Comments=@Comments AND SrNo<>@SrNo";
+                string query = editUserCode == 0 ? "SELECT Comments FROM ADComments WHERE Comments=@Comments" : "SELECT Comments FROM ADComments WHERE Comments=@Comments AND SrNo<>@SrNo";
 
                 using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("DVRDATAConnection")))
                 {
                     con.Open();
-
                     // Check for duplicate comment
                     using (SqlCommand cmd = new SqlCommand(query, con))
                     {
                         cmd.Parameters.AddWithValue("@Comments", Comments);
                         cmd.Parameters.AddWithValue("@SrNo", editUserCode);
-
                         SqlDataReader rdr = cmd.ExecuteReader();
-
                         if (rdr.HasRows)
                         {
                             rdr.Close();
-
                             return Ok(new
                             {
                                 success = false,
                                 message = "Comment already exists."
                             });
                         }
-
                         rdr.Close();
                     }
 
                     // Insert or Update
-                    string operation = editUserCode == 0
-                        ? @"INSERT INTO ADComments (Comments, TYPE, IsActive)
-                    VALUES (@Comments, @TYPE, @IsActive)"
-                        : @"UPDATE ADComments
-                    SET Comments = @Comments,
-                        TYPE = @TYPE,
-                        IsActive = @IsActive
-                    WHERE SrNo = @SrNo";
+                    string operation = editUserCode == 0 ? @"INSERT INTO ADComments (Comments, TYPE, IsActive) VALUES (@Comments, @TYPE, @IsActive)" : @"UPDATE ADComments SET Comments = @Comments, TYPE = @TYPE, IsActive = @IsActive WHERE SrNo = @SrNo";
 
                     using (SqlCommand cmd = new SqlCommand(operation, con))
                     {
@@ -165,9 +140,7 @@ namespace ICMS.Controllers
                             return Ok(new
                             {
                                 success = true,
-                                message = editUserCode == 0
-                                    ? "Comment saved successfully."
-                                    : "Comment updated successfully."
+                                message = editUserCode == 0 ? "Comment saved successfully." : "Comment updated successfully."
                             });
                         }
                         else

@@ -12,7 +12,6 @@ namespace ICMS.Controllers
         private readonly ClientService _clientService;
         private readonly IConfiguration _configuration;
 
-
         public SiteNetworkStatusController(ClientService clientService, IConfiguration configuration)
         {
             _clientService = clientService;
@@ -42,6 +41,7 @@ namespace ICMS.Controllers
                     cmd.Parameters.AddWithValue("@ClientName", clientCode);
 
                     con.Open();
+
                     SqlDataReader rdr = cmd.ExecuteReader();
 
                     while (rdr.Read())
@@ -60,7 +60,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
     }

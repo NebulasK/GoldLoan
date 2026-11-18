@@ -29,40 +29,29 @@ namespace ICMS.Controllers
         public JsonResult getStatusClient_siteQc_MultiDVR(string Client_site)
         {
             var data = new List<object>();
-
             string conStr = _configuration.GetConnectionString("HealthConnection");
-
             using (SqlConnection con = new SqlConnection(conStr))
             using (SqlCommand cmd = new SqlCommand("GetLoadDVRStatusClient_siteNQc_MultiDVR", con))
             {
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@Client_site", Client_site);
-
                 con.Open();
-
                 var result = cmd.ExecuteScalar()?.ToString();
-
                 return Json(result);
-
             }
         }
-
         
         [HttpGet]
         public JsonResult LoadDvrReport_ForQCDashboard_MultiDVR(string Status, string Client_site)
         {
             var data = new List<object>();
-
             string conStr = _configuration.GetConnectionString("HealthConnection");
-
             using (SqlConnection con = new SqlConnection(conStr))
             using (SqlCommand cmd = new SqlCommand("GetDVRReport_ForQCDashboard_MultiDVR", con))
             {
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@Status", Status);
-
                 con.Open();
-
                 using (SqlDataReader rdr = cmd.ExecuteReader())
                 {
                     while (rdr.Read())
@@ -82,8 +71,7 @@ namespace ICMS.Controllers
                             CURRENTDVRIP = rdr["Current_DVRIP"].ToString(),
                             BRANCHCODE = rdr["Branch_Code"].ToString(),
                             STATENAME = rdr["StateName"].ToString(),
-                            ZONE = rdr["Zone"].ToString()
-                            
+                            ZONE = rdr["Zone"].ToString()                         
                         });
                     }
                 }

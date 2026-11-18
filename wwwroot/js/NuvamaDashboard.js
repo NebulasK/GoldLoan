@@ -2,6 +2,7 @@
 
 $(document).ready(function () {
     let savedClient = sessionStorage.getItem("selectedClient");
+
     if (savedClient) {
         $("#clientDropdown").val(savedClient);
     }
@@ -15,6 +16,7 @@ $("#clientDropdown").change(function () {
 });
 
 function loadNuvamaDashboardCount() {
+
     $.ajax({
         url: '/NuvamaDashboard/GetNuvamaDashboardCount',
         type: 'GET',

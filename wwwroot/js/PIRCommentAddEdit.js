@@ -3,6 +3,7 @@ let editUserCode;
 // Save Update button hide show
 $(document).ready(function () {
     editUserCode = sessionStorage.getItem("EditUserCode");
+
     if (editUserCode) {
         $("#saveBtn").html('<i class="bi bi-save"></i> Update');
         loadData(editUserCode);
@@ -24,6 +25,7 @@ $("#cancelBtn").click(function () {
 
 // Load code wise data
 function loadData(editUserCode) {
+
     $.ajax({
         url: "/PIRComment/GetPIRCommentData",
         type: "GET",
@@ -40,12 +42,14 @@ function loadData(editUserCode) {
 // Save And Update
 function PIRCommentAdd() {
     var ADComment = $("#txtComment").val();
+
     if (ADComment == "") {
         alert("Please Enter Comment.");
         $("#txtComment").focus();
         return;
     }
     editUserCode = sessionStorage.getItem("EditUserCode");
+
     $.ajax({
         url: '/PIRComment/AddEditPIRComment',
         type: 'POST',

@@ -9,7 +9,6 @@ using System.Linq;
 using System.Xml.Linq;
 using ICMS.Filters;
 
-
 namespace ICMS.Controllers
 {
     //[TokenAuthorize]
@@ -18,7 +17,7 @@ namespace ICMS.Controllers
         private readonly ClientService _clientService;
         private readonly IConfiguration _configuration;
 
-        public DashboardController(ClientService clientService,IConfiguration configuration)
+        public DashboardController(ClientService clientService, IConfiguration configuration)
         {
             _clientService = clientService;
             _configuration = configuration;
@@ -52,19 +51,14 @@ namespace ICMS.Controllers
         public JsonResult GetDashboardData(string clientCode)
         {
             string conStr = _configuration.GetConnectionString("CAMSConnection");
-
             using (SqlConnection con = new SqlConnection(conStr))
             using (SqlCommand cmd = new SqlCommand("DashBoard_Block_Count", con))
             {
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@Client_site", clientCode);
-
                 con.Open();
-
                 var result = cmd.ExecuteScalar()?.ToString();
-
                 var data = result.Split('|');
-
                 return Json(new
                 {
                     totalSites = data[0],
@@ -80,19 +74,15 @@ namespace ICMS.Controllers
         public JsonResult GetPieCharts(string clientCode)
         {
             string conStr = _configuration.GetConnectionString("CAMSConnection");
-
             var panel = new List<object>();
             var dvr = new List<object>();
             var alert = new List<object>();
-
             using (SqlConnection con = new SqlConnection(conStr))
             using (SqlCommand cmd = new SqlCommand("Dashboard_PieCharts", con))
             {
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@Client_site", clientCode);
-
                 con.Open();
-
                 using (SqlDataReader rdr = cmd.ExecuteReader())
                 {
                     while (rdr.Read())
@@ -112,7 +102,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(new
             {
                 panel,
@@ -125,17 +114,13 @@ namespace ICMS.Controllers
         public JsonResult GetLineChartData(string clientCode)
         {
             string conStr = _configuration.GetConnectionString("CAMSConnection");
-
             List<object> data = new List<object>();
-
             using (SqlConnection con = new SqlConnection(conStr))
             using (SqlCommand cmd = new SqlCommand("Dashboard_LineGraph", con))
             {
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@Client_site", clientCode);
-
                 con.Open();
-
                 using (SqlDataReader dr = cmd.ExecuteReader())
                 {
                     while (dr.Read())
@@ -148,7 +133,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
 
@@ -156,17 +140,13 @@ namespace ICMS.Controllers
         public JsonResult GetDayWiseAlertChart(string clientCode)
         {
             string conStr = _configuration.GetConnectionString("CAMSConnection");
-
             List<object> data = new List<object>();
-
             using (SqlConnection con = new SqlConnection(conStr))
             using (SqlCommand cmd = new SqlCommand("LoadDayWisePieChart", con))
             {
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@Client_site", clientCode);
-
                 con.Open();
-
                 using (SqlDataReader dr = cmd.ExecuteReader())
                 {
                     while (dr.Read())
@@ -179,7 +159,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
 
@@ -187,17 +166,13 @@ namespace ICMS.Controllers
         public JsonResult GetDayWiseTableData(string clientCode)
         {
             string conStr = _configuration.GetConnectionString("CAMSConnection");
-
             List<object> data = new List<object>();
-
             using (SqlConnection con = new SqlConnection(conStr))
             using (SqlCommand cmd = new SqlCommand("LoadDayWiseDataTable", con))
             {
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@Client_site", clientCode);
-
                 con.Open();
-
                 using (SqlDataReader dr = cmd.ExecuteReader())
                 {
                     while (dr.Read())
@@ -212,7 +187,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
 
@@ -220,19 +194,15 @@ namespace ICMS.Controllers
         public JsonResult GetBranchwiseData(string fromDate, string toDate, string dvrIp)
         {
             var data = new List<object>();
-
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
             {
                 using (SqlCommand cmd = new SqlCommand("GetLocationwiseCount_Tickets", con))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-
                     cmd.Parameters.AddWithValue("@StartDateTime", fromDate);
                     cmd.Parameters.AddWithValue("@EndDateTime", toDate);
                     cmd.Parameters.AddWithValue("@DVRIP", dvrIp ?? "");
-
                     con.Open();
-
                     SqlDataReader rdr = cmd.ExecuteReader();
 
                     while (rdr.Read())
@@ -249,7 +219,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
 
@@ -258,12 +227,9 @@ namespace ICMS.Controllers
         {
             string conStr = _configuration.GetConnectionString("CAMSConnection");
             string datePart = DateTime.Today.ToString("yyyy-MM-dd");
-
             string startDate = datePart + " 00:00:00";
             string endDate = datePart + " 23:59:59";
-
             List<object> data = new List<object>();
-
             using (SqlConnection con = new SqlConnection(conStr))
             using (SqlCommand cmd = new SqlCommand("Get_OpenClose_Time_ForDashboard", con))
             {
@@ -271,9 +237,7 @@ namespace ICMS.Controllers
                 cmd.Parameters.AddWithValue("@StartDate", startDate);
                 cmd.Parameters.AddWithValue("@EndDate", endDate);
                 cmd.Parameters.AddWithValue("@Client_site", clientCode);
-
                 con.Open();
-
                 using (SqlDataReader dr = cmd.ExecuteReader())
                 {
                     while (dr.Read())
@@ -287,7 +251,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
 
@@ -295,19 +258,14 @@ namespace ICMS.Controllers
         public JsonResult GetTicketSummaryData(string clientCode)
         {
             string conStr = _configuration.GetConnectionString("CAMSConnection");
-
             using (SqlConnection con = new SqlConnection(conStr))
             using (SqlCommand cmd = new SqlCommand("DashBoard_Ticket_Summary_Count", con))
             {
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@Client_site", clientCode);
-
                 con.Open();
-
                 var result = cmd.ExecuteScalar()?.ToString();
-
                 var data = result.Split('|');
-
                 return Json(new
                 {
                     activecount = data[0],
@@ -320,20 +278,15 @@ namespace ICMS.Controllers
         public JsonResult GetDVRMoreInfoData(string Status, string ClientName)
         {
             var data = new List<object>();
-
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("HealthConnection")))
             {
                 using (SqlCommand cmd = new SqlCommand("GetDetails_PanelStatusN_MultiDVR", con))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-
                     cmd.Parameters.AddWithValue("@Status", Status);
                     cmd.Parameters.AddWithValue("@Client_site", ClientName);
-
                     con.Open();
-
                     SqlDataReader rdr = cmd.ExecuteReader();
-
                     while (rdr.Read())
                     {
                         data.Add(new
@@ -347,7 +300,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
 
@@ -355,22 +307,17 @@ namespace ICMS.Controllers
         public JsonResult GetCriticalAlarmsMoreInfoData(string fromDate, string toDate, string clientName)
         {
             var data = new List<object>();
-
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
             {
                 using (SqlCommand cmd = new SqlCommand("LoadTicketView", con))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-
                     cmd.Parameters.AddWithValue("@StartDate", fromDate);
                     cmd.Parameters.AddWithValue("@EndDate", toDate);
                     cmd.Parameters.AddWithValue("@Alarm_Critic", 0);
                     cmd.Parameters.AddWithValue("@Client_site", clientName);
-
                     con.Open();
-
                     SqlDataReader rdr = cmd.ExecuteReader();
-
                     while (rdr.Read())
                     {
                         data.Add(new
@@ -387,7 +334,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
 
@@ -395,23 +341,18 @@ namespace ICMS.Controllers
         public JsonResult GetDvrImages(string ticketId)
         {
             var images = new List<string>();
-
             try
             {
                 string day = ticketId.Substring(0, 2);
                 string month = ticketId.Substring(2, 2);
                 string year = "20" + ticketId.Substring(4, 2);
-
                 string tableName = $"DVRImages-{year}{month}{day}";
-
                 string query = $@"SELECT DvrImage FROM [{tableName}] WHERE TicketId = @ticketId order by Srno";
-
                 using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("DVRDATAConnection")))
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.Parameters.AddWithValue("@ticketId", ticketId);
                     con.Open();
-
                     using (SqlDataReader rdr = cmd.ExecuteReader())
                     {
                         while (rdr.Read())
@@ -419,15 +360,12 @@ namespace ICMS.Controllers
                             if (rdr["DvrImage"] != DBNull.Value)
                             {
                                 byte[] imgBytes = (byte[])rdr["DvrImage"];
-
                                 string base64 = Convert.ToBase64String(imgBytes);
-
                                 images.Add("data:image/jpeg;base64," + base64);
                             }
                         }
                     }
                 }
-
                 return Json(images);
             }
             catch (Exception ex)
@@ -444,13 +382,10 @@ namespace ICMS.Controllers
                 using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
                 {
                     string query = @"SELECT ALARM_STATUS, REMARK FROM ALARM_DETAIL WHERE TICKET_ID = @TicketId";
-
                     using (SqlCommand cmd = new SqlCommand(query, con))
                     {
                         cmd.Parameters.AddWithValue("@TicketId", ticketId);
-
                         con.Open();
-
                         using (SqlDataReader reader = cmd.ExecuteReader())
                         {
                             if (reader.Read())
@@ -464,7 +399,6 @@ namespace ICMS.Controllers
                         }
                     }
                 }
-
                 return NotFound("Ticket not found.");
             }
             catch (Exception ex)
@@ -486,22 +420,17 @@ namespace ICMS.Controllers
                         message = "Comment Can Not be Blank"
                     });
                 }
-                    
 
                 using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
                 {
                     string query = @"UPDATE ALARM_DETAIL SET ALARM_STATUS = @AlarmStatus, REMARK = @Remark WHERE TICKET_ID = @TicketId";
-
                     using (SqlCommand cmd = new SqlCommand(query, con))
                     {
                         cmd.Parameters.AddWithValue("@AlarmStatus", alarmStatus);
                         cmd.Parameters.AddWithValue("@Remark", remark);
                         cmd.Parameters.AddWithValue("@TicketId", ticketId);
-
                         con.Open();
-
                         int rows = cmd.ExecuteNonQuery();
-
                         if (rows > 0)
                         {
                             return Ok(new
@@ -510,7 +439,6 @@ namespace ICMS.Controllers
                                 message = "Updated Successfully"
                             });
                         }
-
                         return Ok(new
                         {
                             success = false,
@@ -533,19 +461,14 @@ namespace ICMS.Controllers
         public JsonResult GetBranchOpenCloseMoreInfoData(string ClientName)
         {
             var data = new List<object>();
-
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
             {
                 using (SqlCommand cmd = new SqlCommand("LoadBranchOpenCloseDetails_Dashboard", con))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-
                     cmd.Parameters.AddWithValue("@Client_site", ClientName);
-
                     con.Open();
-
                     SqlDataReader rdr = cmd.ExecuteReader();
-
                     while (rdr.Read())
                     {
                         data.Add(new
@@ -558,10 +481,7 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
-
-
     }
 }

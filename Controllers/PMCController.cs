@@ -45,7 +45,6 @@ namespace ICMS.Controllers
         public JsonResult LoadSiteComboAsClient(string Client_site)
         {
             var data = new List<object>();
-
             string query = @"select SrNo, SiteName,DVR_IP,DVR_Port,Panel_ID,Panel_IP,Branch_Code,ActiveCameras,IsNull([Contact Number],'') as ContactNumber, NoofCamera from Panels where  CLIENT_SITE= @Client_site and UnderMaintainance not in('Dismantle') order by SiteName";
 
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
@@ -53,7 +52,6 @@ namespace ICMS.Controllers
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.Parameters.AddWithValue("@Client_site", Client_site);
-
                     con.Open();
 
                     using (SqlDataReader rdr = cmd.ExecuteReader())
@@ -69,7 +67,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
 
@@ -77,7 +74,6 @@ namespace ICMS.Controllers
         public JsonResult LoadPMCEngineerList()
         {
             var data = new List<object>();
-
             string query = @"select * from MST_USER where UserType=5";
 
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
@@ -85,7 +81,6 @@ namespace ICMS.Controllers
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.CommandType = CommandType.Text;
-
                     con.Open();
 
                     using (SqlDataReader rdr = cmd.ExecuteReader())
@@ -101,7 +96,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
 
@@ -109,7 +103,6 @@ namespace ICMS.Controllers
         public JsonResult LoadServiceTypeList()
         {
             var data = new List<object>();
-
             string query = @"select * from MST_ServiceType";
 
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
@@ -117,7 +110,6 @@ namespace ICMS.Controllers
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.CommandType = CommandType.Text;
-
                     con.Open();
 
                     using (SqlDataReader rdr = cmd.ExecuteReader())
@@ -140,7 +132,6 @@ namespace ICMS.Controllers
         public JsonResult LoadSiteType()
         {
             var data = new List<object>();
-
             string query = @"select * from MST_SiteType";
 
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
@@ -148,7 +139,6 @@ namespace ICMS.Controllers
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.CommandType = CommandType.Text;
-
                     con.Open();
 
                     using (SqlDataReader rdr = cmd.ExecuteReader())
@@ -171,7 +161,6 @@ namespace ICMS.Controllers
         public JsonResult getPanelTypeList()
         {
             var data = new List<object>();
-
             string query = @"select * from MST_Panel where Client is null and IsNull(Is_Active,0)=1";
 
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
@@ -179,7 +168,6 @@ namespace ICMS.Controllers
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.CommandType = CommandType.Text;
-
                     con.Open();
 
                     using (SqlDataReader rdr = cmd.ExecuteReader())
@@ -201,7 +189,6 @@ namespace ICMS.Controllers
         public JsonResult getFireSystem()
         {
             var data = new List<object>();
-
             string query = @"select * from MST_FireSystem";
 
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
@@ -209,7 +196,6 @@ namespace ICMS.Controllers
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.CommandType = CommandType.Text;
-
                     con.Open();
 
                     using (SqlDataReader rdr = cmd.ExecuteReader())
@@ -231,7 +217,6 @@ namespace ICMS.Controllers
         public JsonResult GetDVRModel()
         {
             var data = new List<object>();
-
             string query = @"select * from MST_DVRModel";
 
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
@@ -239,7 +224,6 @@ namespace ICMS.Controllers
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.CommandType = CommandType.Text;
-
                     con.Open();
 
                     using (SqlDataReader rdr = cmd.ExecuteReader())
@@ -256,11 +240,11 @@ namespace ICMS.Controllers
             }
             return Json(data);
         }
+
         [HttpGet]
         public JsonResult getloadforupdate(string id)
         {
             var data = new List<object>();
-
             string query = @"Select [SrNo],[SiteName],[Branch_Code],[Address],[DVR_IP],Panels.[Zone],[DVR_PORT],[DVR_Model],[DVR_User],[DVR_Pass],[Contact Name]as ContactName ,[Contact Number]as ContactNumber,[Latitude],[Longitude],[Panel_ID],[NoofCamera],[ActiveCameras],[Door_Facing_Camera],[State],[StateID],[Selected_Cameras],[LiveCameras],[Client_Site],[Client_ID],[UnderMaintainance],[TwoWayNumber],[PoliceNo],[FireBrigadeNo],[Alternate_DVRIP],[Alternate_Panel_IP],[AmbulanceNo],[EmailID],[TwoWayNumber2],[city],Panel_IP, ProjectName ,[Client Circle] as ClientCircle,Pincode ,[Panel Manufacturer ID] as PanelManufacturerID, [Panel Manufacturer] as PanelManufacturer,[Panel Model] as PanelModel,[Panel Current Version] as PanelCurrentVersion,[Site ID] as SiteID , [MDN Number] as MDNNumber,[ATM 1 ID] as ATM1ID,[ATM 2 ID] as ATM2ID,[ATM 3 ID] as ATM3ID,[ATM 4 ID] as ATM4ID,[ATM 5 ID] as ATM5ID,[CRA Company] as CRACompany, [MSP Company] as MSPCompany,[HK Company] as HKCompany,[Installation Vendor] as InstallationVendor,[Project Co-ordinator] as ProjectCoordinator, [Project Lead] as ProjectLead,[Project Manager] as ProjectManager,[Visel Territory Name] as ViselTerritoryName,[Territory Manager Name] as TerritoryManagerName, Antenna,Subscription ,TypeATMBRANCH,AlarmTemplate,PanelType as PanelType, Panel_Port as  PanelPort ,IsNull(Digital_CH,0) as Digital_CH1 ,  Remark,(convert(nvarchar(10),Customer_LiveDate,103)) Customer_LiveDate,SiteID2,ServiceEngineerID from Panels INNER JOIN MST_State ON Panels.StateID=MST_State.StateCode Where SrNo = @id";
 
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
@@ -268,7 +252,6 @@ namespace ICMS.Controllers
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.Parameters.AddWithValue("@id", id);
-
                     con.Open();
 
                     using (SqlDataReader rdr = cmd.ExecuteReader())
@@ -288,7 +271,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
 
@@ -296,7 +278,6 @@ namespace ICMS.Controllers
         public JsonResult LoadPMgetPMCListCEngineerList(string ClientSite, int UserCode, string StartDate, string EndDate)
         {
             var data = new List<object>();
-
             string query;
 
             if (ClientSite == "0" && UserCode == 0)
@@ -357,7 +338,6 @@ namespace ICMS.Controllers
         public JsonResult GetPMCData(string id)
         {
             var data = new List<object>();
-
             string query = @"select *,MST_State.StateName as StateName,Panels.[ATM 1 ID] as ATM1ID ,Panels.[Site ID] as SiteID, (convert(nvarchar(10),TRN_PMCReport.VisitDate,103)) strVisitDate from TRN_PMCReport left outer JOIN Panels ON TRN_PMCReport.PanelSrNo =Panels.SrNo INNER JOIN MST_State ON Panels.StateID=MST_State.StateCode Where TranNo=@id";
 
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
@@ -365,7 +345,6 @@ namespace ICMS.Controllers
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.Parameters.AddWithValue("@id", id);
-
                     con.Open();
 
                     using (SqlDataReader rdr = cmd.ExecuteReader())
@@ -509,10 +488,10 @@ namespace ICMS.Controllers
                 });
             }
         }
+
         // ============================================================
         // GET PMC DATA
         // ============================================================
-
         private DataTable GetPMCDataTable(string id)
         {
             DataTable dt = new DataTable();
@@ -538,7 +517,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return dt;
         }
 
@@ -559,7 +537,6 @@ namespace ICMS.Controllers
                 // ====================================================
                 // GET DATA
                 // ====================================================
-
                 DataTable dt = GetPMCDataTable(id);
 
                 if (dt == null || dt.Rows.Count == 0)
@@ -717,8 +694,7 @@ namespace ICMS.Controllers
 
                         page.DefaultTextStyle(x => x.FontFamily("Arial").FontSize(6.6f).FontColor(Colors.Black));
 
-                        page.Content()
-                            .Column(column =>
+                        page.Content().Column(column =>
                             {
                                 column.Spacing(0);
 
@@ -754,8 +730,7 @@ namespace ICMS.Controllers
                                 // CUSTOMER DETAILS
                                 // ====================================================
 
-                                column.Item()
-                                    .Table(table =>
+                                column.Item().Table(table =>
                                     {
                                         table.ColumnsDefinition(
                                             columns =>
@@ -789,8 +764,7 @@ namespace ICMS.Controllers
 
                                 column.Item().MinHeight(15).Border(1).BorderColor(Colors.Black).Background("#E7E6E6").AlignCenter().AlignMiddle().Text("Service Details").Bold().FontColor(Colors.Black).FontSize(7.3f);
 
-                                column.Item()
-                                    .Table(table =>
+                                column.Item().Table(table =>
                                     {
                                         table.ColumnsDefinition(
                                             columns =>
@@ -816,8 +790,7 @@ namespace ICMS.Controllers
 
                                 column.Item().MinHeight(15).Border(1).BorderColor(Colors.Black).Background("#E7E6E6").AlignCenter().AlignMiddle().Text("System Details").Bold().FontColor(Colors.Black).FontSize(7.3f);
 
-                                column.Item()
-                                    .Table(table =>
+                                column.Item().Table(table =>
                                     {
                                         table.ColumnsDefinition(
                                             columns =>
@@ -863,11 +836,9 @@ namespace ICMS.Controllers
                                 // CHECK LIST
                                 // ====================================================
 
-                                column.Item()
-                                    .Table(table =>
+                                column.Item().Table(table =>
                                     {
-                                        table.ColumnsDefinition(
-                                            columns =>
+                                        table.ColumnsDefinition(columns =>
                                             {
                                                 columns.ConstantColumn(32);
                                                 columns.RelativeColumn(3.25f);
@@ -984,8 +955,7 @@ namespace ICMS.Controllers
                                 // CUSTOMER DETAILS / PHOTO / SIGN
                                 // ====================================================
 
-                                column.Item()
-                                    .Table(table =>
+                                column.Item().Table(table =>
                                     {
                                         table.ColumnsDefinition(columns =>
                                             {
@@ -1086,7 +1056,5 @@ namespace ICMS.Controllers
                 });
             }
         }
-   
-    
     }
 }

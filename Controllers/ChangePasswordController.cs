@@ -25,17 +25,13 @@ namespace ICMS.Controllers
         public JsonResult CheckOldPasswordCorect(string UserCode, string OldPass)
         {
             var data = 0;
-
             string query = @"Select Password From MST_USER Where Code=@UserCode";
-
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
             {
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.Parameters.AddWithValue("@UserCode", UserCode);
-
                     con.Open();
-
                     object result = cmd.ExecuteScalar();
 
                     if (OldPass != result)
@@ -44,7 +40,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
 
@@ -54,19 +49,15 @@ namespace ICMS.Controllers
         {
             try
             {
-                string query = @"Update MST_USER Set Password=@NewPass Where Code =@UserCode";                   
-
+                string query = @"Update MST_USER Set Password=@NewPass Where Code =@UserCode";
                 using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
                 {
                     con.Open();
-
                     using (SqlCommand cmd = new SqlCommand(query, con))
                     {
                         cmd.Parameters.AddWithValue("@NewPass", NewPass);
                         cmd.Parameters.AddWithValue("@UserCode", UserCode);
-
                         int rowsAffected = cmd.ExecuteNonQuery();
-
                         if (rowsAffected > 0)
                         {
                             return Ok(new

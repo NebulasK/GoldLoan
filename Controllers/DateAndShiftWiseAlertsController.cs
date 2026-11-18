@@ -23,9 +23,7 @@ namespace ICMS.Controllers
         public JsonResult GetDayAndShiftwiseAlerts(string StartDate, string EndDate)
         {
             var data = new List<object>();
-
             string conStr = _configuration.GetConnectionString("CAMSConnection");
-
             using (SqlConnection con = new SqlConnection(conStr))
             using (SqlCommand cmd = new SqlCommand("GetDayAndShiftwiseAlerts", con))
             {
@@ -33,9 +31,7 @@ namespace ICMS.Controllers
                 cmd.CommandTimeout = 300; // 5 minutes
                 cmd.Parameters.AddWithValue("@StartDate", StartDate);
                 cmd.Parameters.AddWithValue("@EndDate", EndDate);
-
                 con.Open();
-
                 using (SqlDataReader rdr = cmd.ExecuteReader())
                 {
                     while (rdr.Read())
@@ -47,7 +43,6 @@ namespace ICMS.Controllers
                         });
                     }
                 }
-
             }
             return Json(data);
         }

@@ -21,23 +21,23 @@ namespace ICMS.Controllers
             ViewBag.ClientList = _clientService.GetClients(userId);
             return View("~/Views/Dashboard/DVRHealthDashboard.cshtml");
         }
-		public IActionResult CameraMoreInfo()
-		{
-			return View("~/Views/Dashboard/CameraMoreInfo.cshtml");
-		}
+        public IActionResult CameraMoreInfo()
+        {
+            return View("~/Views/Dashboard/CameraMoreInfo.cshtml");
+        }
 
-		public IActionResult HDDFailMoreInfo()
-		{
-			return View("~/Views/Dashboard/HDDFailMoreInfo.cshtml");
-		}
+        public IActionResult HDDFailMoreInfo()
+        {
+            return View("~/Views/Dashboard/HDDFailMoreInfo.cshtml");
+        }
 
 
-		public IActionResult DVRTimeNotSYNCMoreInfo()
-		{
-			return View("~/Views/Dashboard/DVRTimeNotSYNCMoreInfo.cshtml");
-		}
+        public IActionResult DVRTimeNotSYNCMoreInfo()
+        {
+            return View("~/Views/Dashboard/DVRTimeNotSYNCMoreInfo.cshtml");
+        }
 
-		[HttpGet]
+        [HttpGet]
         public JsonResult GetDVRHealthCountData(string clientCode)
         {
             string conStr = _configuration.GetConnectionString("CAMSConnection");
@@ -51,7 +51,6 @@ namespace ICMS.Controllers
                 con.Open();
 
                 var result = cmd.ExecuteScalar()?.ToString();
-
                 var data = result.Split('|');
 
                 return Json(new
@@ -76,7 +75,6 @@ namespace ICMS.Controllers
             using (SqlCommand cmd = new SqlCommand("Get_DVROnlineOfflineStatus_Report", con))
             {
                 cmd.CommandType = CommandType.StoredProcedure;
-
                 cmd.Parameters.AddWithValue("@Month", month);
                 cmd.Parameters.AddWithValue("@Year", year);
                 cmd.Parameters.AddWithValue("@Type", 0);
@@ -87,7 +85,6 @@ namespace ICMS.Controllers
                 using (SqlDataReader dr = cmd.ExecuteReader())
                 {
                     var list = new List<object>();
-
                     while (dr.Read())
                     {
                         list.Add(new
@@ -96,7 +93,6 @@ namespace ICMS.Controllers
                             onlinePerc = Convert.ToDecimal(dr["ONLINE_PERC"])
                         });
                     }
-
                     return Json(list);
                 }
             }
@@ -106,15 +102,12 @@ namespace ICMS.Controllers
         public JsonResult GetSiteNetworkChart(string clientCode)
         {
             string conStr = _configuration.GetConnectionString("HealthConnection");
-
             var panel = new List<object>();
-
             using (SqlConnection con = new SqlConnection(conStr))
             using (SqlCommand cmd = new SqlCommand("LoadDVRPieChart", con))
             {
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@Client_site", clientCode);
-
                 con.Open();
 
                 using (SqlDataReader rdr = cmd.ExecuteReader())
@@ -123,12 +116,10 @@ namespace ICMS.Controllers
                     {
                         decimal value = Convert.ToDecimal(rdr["PanelCount"]);
                         string status = rdr["Status"].ToString();
-
                         panel.Add(new { value, status });
                     }
                 }
             }
-
             return Json(new
             {
                 panel
@@ -139,14 +130,12 @@ namespace ICMS.Controllers
         public JsonResult GetSiteOnOfflineTable(int month, int year, string clientCode)
         {
             string conStr = _configuration.GetConnectionString("HealthConnection");
-
             DataTable dt = new DataTable();
 
             using (SqlConnection con = new SqlConnection(conStr))
             using (SqlCommand cmd = new SqlCommand("getReport_IDFC_Pivot_MultiDVR", con))
             {
                 cmd.CommandType = CommandType.StoredProcedure;
-
                 cmd.Parameters.AddWithValue("@Month", month);
                 cmd.Parameters.AddWithValue("@Year", year);
                 cmd.Parameters.AddWithValue("@Client_Site", clientCode);
@@ -157,49 +146,41 @@ namespace ICMS.Controllers
                 }
             }
 
-            var result = dt.AsEnumerable().Select(row => dt.Columns.Cast<DataColumn>()
-                .ToDictionary(
-                    col => col.ColumnName,
-                    col => row[col] == DBNull.Value ? null : row[col]
-                )).ToList();
-
+            var result = dt.AsEnumerable().Select(row => dt.Columns.Cast<DataColumn>().ToDictionary(col => col.ColumnName, col => row[col] == DBNull.Value ? null : row[col])).ToList();
             return Json(result);
         }
 
-		[HttpGet]
-		public JsonResult GetCameraMoreInfoData(string Status, string ClientName)
-		{
-			var data = new List<object>();
+        [HttpGet]
+        public JsonResult GetCameraMoreInfoData(string Status, string ClientName)
+        {
+            var data = new List<object>();
 
-            using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("HealthConnection"))) 
-			{
-				using (SqlCommand cmd = new SqlCommand("GetCameraOnlineOfflineDetail", con))
-				{
-					cmd.CommandType = CommandType.StoredProcedure;
+            using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("HealthConnection")))
+            {
+                using (SqlCommand cmd = new SqlCommand("GetCameraOnlineOfflineDetail", con))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@Status", Status);
+                    cmd.Parameters.AddWithValue("@Client_site", ClientName);
+                    con.Open();
 
-					cmd.Parameters.AddWithValue("@Status", Status);
-					cmd.Parameters.AddWithValue("@Client_site", ClientName);
+                    SqlDataReader rdr = cmd.ExecuteReader();
 
-					con.Open();
-
-					SqlDataReader rdr = cmd.ExecuteReader();
-
-					while (rdr.Read())
-					{
-						data.Add(new
-						{
-							SiteName = rdr["SiteName"].ToString(),
-							ATM1ID = rdr["ATM1ID"].ToString(),
-							ChannelNo = rdr["ChannelNo"].ToString(),
-							Last_Recording_Date = rdr["Last_Recording_Date"].ToString(),
-							Oldest_Recording_Date = rdr["Oldest_Recording_Date"].ToString()
-						});
-					}
-				}
-			}
-
-			return Json(data);
-		}
+                    while (rdr.Read())
+                    {
+                        data.Add(new
+                        {
+                            SiteName = rdr["SiteName"].ToString(),
+                            ATM1ID = rdr["ATM1ID"].ToString(),
+                            ChannelNo = rdr["ChannelNo"].ToString(),
+                            Last_Recording_Date = rdr["Last_Recording_Date"].ToString(),
+                            Oldest_Recording_Date = rdr["Oldest_Recording_Date"].ToString()
+                        });
+                    }
+                }
+            }
+            return Json(data);
+        }
 
         [HttpGet]
         public JsonResult GetHDDMoreInfoData(string Status, string ClientName)
@@ -211,10 +192,8 @@ namespace ICMS.Controllers
                 using (SqlCommand cmd = new SqlCommand("GetDetails_PanelStatusN_MultiDVR", con))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-
                     cmd.Parameters.AddWithValue("@Status", Status);
                     cmd.Parameters.AddWithValue("@Client_site", ClientName);
-
                     con.Open();
 
                     SqlDataReader rdr = cmd.ExecuteReader();
@@ -225,14 +204,13 @@ namespace ICMS.Controllers
                         {
                             SiteName = rdr["siteName"].ToString(),
                             ATM1ID = rdr["atM1ID"].ToString(),
-							HDDStatus1 = rdr["hddStatus1"].ToString(),
-							Last_Login_Sucess = rdr["last_Login_Sucess"].ToString(),
-							LastUpdate = rdr["lastUpdate"].ToString()
+                            HDDStatus1 = rdr["hddStatus1"].ToString(),
+                            Last_Login_Sucess = rdr["last_Login_Sucess"].ToString(),
+                            LastUpdate = rdr["lastUpdate"].ToString()
                         });
                     }
                 }
             }
-
             return Json(data);
         }
 
@@ -246,10 +224,8 @@ namespace ICMS.Controllers
                 using (SqlCommand cmd = new SqlCommand("GetDetails_PanelStatusN_MultiDVR", con))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-
                     cmd.Parameters.AddWithValue("@Status", Status);
                     cmd.Parameters.AddWithValue("@Client_site", ClientName);
-
                     con.Open();
 
                     SqlDataReader rdr = cmd.ExecuteReader();
@@ -267,11 +243,7 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
-
-
-
     }
 }

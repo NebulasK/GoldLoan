@@ -3,23 +3,28 @@ let editUserCode = 0;
 
 $(document).ready(function () {
     let savedClient = sessionStorage.getItem("selectedClient");
+
     if (savedClient) {
         $("#clientDropdown").val(savedClient);
     }
+
     LoadUserList();
     LoadRoleList();
     LoadZoneList();
     editUserCode = sessionStorage.getItem("EditUserCode");
+
     if (editUserCode) {
         $("#saveBtn").html('<i class="bi bi-save"></i> Update');
         LoadUserDetails(editUserCode);
     } else {
         $("#saveBtn").html('<i class="bi bi-save"></i> Save');
     }
+
     CheckUserType();
 });
 
 $("#saveBtn").click(function () {
+
     if (editUserCode)
         UpdateUser();
     else
@@ -36,6 +41,7 @@ $("#UserTypeDropDown").on("change", function () {
 
 function CheckUserType() {
     let userType = $("#UserTypeDropDown").val();
+
     if (userType === "1" || userType === "3") {
         $("#clientDropdown").prop("disabled", true);
         $("#ZoneDropDown").prop("disabled", true);
@@ -49,6 +55,7 @@ function CheckUserType() {
 }
 
 function LoadUserList() {
+
     $.ajax({
         url: '/UserList/GetUserList',
         type: 'GET',
@@ -72,6 +79,7 @@ function LoadUserList() {
 }
 
 function LoadRoleList() {
+
     $.ajax({
         url: '/UserList/GetRoleList',
         type: 'GET',
@@ -94,6 +102,7 @@ function LoadRoleList() {
 }
 
 function LoadZoneList() {
+
     $.ajax({
         url: '/UserList/GetZoneList',
         type: 'GET',
@@ -119,21 +128,25 @@ function UserAdd() {
     var FName = $("#txtFName").val();
     var LName = $("#txtLName").val();
     var EMail = $("#txtEmail").val();
+
     if (FName == "") {
         alert("Please Enter First Name.");
         $("#txtFName").focus();
         return;
     }
+
     if (LName == "") {
         alert("Please Enter Last Name.");
         $("#txtLName").focus();
         return;
     }
+
     if (EMail === "") {
         alert("Please enter Email ID.");
         $("#txtEmail").focus();
         return;
     }
+
     // Email Format Validation
     var mailformat = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!mailformat.test(EMail)) {
@@ -141,6 +154,7 @@ function UserAdd() {
         $("#txtEmail").focus();
         return;
     }
+
     $.ajax({
         url: '/UserList/AddUser',
         type: 'POST',
@@ -175,6 +189,7 @@ function UserAdd() {
 }
 
 function UpdateUser() {
+
     $.ajax({
         url: "/UserList/UpdateUser",
         type: "POST",
@@ -202,6 +217,7 @@ function UpdateUser() {
 }
 
 function LoadUserDetails(code) {
+
     $.ajax({
         url: "/UserList/GetUserDetails",
         type: "GET",

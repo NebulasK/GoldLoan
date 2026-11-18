@@ -15,13 +15,13 @@ namespace ICMS.Controllers
 			_clientService = clientService;
 			_configuration = configuration;
 		}
+
 		public IActionResult PanelHeartBeatReport()
 		{
             string userId = HttpContext.Session.GetString("UserId");
             ViewBag.ClientList = _clientService.GetClients(userId);
 			return View("~/Views/Reports/PanelHeartBeatReport.cshtml");
 		}
-
 
 		[HttpGet]
 		public JsonResult GetLoadPanelHeartBeatReportData(string clientCode)
@@ -56,9 +56,7 @@ namespace ICMS.Controllers
 					}
 				}
 			}
-
 			return Json(data);
 		}
-
 	}
 }

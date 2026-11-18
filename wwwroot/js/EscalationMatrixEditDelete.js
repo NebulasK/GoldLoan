@@ -30,20 +30,25 @@ $(document).ready(function () {
     $("#ddlType").val(typename);
 
     if (editUserCode) {
+
         $("#cmbClientMaster").prop("disabled", true);
         $("#cmbBranch").prop("disabled", true);
         $("#ddlSites").prop("disabled", true);
         $("#ddlType").prop("disabled", true);
         GetData(editUserCode);
+
     } else {
+
         editUserCode = 0
         $("#cmbClientMaster").prop("disabled", false);
         $("#cmbBranch").prop("disabled", false);
         $("#ddlSites").prop("disabled", false);
         $("#ddlType").prop("disabled", false);
+
     }
 
     let savedClient = sessionStorage.getItem("selectedClient");
+
     if (savedClient) {
         $("#cmbClientMaster").val(savedClient);
     }
@@ -53,6 +58,7 @@ $(document).ready(function () {
     LoadEscalationType();
 });
 function LoadBranchAsClientwise(cmb) {
+
     $.ajax({
         url: "/EscalationMatrix/LoadBranchAsClientwise",
         type: "GET",
@@ -62,6 +68,7 @@ function LoadBranchAsClientwise(cmb) {
         success: function (response) {
             var ddl = $("#cmbBranch");
             ddl.empty();
+
             $.each(response, function (i, item) {
                 ddl.append(
                     $("<option>", {
@@ -78,16 +85,17 @@ function LoadBranchAsClientwise(cmb) {
 }
 
 $("#cmbClientMaster").on("change click", function () {
+
     if ($(this).attr("id") === "cmbClientMaster") {
         sessionStorage.setItem("selectedClient", $(this).val());
     }
+
     LoadBranchAsClientwise($("#cmbClientMaster").val());
     LoadSiteComboAsClient($("#cmbClientMaster").val());
 });
 
-
-
 function LoadSiteComboAsClient(cmb) {
+
     $.ajax({
         url: "/EscalationMatrix/LoadSiteComboAsClient",
         type: "GET",
@@ -97,6 +105,7 @@ function LoadSiteComboAsClient(cmb) {
         success: function (response) {
             var ddl = $("#ddlSites");
             ddl.empty();
+
             $.each(response, function (i, item) {
                 ddl.append(
                     $("<option>", {
@@ -113,12 +122,14 @@ function LoadSiteComboAsClient(cmb) {
 }
 
 function LoadEscalationType() {
+
     $.ajax({
         url: "/EscalationMatrix/LoadEscalationType",
         type: "GET",
         success: function (response) {
             var ddl = $("#ddlType");
             ddl.empty();
+
             $.each(response, function (i, item) {
                 ddl.append(
                     $("<option>", {
@@ -145,6 +156,7 @@ $("#cancelBtn").click(function () {
 });
 
 function GetData(srNo) {
+
     $.ajax({
         url: "/EscalationMatrix/getEscalationData",
         type: "GET",
@@ -165,12 +177,12 @@ function GetData(srNo) {
         },
         error: function (xhr, status, error) {
             alert("Unable to get data.");
-            console.log(error);
         }
     });
 }
 
 function save() {
+
     $.ajax({
         url: '/EscalationMatrix/InsertEscalation',
         type: 'POST',

@@ -63,6 +63,7 @@ function loadCard() {
 // LOAD TOTAL SITE COUNT
 // ==========================================
 function loadSite() {
+
     $.ajax({
         url: "/SiteHealth/GetTotalSiteCount",
         type: "GET",
@@ -88,6 +89,7 @@ function Update(srNo) {
 // Load Table
 function loadTable() {
     let table = $('#ListDVRHealthOnTable').DataTable();
+
     $.ajax({
         url: '/SiteHealth/LoadDvrDataClient_site_MultiDVR?t=' + new Date().getTime(),
         type: 'GET',
@@ -108,11 +110,13 @@ function loadTable() {
         },
         success: function (response) {
             tableData = response || [];
+
             // No data
             if (!response || response.length === 0) {
                 table.clear().draw();
                 return;
             }
+
             // ==========================================
             // CREATE TABLE ROWS
             // ==========================================
@@ -122,11 +126,13 @@ function loadTable() {
                 // --------------------------------------
                 let infoIcon
                 let dvrIcon;
+
                 if (item.dvrstatus === "DVR LOGIN SUCCESSFULL") {
                     dvrIcon = '<i class="bi bi-circle-fill text-success" title="DVR Online"></i>';
                 } else {
                     dvrIcon = '<i class="bi bi-circle-fill text-danger" title="DVR Offline"></i>';
                 }
+
                 // --------------------------------------
                 // PANEL STATUS ICON
                 // --------------------------------------
@@ -136,6 +142,7 @@ function loadTable() {
                 } else {
                     panelIcon = '<i class="bi bi-circle-fill text-danger" title="Panel Offline"></i>';
                 }
+
                 // --------------------------------------
                 // HDD STATUS ICON
                 // --------------------------------------
@@ -146,10 +153,12 @@ function loadTable() {
                     hddIcon = '<i class="bi bi-circle-fill text-danger" title="HDD Problem"></i>';
                 }
                 infoIcon = '<a href="javascript:void(0);" class="view-dvr-info" data-dvrip="' + (item.dvrip || '') + '" data-clientsite="' + ($("#clientDropdown").val() || '') + '" data-dvrport="' + (item.dvrport || '') + '" data-sitename="' + (item.location || '') + '" style="text-decoration: underline; color:#0d6efd; cursor:pointer;"> Info </a>';
+
                 // --------------------------------------
                 // ALTERNATE DVR IP
                 // --------------------------------------
                 let alternateDvrIp = item.alternatedvrip == null || item.alternatedvrip === "" ? "-" : item.alternatedvrip;
+
                 // --------------------------------------
                 // RETURN DATATABLE ROW
                 // --------------------------------------
@@ -191,6 +200,7 @@ function loadTable() {
 // Load Table
 function loadTableOff() {
     let table = $('#ListDVRHealthOffTable').DataTable();
+
     $.ajax({
         url: '/SiteHealth/LoadDvrDataOfflineClientSite?t=' + new Date().getTime(),
         type: 'GET',
@@ -209,7 +219,8 @@ function loadTableOff() {
             table.search('').draw();
         },
         success: function (response) {
-            tableDataOff = response || [];
+            tableDataOff = response ||
+
             // No data
             if (!response || response.length === 0) {
                 table.clear().draw();
@@ -224,11 +235,13 @@ function loadTableOff() {
                 // --------------------------------------
                 let infoIcon
                 let dvrIcon;
+
                 if (item.dvrstatus === "DVR LOGIN SUCCESSFULL") {
                     dvrIcon = '<i class="bi bi-circle-fill text-success" title="DVR Online"></i>';
                 } else {
                     dvrIcon = '<i class="bi bi-circle-fill text-danger" title="DVR Offline"></i>';
                 }
+
                 // --------------------------------------
                 // PANEL STATUS ICON
                 // --------------------------------------
@@ -238,6 +251,7 @@ function loadTableOff() {
                 } else {
                     panelIcon = '<i class="bi bi-circle-fill text-danger" title="Panel Offline"></i>';
                 }
+
                 // --------------------------------------
                 // HDD STATUS ICON
                 // --------------------------------------
@@ -248,10 +262,12 @@ function loadTableOff() {
                     hddIcon = '<i class="bi bi-circle-fill text-danger" title="HDD Problem"></i>';
                 }
                 infoIcon = '<a href="javascript:void(0);" class="view-dvr-info" data-dvrip="' + (item.dvrip || '') + '" data-clientsite="' + ($("#clientDropdown").val() || '') + '" data-dvrport="' + (item.dvrport || '') + '" data-sitename="' + (item.location || '') + '" style="text-decoration: underline; color:#0d6efd; cursor:pointer;"> Info </a>';
+
                 // --------------------------------------
                 // ALTERNATE DVR IP
                 // --------------------------------------
                 let alternateDvrIp = item.alternatedvrip == null || item.alternatedvrip === "" ? "-" : item.alternatedvrip;
+
                 // --------------------------------------
                 // RETURN DATATABLE ROW
                 // --------------------------------------
@@ -274,6 +290,7 @@ function loadTableOff() {
                     item.zone || ""
                 ];
             });
+
             // ==========================================
             // BIND DATA TO DATATABLE
             // ==========================================
@@ -300,6 +317,7 @@ $(document).on("click", ".view-dvr-info", function () {
     let sitename = $(this).attr("data-sitename");
     OpenDvrInfo(dvrip, clientSite, dvrport, sitename);
 });
+
 // ==========================================
 // OPEN DVR INFO
 // ==========================================
@@ -311,6 +329,7 @@ function OpenDvrInfo(dvrip, clientSite, dvrport, sitename) {
     let modal = bootstrap.Modal.getOrCreateInstance(modalElement);
     modal.show();
     $("#modalSiteName").text(sitename);
+
     // ==========================================
     // AJAX CALL
     // ==========================================
@@ -331,6 +350,7 @@ function OpenDvrInfo(dvrip, clientSite, dvrport, sitename) {
             if (!response || response.length === 0) {
                 return;
             }
+
             // ==========================================
             // CREATE MODAL TABLE ROWS
             // ==========================================
@@ -342,6 +362,7 @@ function OpenDvrInfo(dvrip, clientSite, dvrport, sitename) {
                     item.daysrec || ""
                 ];
             });
+
             // ==========================================
             // BIND MODAL TABLE
             // ==========================================
@@ -397,6 +418,7 @@ function OpenDvrInfo(dvrip, clientSite, dvrport, sitename) {
 
 // Generate Excel
 $("#excelBtn").click(function () {
+
     if (!tableData || tableData.length === 0) {
         alert("No data available.");
         return;
@@ -411,6 +433,7 @@ $("#excelBtn").click(function () {
         }
         const str = String(value);
         const trimmed = str.trimStart();
+
         if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
             return "'" + str;
         }
@@ -419,8 +442,10 @@ $("#excelBtn").click(function () {
     // Show loading state
     btn.prop("disabled", true);
     btn.html(`<span class="spinner-border spinner-border-sm me-1"></span>Downloading...`);
+
     setTimeout(() => {
         const excelData = tableData.map(item => {
+
             // ==========================================
             // DVR ICON
             // ==========================================
@@ -430,6 +455,7 @@ $("#excelBtn").click(function () {
             } else {
                 dvrIcon = '🔴 Offline';
             }
+
             // ==========================================
             // PANEL ICON
             // ==========================================
@@ -439,6 +465,7 @@ $("#excelBtn").click(function () {
             } else {
                 panelIcon = '🔴 Offline';
             }
+
             // ==========================================
             // HDD ICON
             // ==========================================
@@ -448,10 +475,12 @@ $("#excelBtn").click(function () {
             } else {
                 hddIcon = '🔴 Offline';
             }
+
             // ==========================================
             // ALTERNATE DVR IP
             // ==========================================
             let alternateDvrIp = item.alternatedvrip == null || item.alternatedvrip === "" ? "-" : item.alternatedvrip;
+
             // ==========================================
             // RETURN EXCEL DATA
             // ==========================================
@@ -473,7 +502,9 @@ $("#excelBtn").click(function () {
                 "Zone": sanitizeExcelValue(item.zone)
             };
         });
+
         const worksheet = XLSX.utils.json_to_sheet(excelData);
+
         // Force all worksheet cells to string type
         Object.keys(worksheet).forEach(cell => {
             if (cell.startsWith('!')) {
@@ -481,6 +512,7 @@ $("#excelBtn").click(function () {
             }
             worksheet[cell].t = 's';
         });
+
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, "DRV Online");
         XLSX.writeFile(workbook, `DVROnline_${new Date().toISOString().split('T')[0]}.xlsx`);
@@ -499,6 +531,7 @@ $("#excelBtnOff").click(function () {
     const btn = $(this);
     // Save original HTML
     const originalHtml = btn.html();
+
     // Excel Formula Injection Protection
     function sanitizeExcelValue(value) {
 
@@ -507,26 +540,31 @@ $("#excelBtnOff").click(function () {
         }
         const str = String(value);
         const trimmed = str.trimStart();
+
         if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
             return "'" + str;
         }
         return str;
     }
+
     // Show loading state
     btn.prop("disabled", true);
     btn.html(`<span class="spinner-border spinner-border-sm me-1"></span> Downloading...    `);
+
     setTimeout(() => {
         const excelData = tableDataOff.map(item => {
+
             // ==========================================
             // DVR ICON
             // ==========================================
             let dvrIcon;
-                        if (item.dvrstatus === "DVR LOGIN SUCCESSFULL") {
+            if (item.dvrstatus === "DVR LOGIN SUCCESSFULL") {
                 dvrIcon = '🟢 Online';
             } else {
                 dvrIcon = '🔴 Offline';
             }
-                        // ==========================================
+
+            // ==========================================
             // PANEL ICON
             // ==========================================
             let panelIcon;
@@ -535,6 +573,7 @@ $("#excelBtnOff").click(function () {
             } else {
                 panelIcon = '🔴 Offline';
             }
+
             // ==========================================
             // HDD ICON
             // ==========================================
@@ -544,10 +583,12 @@ $("#excelBtnOff").click(function () {
             } else {
                 hddIcon = '🔴 Offline';
             }
+
             // ==========================================
             // ALTERNATE DVR IP
             // ==========================================
             let alternateDvrIp = item.alternatedvrip == null || item.alternatedvrip === "" ? "-" : item.alternatedvrip;
+
             // ==========================================
             // RETURN EXCEL DATA
             // ==========================================
@@ -569,6 +610,7 @@ $("#excelBtnOff").click(function () {
                 "Zone": sanitizeExcelValue(item.zone)
             };
         });
+
         const worksheet = XLSX.utils.json_to_sheet(excelData);
         // Force all worksheet cells to string type
         Object.keys(worksheet).forEach(cell => {
@@ -577,6 +619,7 @@ $("#excelBtnOff").click(function () {
             }
             worksheet[cell].t = 's';
         });
+
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, "DVROffline");
         XLSX.writeFile(workbook, `DVROffline_${new Date().toISOString().split('T')[0]}.xlsx`);
@@ -588,20 +631,26 @@ $("#excelBtnOff").click(function () {
 
 // Generate Excel
 $("#btnExportCameraExcel").click(function () {
+
     if (!tableDataModal || tableDataModal.length === 0) {
         alert("No data available.");
         return;
     }
+
     const btn = $(this);
     // Save original HTML
     const originalHtml = btn.html();
+
     // Excel Formula Injection Protection
     function sanitizeExcelValue(value) {
+
         if (value === null || value === undefined) {
             return "";
         }
+
         const str = String(value);
         const trimmed = str.trimStart();
+
         if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
             return "'" + str;
         }
@@ -610,6 +659,7 @@ $("#btnExportCameraExcel").click(function () {
     // Show loading state
     btn.prop("disabled", true);
     btn.html(`<span class="spinner-border spinner-border-sm me-1"></span> Downloading...    `);
+
     setTimeout(() => {
         const excelData = tableDataModal.map(item => ({
             "Channel No.": sanitizeExcelValue(item.channelno),
@@ -618,6 +668,7 @@ $("#btnExportCameraExcel").click(function () {
             "Day Difference": sanitizeExcelValue(item.daysrec)
         }));
         const worksheet = XLSX.utils.json_to_sheet(excelData);
+
         // Force all worksheet cells to string type
         Object.keys(worksheet).forEach(cell => {
             if (cell.startsWith('!')) {
@@ -625,6 +676,7 @@ $("#btnExportCameraExcel").click(function () {
             }
             worksheet[cell].t = 's';
         });
+
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, "Info");
         XLSX.writeFile(workbook, `Info_${new Date().toISOString().split('T')[0]}.xlsx`);

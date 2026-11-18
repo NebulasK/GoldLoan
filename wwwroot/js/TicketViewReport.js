@@ -12,9 +12,11 @@ $(document).ready(function () {
     var today = new Date();
     var firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
     var savedClient = sessionStorage.getItem("selectedClient");
+
     if (savedClient) {
         $("#clientDropdown").val(savedClient);
     }
+
     // Set From Date to the 1st of the current month
     $("#fromDate").val(formatDate(firstDayOfMonth));
     // Set To Date to today
@@ -29,22 +31,27 @@ $("#clientDropdown").change(function () {
 $("#showBtn").click(function () {
     var fromDateValue = $("#fromDate").val();
     var toDateValue = $("#toDate").val();
+
     if (fromDateValue === "" || toDateValue === "") {
         alert("Please select both From Date and To Date.");
         return false;
     }
+
     var fromDate = new Date(fromDateValue);
     var toDate = new Date(toDateValue);
+
     if (fromDate > toDate) {
         alert("From Date should be less than or equal to To Date.");
         $("#fromDate").focus();
         return false;
     }
+
     LoadTicketViewReport();
 });
 
 function LoadTicketViewReport() {
     let table = $('#TicketViewReportTable').DataTable();
+
     $.ajax({
         url: '/TicketViewReport/GetLoadTicketViewReportData?t=' + new Date().getTime(),
         type: 'GET',
@@ -70,6 +77,7 @@ function LoadTicketViewReport() {
                 table.clear().draw();
                 return;
             }
+
             if (!response || response.length === 0) {
                 table.clear().draw();
                 return;
@@ -92,6 +100,7 @@ function LoadTicketViewReport() {
         }
     });
 }
+
 function downloadFile(urlToSend, PDFName) {
     var req = new XMLHttpRequest();
     req.open("GET", urlToSend, true);

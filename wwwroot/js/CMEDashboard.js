@@ -6,6 +6,7 @@ let myBarChart = null;
 $(document).ready(function () {
     LoadUser();
     const now = new Date();
+
     const formatDate = (date) => {
         const year = date.getFullYear();
         const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -49,6 +50,7 @@ $("#Show").click(function () {
 // LOAD USER
 // ======================================================
 function LoadUser() {
+
     $.ajax({
         url: "/CMEDashboard/LoadUser",
         type: "GET",
@@ -72,6 +74,7 @@ function LoadUser() {
 
 // Load Table
 function loadTable() {
+
     $.ajax({
         url: '/CMEDashboard/GetCMEReport_CMEDashboard?t=' + new Date().getTime(),
         type: 'GET',
@@ -103,21 +106,26 @@ function loadTable() {
             $('#box4-value').text(totalUsers);
             // Get canvas
             const canvas = document.getElementById('myBarChart');
+
             if (!canvas) {
                 console.error('Canvas #myBarChart not found.');
                 return;
             }
+
             // IMPORTANT:
             // Destroy existing Chart.js instance
             if (myBarChart) {
                 myBarChart.destroy();
                 myBarChart = null;
             }
+
             // Also check if Chart.js already has a chart
             const existingChart = Chart.getChart(canvas);
+
             if (existingChart) {
                 existingChart.destroy();
             }
+
             // Create new chart
             const ctx = canvas.getContext('2d');
             myBarChart = new Chart(ctx, {

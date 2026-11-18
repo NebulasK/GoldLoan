@@ -28,6 +28,7 @@
     // =====================================================
     $("#saveBtn").click(function () {
         var mode = sessionStorage.getItem("Mode");
+
         if (mode === "Edit") {
             UpdateRole();
         }
@@ -41,6 +42,7 @@
    LOAD ROLE MENU
    ========================================================= */
 function LoadRoleMenu(callback) {
+
     $.ajax({
         url: "/RoleList/GetRoleMenu",
         type: "GET",
@@ -146,6 +148,7 @@ function escapeHtml(value) {
    LOAD ROLE FOR EDIT
    ========================================================= */
 function LoadRole(code) {
+
     if (!code) {
         return;
     }
@@ -203,8 +206,7 @@ function LoadRole(code) {
                 if (checkbox.length > 0) {
                     checkbox.prop("checked", true);
                 }
-            }
-            );
+            });
         },
         error: function (xhr, status, error) {
             alert("Failed to load role details.");

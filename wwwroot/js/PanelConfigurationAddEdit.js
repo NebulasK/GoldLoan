@@ -18,7 +18,6 @@ $(document).ready(function () {
     const panelid = params.get("PanelID");
     const SiteName = params.get("SiteName");
     const paneltype1 = params.get("paneltype");
-
     editUserCode = sessionStorage.getItem("EditUserCode");
 
     if (editUserCode) {
@@ -31,12 +30,10 @@ $(document).ready(function () {
         }
     }
 
-
-
     Promise.all([loadBranchCode(), loadPanelModel(), loadPanelType()]).then(function () {
+
         // This code will execute ONLY after all 4 functions are completed
         if (editUserCode == "" || editUserCode == null) {
-
             // Enable fields
             $("#clientDropdown").prop("disabled", false);
             $("#panelModelDropdown").prop("disabled", false);
@@ -57,10 +54,9 @@ $(document).ready(function () {
             // This will execute after all dropdown loading functions
             LoadShowList(client, panelModel, paneltype1, panelid);
         }
-    })
-        .catch(function (error) {
-            console.error("Dropdown loading error:", error);
-        });
+    }).catch(function (error) {
+        console.error("Dropdown loading error:", error);
+    });
 });
 
 // ======================================================
@@ -86,6 +82,7 @@ $("#saveBtn").click(function () {
 // ======================================================
 $("#branchCodeDropdown").change(function () {
     var branchCode = $(this).val();
+
     if (!branchCode) {
         $("#txtSiteName").val("");
         return;
@@ -159,6 +156,7 @@ function loadPanelModel() {
                     })
                 );
             });
+
             if (editUserCode) {
                 const params = new URLSearchParams(window.location.search);
                 const panelModel = params.get("PanelModelCode");
@@ -174,6 +172,7 @@ function loadPanelModel() {
 // LOAD PANEL TYPE
 // ======================================================
 function loadPanelType() {
+
     $.ajax({
         url: "/PanelConfiguration/GetListPanelTypePanelConfiguration",
         type: "GET",
@@ -188,6 +187,7 @@ function loadPanelType() {
                     })
                 );
             });
+
             if (editUserCode) {
                 const params = new URLSearchParams(window.location.search);
                 const paneltype1 = params.get("paneltype");
@@ -208,9 +208,11 @@ function loadBranchCode() {
         type: "GET",
         data: {
             clientCode: $("#clientDropdown").val()
-        }, success: function (response) {
+        },
+        success: function (response) {
             var ddl = $("#branchCodeDropdown");
             ddl.empty();
+
             $.each(response, function (i, item) {
                 ddl.append(
                     $("<option>", {
@@ -231,14 +233,17 @@ function loadBranchCode() {
 // LOAD Panel ID
 // ======================================================
 function loadPanelId() {
+
     $.ajax({
         url: "/PanelConfiguration/LoadPanelIDComboAsClient",
         type: "GET",
         data: {
             clientCode: $("#clientDropdown").val()
-        }, success: function (response) {
+        },
+        success: function (response) {
             var ddl = $("#PanelIdDropdown");
             ddl.empty();
+
             $.each(response, function (i, item) {
                 ddl.append(
                     $("<option>", {
@@ -247,6 +252,7 @@ function loadPanelId() {
                     })
                 );
             });
+
             if (editUserCode) {
                 const params = new URLSearchParams(window.location.search);
                 const panelid = params.get("PanelID");
@@ -263,6 +269,7 @@ function loadPanelId() {
 // ======================================================
 function LoadShowList(clientCode, panelModel, panelType, PanelID) {
     let table = $("#PanelConfigTable").DataTable();
+
     $.ajax({
         url: "/PanelConfiguration/GetShowPanelConfiguration?t=" + new Date().getTime(),
         type: "GET",
@@ -447,10 +454,12 @@ function SaveRow(srno) {
             rowIndex = this.index();
         }
     });
+
     if (rowIndex === -1) {
         alert("Row not found.");
         return;
     }
+
     let rowNode = table.row(rowIndex).node();
     // ==================================================
     // GET VALUES
@@ -482,9 +491,11 @@ function SaveRow(srno) {
     // ==================================================
 
     CheckAlarmCodeIsUniqueEdit(srno, $("#clientDropdown").val(), $("#panelModelDropdown option:selected").text(), $("#panelTypeDropdown").val(), alarmCode, $("#PanelIdDropdown").val());
+
     if (AlarmCodeCheck == 1) {
         alert("Alarm Code already exsists.");
     } else {
+
         $.ajax({
             url: "/PanelConfiguration/UpdateAlarmMasterDetailPanel",
             type: "POST",
@@ -498,7 +509,8 @@ function SaveRow(srno) {
                 IsCritical: isCritical,
                 IsMotion: isMotion,
                 SendMail: sendMail
-            }, success: function (res) {
+            },
+            success: function (res) {
                 if (res.success) {
                     alert(res.message);
                     // Reload table
@@ -532,19 +544,23 @@ function escapeHtml(value) {
 // EXCEL EXPORT
 // ======================================================
 $("#excelBtn").click(function () {
+
     if (!tableData || tableData.length === 0) {
         alert("No data available.");
         return;
     }
     const btn = $(this);
     const originalHtml = btn.html();
+
     // Excel Formula Injection Protection
     function sanitizeExcelValue(value) {
+
         if (value === null || value === undefined) {
             return "";
         }
         const str = String(value);
         const trimmed = str.trimStart();
+
         if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
             return "'" + str;
         }
@@ -568,6 +584,7 @@ $("#excelBtn").click(function () {
             };
         });
         const worksheet = XLSX.utils.json_to_sheet(excelData);
+
         // Force all worksheet cells to string type
         Object.keys(worksheet).forEach(function (cell) {
             if (cell.startsWith("!")) {
@@ -575,6 +592,7 @@ $("#excelBtn").click(function () {
             }
             worksheet[cell].t = "s";
         });
+
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, "Zone Configuration Data List");
         XLSX.writeFile(workbook, "PanelConfigurationData_" + new Date().toISOString().split("T")[0] + ".xlsx");
@@ -588,16 +606,13 @@ $("#excelBtn").click(function () {
 // SAVE AND UPDATE
 // ======================================================
 function AddEditPanelConfiguration() {
-
     var AlarmCode = $("#txtAlarmCode").val();
 
     if (AlarmCode == "") {
         alert("Please Enter Alarm Code.");
         $("#txtAlarmCode").focus();
         return;
-
     } else {
-
         CheckAlarmCodeIsUnique($("#clientDropdown").val(), $("#panelModelDropdown option:selected").text(), $("#panelTypeDropdown").val(), $("#txtAlarmCode").val(), $("#PanelIdDropdown").val());
 
         if (AlarmCodeCheck == 1) {
@@ -624,7 +639,7 @@ function AddEditPanelConfiguration() {
                     Header: Header,
                     ClientSite: $("#clientDropdown").val(),
                     PanelModel: $("#panelModelDropdown").val(),
-                    PanelModelText:$("#panelModelDropdown option:selected").text(),
+                    PanelModelText: $("#panelModelDropdown option:selected").text(),
                     PanelType: $("#panelTypeDropdown").val(),
                     Alarm_Code: $("#txtAlarmCode").val(),
                     Alarm_Name: $("#txtAlarmName").val(),
@@ -636,7 +651,8 @@ function AddEditPanelConfiguration() {
                     SendMail: $("#notifyEmailDropdown").val(),
                     editUserCode: editUserCode,
                     PanelID: $("#PanelIdDropdown").val()
-                }, success: function (res) {
+                },
+                success: function (res) {
                     if (res.success) {
                         alert(res.message);
                         window.location.href = "/PanelConfiguration/PanelConfiguration?t=" + new Date().getTime();
@@ -645,7 +661,6 @@ function AddEditPanelConfiguration() {
                         alert(res.message);
                     }
                 }, error: function (xhr) {
-                    console.log(xhr.responseText);
                     alert("Something went wrong.");
                     $("#txtAlarmCode").focus();
                 }
@@ -656,6 +671,7 @@ function AddEditPanelConfiguration() {
 
 function CheckAlarmCodeIsUnique(ClientSite, PanelModelText, PanelType, Alarm_code, PanelID) {
     AlarmCodeCheck = 0;
+
     $.ajax({
         type: "POST",
         url: "/PanelConfiguration/CheckAlarmCodeIsUniquePanel",
@@ -688,6 +704,7 @@ function CheckAlarmCodeIsUnique(ClientSite, PanelModelText, PanelType, Alarm_cod
 
 function CheckAlarmCodeIsUniqueEdit(RecordNo, ClientSite, PanelModelText, PanelType, Alarm_code, PanelID) {
     var AlarmCodeCheck = 0;
+
     $.ajax({
         type: "POST",
         url: "/PanelConfiguration/CheckAlarmCodeIsUniqueEditPanel",
@@ -736,16 +753,13 @@ function CheckHeaderUniquePanel(ClientSite, PanelModel, PanelType, PanelID) {
         dataType: "json",
         async: false,
         cache: false,
-
         success: function (data) {
             HeaderCheck = parseInt(data.value, 10);
         },
-
         error: function (xhr, status, error) {
             console.error("Header check failed:", error);
             HeaderCheck = -1;
         }
     });
-
     return HeaderCheck;
 }

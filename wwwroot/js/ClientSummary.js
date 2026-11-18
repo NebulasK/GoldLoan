@@ -5,6 +5,7 @@
 });
 
 function loadClientSummaryData(clientCode) {
+
     $.ajax({
         url: '/ClientSummary/GetClientSummaryCountData',
         type: 'GET',

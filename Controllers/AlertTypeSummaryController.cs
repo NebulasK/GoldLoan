@@ -19,22 +19,17 @@ namespace ICMS.Controllers
             return View("~/Views/CMEDashboard/AlertTypeSummary.cshtml");
         }
 
-
         [HttpGet]
         public JsonResult GetAlertSummary(string StartDate)
         {
             var data = new List<object>();
-
             string conStr = _configuration.GetConnectionString("CAMSConnection");
-
             using (SqlConnection con = new SqlConnection(conStr))
             using (SqlCommand cmd = new SqlCommand("GetAlertSummary", con))
             {
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@StartDate", StartDate);
-
                 con.Open();
-
                 using (SqlDataReader rdr = cmd.ExecuteReader())
                 {
                     while (rdr.Read())
@@ -46,7 +41,6 @@ namespace ICMS.Controllers
                         });
                     }
                 }
-
             }
             return Json(data);
         }

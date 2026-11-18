@@ -35,6 +35,7 @@ $(document).ready(function () {
     loadDVRModel();
     loadType();
     updateUI();
+
     if (editUserCode) {
         $("#saveBtn").html('<i class="bi bi-save"></i> Update');
         $("#subaddBtn").hide();
@@ -43,6 +44,7 @@ $(document).ready(function () {
         $("#saveBtn").html('<i class="bi bi-save"></i> Save');
         $("#subaddBtn").show();
     }
+
     if (editUserCode != null) {
         getloadforupdate(editUserCode);
     }
@@ -52,6 +54,7 @@ $(document).ready(function () {
 // LOAD State
 // ======================================================
 function loadState() {
+
     $.ajax({
         url: "/Site/GetListState",
         type: "GET",
@@ -77,6 +80,7 @@ function loadState() {
 // LOAD Service Engineer
 // ======================================================
 function loadServiceEngineer() {
+
     $.ajax({
         url: "/Site/GetListServiceEngineer",
         type: "GET",
@@ -102,6 +106,7 @@ function loadServiceEngineer() {
 // LOAD Panel Type
 // ======================================================
 function loadPanelType() {
+
     $.ajax({
         url: "/Site/GetListPanelType",
         type: "GET",
@@ -127,6 +132,7 @@ function loadPanelType() {
 // LOAD DVR Model
 // ======================================================
 function loadDVRModel() {
+
     $.ajax({
         url: "/Site/GetListDVRModel",
         type: "GET",
@@ -160,6 +166,7 @@ function loadDVRModel() {
 // LOAD Type
 // ======================================================
 function loadType() {
+
     $.ajax({
         url: "/Site/GetListType",
         type: "GET",
@@ -186,6 +193,7 @@ function loadType() {
 // ======================================================
 function isNumberKey(evt) {
     var charCode = (evt.which) ? evt.which : event.keyCode
+
     if (charCode > 31 && (charCode < 48 || charCode > 57))
         return false;
     return true;
@@ -195,6 +203,7 @@ function isNumberKey(evt) {
 // Check Branch Code is Unique
 // ======================================================
 function CheckBranchCodeIsUnique() {
+
     $.ajax({
         url: "/Site/CheckBranchCodeIsUnique",
         type: "GET",
@@ -215,6 +224,7 @@ function CheckBranchCodeIsUnique() {
 // Check Dvr IP Is Unique
 // ======================================================
 function CheckDvrIPIsUnique() {
+
     $.ajax({
         url: "/Site/CheckDvrIPIsUnique",
         type: "GET",
@@ -234,6 +244,7 @@ function CheckDvrIPIsUnique() {
 // Check Panel IP Is Unique
 // ======================================================
 function CheckPanelIPIsUnique() {
+
     $.ajax({
         url: "/Site/CheckPanelIPIsUnique",
         type: "GET",
@@ -255,6 +266,7 @@ function CheckPanelIPIsUnique() {
 function CheckDVRIP_PORT_IsUnique() {
 
     $("#txtDVRIPchild").val(), $("#txtDVRPortchild").val();
+
     $.ajax({
         url: "/Site/CheckDVRIP_PORT_IsUnique",
         type: "GET",
@@ -272,6 +284,7 @@ function CheckDVRIP_PORT_IsUnique() {
 }
 
 function CheckDVRIP_PORT_IsUnique(DvrIP, DvrPort) {
+
     $.ajax({
         url: "/Site/CheckDVRIP_PORT_IsUnique",
         type: "GET",
@@ -292,6 +305,7 @@ function CheckDVRIP_PORT_IsUnique(DvrIP, DvrPort) {
 //  If client has_panel =0 then skip validation for PanelID, panelport,paneltype, alternate panelip
 // ============================================================================================================
 function ClientHasPanel() {
+
     $.ajax({
         url: "/Site/ClientHasPanel",
         type: "GET",
@@ -315,6 +329,7 @@ function ClientHasPanel() {
 // ============================================================================================================
 function validateForm() {
     formValidated = false;
+
     // Client
     var ddlClient = $("#ddlClient").val();
     if (ddlClient == 0) {
@@ -324,6 +339,7 @@ function validateForm() {
     }
     // Check whether client has panel
     ClientHasPanel();
+
     // Status
     var undermain = $("#cmbStatus").val();
     if (undermain == "Select") {
@@ -331,6 +347,7 @@ function validateForm() {
         $("#cmbStatus").focus();
         return false;
     }
+
     // Site Name
     var site = $("#txtSiteName").val();
     if (site == "") {
@@ -338,6 +355,7 @@ function validateForm() {
         $("#txtSiteName").focus();
         return false;
     }
+
     // Branch Code
     var BranchCode = $("#BranchCode").val();
     if (BranchCode != "") {
@@ -347,6 +365,7 @@ function validateForm() {
             return false;
         }
     }
+
     // Address
     var address = $("#txtAddress").val();
     if (address == "") {
@@ -354,6 +373,7 @@ function validateForm() {
         $("#txtAddress").focus();
         return false;
     }
+
     // State
     var ddlstate = $("#state").val();
     if (ddlstate == 0) {
@@ -361,6 +381,7 @@ function validateForm() {
         $("#txtAddress").focus();
         return false;
     }
+
     // DVR Model
     var ddldvrmodel = $("#dVRModel").val();
     if (ddldvrmodel == "") {
@@ -368,6 +389,7 @@ function validateForm() {
         $("#dVRModel").focus();
         return false;
     }
+
     // DVR IP
     var dvrip = $("#txtDVRIP").val();
     var dvripCheck = /^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(dvrip);
@@ -376,11 +398,13 @@ function validateForm() {
         $("#txtDVRIP").focus();
         return false;
     }
+
     if (!dvripCheck) {
         alert("Enter Correct DVR IP");
         $("#txtDVRIP").focus();
         return false;
     }
+
     // DVR Port
     var DvrPort = $("#txtDVRPort").val();
     if (DvrPort == "") {
@@ -388,12 +412,14 @@ function validateForm() {
         $("#txtDVRPort").focus();
         return false;
     }
+
     // DVR IP + Port uniqueness
     if (dvrPortResponse == 1) {
         alert("DVR IP , DVR PORT already exists.");
         $("#txtDVRIP").focus();
         return false;
     }
+
     // Number of cameras
     var ddldvr = $("#dVRChannels").val();
     if (ddldvr == 0) {
@@ -401,6 +427,7 @@ function validateForm() {
         $("#dVRChannels").focus();
         return false;
     }
+
     // Username
     var username = $("#txtDVRUserName").val();
     if ($.trim(username) == "") {
@@ -408,6 +435,7 @@ function validateForm() {
         $("#txtDVRUserName").focus();
         return false;
     }
+
     // Password
     var password = $("#txtPassword").val();
     if ($.trim(password) == "") {
@@ -415,6 +443,7 @@ function validateForm() {
         $("#txtPassword").focus();
         return false;
     }
+
     // Number of cameras / DVR Channels
     var ddldvr = $("#dVRChannels").val();
     if (ddldvr == null || ddldvr == "" || ddldvr == "0") {
@@ -422,16 +451,20 @@ function validateForm() {
         $("#dVRChannels").focus();
         return false;
     }
+
     ddldvr = parseInt(ddldvr, 10);
+
     // Panel validation
     if (globalHasPanel != 0) {
         // Panel ID
         var PanelID = $("#txtPanelID").val();
+
         if ($.trim(PanelID) == "") {
             alert("Enter Panel ID");
             $("#txtPanelID").focus();
             return false;
         }
+
         // Panel IP
         var panelip = $("#txtPanelIP").val();
         if ($.trim(panelip) == "") {
@@ -439,12 +472,14 @@ function validateForm() {
             $("#txtPanelIP").focus();
             return false;
         }
+
         var panelIdCheck = /^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(panelip);
         if (!panelIdCheck) {
             alert("Enter Correct PanelIP");
             $("#txtPanelIP").focus();
             return false;
         }
+
         // Panel IP uniqueness
         if (PanelIPCheck == 1) {
             alert("Panel IP already exists.");
@@ -452,6 +487,7 @@ function validateForm() {
             return false;
         }
     }
+
     // Alternate DVR IP
     var altdvr = $("#txtAlternateDVRIP").val();
     var altdvrCheck = /^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(altdvr);
@@ -460,16 +496,19 @@ function validateForm() {
         $("#txtAlternateDVRIP").focus();
         return false;
     }
+
     // Alternate Panel IP
     if (globalHasPanel != 0) {
         var altpanel = $("#txtAlternatePanelIP").val();
         var altpanelCheck = /^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(altpanel);
+
         if (!altpanelCheck && $.trim(altpanel) != "") {
             alert("You have entered an invalid Alternate Panel IP address!");
             $("#txtAlternatePanelIP").focus();
             return false;
         }
     }
+
     // Door Camera
     var DoorCamera1 = $("#txtDoorFacing").val();
     if ($.trim(DoorCamera1) == "") {
@@ -477,6 +516,7 @@ function validateForm() {
         $("#txtDoorFacing").focus();
         return false;
     }
+
     // Active Channels
     var Activechannels = $("#txtActiveChannel").val();
     if ($.trim(Activechannels) == "") {
@@ -484,17 +524,20 @@ function validateForm() {
         $("#txtActiveChannel").focus();
         return false;
     }
+
     Activechannels = parseInt(Activechannels, 10);
     if (isNaN(Activechannels) || Activechannels <= 0) {
         alert("Enter valid Activechannels");
         $("#txtActiveChannel").focus();
         return false;
     }
+
     if (Activechannels > ddldvr) {
         alert("Activechannels should be less or equal to DVR channels");
         $("#txtActiveChannel").focus();
         return false;
     }
+
     // Email validation
     var emailList = $("#txtEmail").val();
     var emails = emailList.replace(/\s/g, "").split(",");
@@ -508,8 +551,10 @@ function validateForm() {
             }
         }
     }
+
     // Panel specific validation
     if (globalHasPanel != 0) {
+
         // Panel Type
         var cmbPanelType = $("#panelType").val();
         if (cmbPanelType == 0 || cmbPanelType == "") {
@@ -517,6 +562,7 @@ function validateForm() {
             $("#panelType").focus();
             return false;
         }
+
         // Panel Port
         var PanelPort = $("#txtPanelPort").val();
         if ($.trim(PanelPort) == "") {
@@ -524,6 +570,7 @@ function validateForm() {
             $("#txtPanelPort").focus();
             return false;
         }
+
         // Type
         var cmbPanelTypeATMBRANCH = $("#type").val();
         if (cmbPanelTypeATMBRANCH == 0 || cmbPanelTypeATMBRANCH == "") {
@@ -531,6 +578,7 @@ function validateForm() {
             $("#type").focus();
             return false;
         }
+
         // Alarm Template
         var alarmTemplate = $("#AlarmTemplate").val();
         if (alarmTemplate == 0 || alarmTemplate == "") {
@@ -539,12 +587,14 @@ function validateForm() {
             return false;
         }
     }
+
     // Camera selection
     var NoOfCheckedCamera = GetNoOfCheckedCamera();
     if (NoOfCheckedCamera == 0) {
         alert("Please select Camera");
         return false;
     }
+
     // Digital channels
     if (globalHasPanel == 0) {
         if (($("#txtDigitalChannel").val() == 0 || $("#txtDigitalChannel").val() == "") && $("#dVRModel").find("option:selected").text() == "Hikvision") {
@@ -557,9 +607,11 @@ function validateForm() {
 
 function GetNoOfCheckedCamera() {
     var selected = [];
+
     $("#cameraGrid .camera-item.selected").each(function () {
         selected.push($(this).data("id"));
     });
+
     $("#txtActiveChannel").val(selected.length);
     return selected.length;
 }
@@ -578,6 +630,7 @@ cameraItems.forEach(function (item) {
    TOGGLE CAMERA
 ===================================================== */
 function toggleCamera(cameraId) {
+
     if (selectedCameras.has(cameraId)) {
         selectedCameras.delete(cameraId);
     } else {
@@ -597,11 +650,13 @@ function updateUI() {
         var checkbox = item.querySelector(".camera-checkbox");
         var statusDot = item.querySelector(".status-dot");
         var statusText = item.querySelector(".camera-status span:last-child");
+
         // ============================================
         // ENABLED CHANNELS
         // ============================================
         if (cameraId <= dvrChannels) {
             checkbox.disabled = false;
+
             // Selected
             if (selectedCameras.has(cameraId)) {
                 checkbox.checked = true;
@@ -653,6 +708,7 @@ $("#dVRChannels").change(function () {
     var channelCount = parseInt($(this).val()) || 0;
     // Clear previous selection
     selectedCameras.clear();
+
     // Select channels 1 to selected count
     for (var i = 1; i <= channelCount; i++) {
         selectedCameras.add(i);
@@ -666,6 +722,7 @@ $("#dVRChannels").change(function () {
 // ======================================================
 $("#togglePassword").click(function () {
     var password = $("#txtPassword");
+
     if (password.attr("type") === "password") {
         password.attr("type", "text");
         $(this).find("i").removeClass("bi-eye").addClass("bi-eye-slash");
@@ -677,6 +734,7 @@ $("#togglePassword").click(function () {
 
 $("#togglePasswordChild").click(function () {
     var password = $("#txtPasswordchild");
+
     if (password.attr("type") === "password") {
         password.attr("type", "text");
         $(this).find("i").removeClass("bi-eye").addClass("bi-eye-slash");
@@ -696,18 +754,21 @@ $("#addBtn").click(function () {
         $("#txtDVRNamechild").focus();
         return false;
     }
+
     // DVR Model
     if ($("#dVRModelchild").val() == "") {
         alert("Enter DVR Model");
         $("#dVRModelchild").focus();
         return false;
     }
+
     // DVR IP
     if ($("#txtDVRIPchild").val() == "") {
         alert("Enter DVR IP");
         $("#txtDVRIPchild").focus();
         return false;
     }
+
     var dvrip = $("#txtDVRIPchild").val();
     var dvripCheck = /^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(dvrip);
     if (dvripCheck == false) {
@@ -715,42 +776,50 @@ $("#addBtn").click(function () {
         $("#txtDVRIPchild").focus();
         return false;
     }
+
     // DVR Port
     if ($("#txtDVRPortchild").val() == "") {
         alert("Enter DVR Port");
         $("#txtDVRPortchild").focus();
         return false;
     }
+
     // DVR User Name  
     if ($("#txtDVRUserNamechild").val() == "") {
         alert("Enter DVR User Name");
         $("#txtDVRUserNamechild").focus();
         return false;
     }
+
     // Password
     if ($("#txtPasswordchild").val() == "") {
         alert("Enter Password");
         $("#txtPasswordchild").focus();
         return false;
     }
+
     // DVR Channels
     if ($("#dVRChannelschild").val() == "") {
         alert("Enter DVR Channels");
         $("#dVRChannelschild").focus();
         return false;
     }
+
     if ($("#txtLiveCamerachild").val() == "0" || $("#txtLiveCamerachild").val() == "") {
         alert("Please Enter Live Cameras");
         $("#txtLiveCamerachild").focus();
         return false;
     }
+
     CheckDVRIP_PORT_IsUnique($("#txtDVRIPchild").val(), $("#txtDVRPortchild").val());
     UniqueDVRDataAll();
+
     if (DvrIPPortCheck == 1) {
         alert("DVR IP , DVR PORT already exists.");
         $("#txtDVRIPchild").focus();
         return false;
     }
+
     var dvrName = $("#txtDVRNamechild").val().trim();
     var dvrModel = $("#dVRModelchild").val();
     var dvrModelText = $("#dVRModelchild option:selected").text().trim();
@@ -793,6 +862,7 @@ $("#subaddBtn").click(function () {
     if (isDVRAdding) {
         return false;
     }
+
     isDVRAdding = true;
     // DVR Name
     if ($("#txtDVRName").val() == "") {
@@ -800,18 +870,21 @@ $("#subaddBtn").click(function () {
         $("#txtDVRName").focus();
         return false;
     }
+
     // DVR Model
     if ($("#dVRModel").val() == "") {
         alert("Enter DVR Model");
         $("#dVRModel").focus();
         return false;
     }
+
     // DVR IP
     if ($("#txtDVRIP").val() == "") {
         alert("Enter DVR IP");
         $("#txtDVRIP").focus();
         return false;
     }
+
     var dvrip = $("#txtDVRIP").val();
     var dvripCheck = /^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(dvrip);
     if (dvripCheck == false) {
@@ -819,37 +892,44 @@ $("#subaddBtn").click(function () {
         $("#txtDVRIP").focus();
         return false;
     }
+
     // DVR Port
     if ($("#txtDVRPort").val() == "") {
         alert("Enter DVR Port");
         $("#txtDVRPort").focus();
         return false;
     }
+
     // DVR User Name  
     if ($("#txtDVRUserName").val() == "") {
         alert("Enter DVR User Name");
         $("#txtDVRUserName").focus();
         return false;
     }
+
     // Password
     if ($("#txtPassword").val() == "") {
         alert("Enter Password");
         $("#txtPassword").focus();
         return false;
     }
+
     // DVR Channels
     if ($("#dVRChannels").val() == "") {
         alert("Enter DVR Channels");
         $("#dVRChannels").focus();
         return false;
     }
+
     if ($("#txtLiveCamera").val() == "0" || $("#txtLiveCamera").val() == "") {
         alert("Please Enter Live Cameras");
         $("#txtLiveCamera").focus();
         return false;
     }
+
     CheckDVRIP_PORT_IsUnique($("#txtDVRIP").val(), $("#txtDVRPort").val());
     UniqueDVRDataAll();
+
     if (DvrIPPortCheck == 1) {
         alert("DVR IP , DVR PORT already exists.");
         $("#txtDVRIP").focus();
@@ -885,11 +965,13 @@ $("#subaddBtn").click(function () {
     renderDVRTable();
     // Clear form
     clearDVRForm();
+
     // Allow next click after successful completion
     if (dvrList.length > 1) {
         isDVRAdding = false;
     }
 });
+
 // ======================================================
 //  Render Table
 // ======================================================
@@ -950,24 +1032,28 @@ $(document).on("click", ".editDVR", function () {
 //  Update DVR Details
 // ======================================================
 $("#updateBtn").click(function () {
+
     // DVR Name
     if ($("#txtDVRNamechild").val() == "") {
         alert("Enter DVR Name");
         $("#txtDVRNamechild").focus();
         return false;
     }
+
     // DVR Model
     if ($("#dVRModelchild").val() == "") {
         alert("Enter DVR Model");
         $("#dVRModelchild").focus();
         return false;
     }
+
     // DVR IP
     if ($("#txtDVRIPchild").val() == "") {
         alert("Enter DVR IP");
         $("#txtDVRIPchild").val();
         return false;
     }
+
     var dvrip = $("#txtDVRIPchild").val();
     var dvripCheck = /^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(dvrip);
     if (dvripCheck == false) {
@@ -975,41 +1061,48 @@ $("#updateBtn").click(function () {
         $("#txtDVRIPchild").focus();
         return false;
     }
+
     // DVR Port
     if ($("#txtDVRPortchild").val() == "") {
         alert("Enter DVR Port");
         $("#txtDVRPortchild").focus();
         return false;
     }
+
     // DVR User Name  
     if ($("#txtDVRUserNamechild").val() == "") {
         alert("Enter DVR User Name");
         $("#txtDVRUserNamechild").focus();
         return false;
     }
+
     // Password
     if ($("#txtPasswordchild").val() == "") {
         alert("Enter Password");
         $("#txtPasswordchild").focus();
         return false;
     }
+
     // DVR Channels
     if ($("#dVRChannelschild").val() == "") {
         alert("Enter DVR Channels");
         $("#dVRChannelschild").focus();
         return false;
     }
+
     if ($("#txtLiveCamerachild").val() == "0" || $("#txtLiveCamerachild").val() == "") {
         alert("Please Enter Live Cameras");
         $("#txtLiveCamerachild").focus();
         return false;
     }
+
     CheckDVRIP_PORT_IsUnique($("#txtDVRIPchild").val(), $("#txtDVRPortchild").val());
     if (DvrIPPortCheck == 1) {
         alert("DVR IP , DVR PORT already exists.");
         $("#txtDVRIPchild").focus();
         return false;
     }
+
     // Create updated object
     var dvr = {
         dvrName: $("#txtDVRNamechild").val().trim(),
@@ -1024,6 +1117,7 @@ $("#updateBtn").click(function () {
         digitalChannel: $("#txtDigitalChannelchild").val().trim(),
         liveCamera: $("#txtLiveCamerachild").val().trim()
     };
+
     // Update array
     dvrList[editDVRIndex] = dvr;
     // Refresh table
@@ -1078,6 +1172,7 @@ $('#dVRModel').change(function () {
     var selectedvalue = $(this).val();
     var $port = selectedvalue;
     $("#txtDVRPort").val($port);
+
     if (selectedText == 'Hikvision') {
         $("#txtDigitalChannel").val(2);
         $("#txtDigitalChannel").attr("disabled", false);
@@ -1160,6 +1255,7 @@ function Save() {
     if (formValidated != true) {
         return false;
     }
+
     // =====================================================
     // SELECTED CHECKBOXES
     // =====================================================
@@ -1167,6 +1263,7 @@ function Save() {
     $("input[name=checkbox]:checked").each(function () {
         selected.push(this.value);
     });
+
     // =====================================================
     // SELECTED CAMERAS
     // =====================================================
@@ -1176,6 +1273,7 @@ function Save() {
             selectedCameras.push($(this).data("id"));
         }
     });
+
     var selectedCameraValue = selectedCameras.join(",");
     // =====================================================
     // MAIN PANEL OBJECT
@@ -1253,13 +1351,6 @@ function Save() {
         SiteID2: $("#txtSiteID2").val(),
         ServiceEngineerID: $("#ServiceEngineer option:selected").val()
     };
-
-    // =====================================================
-    // DEBUG PROJECT VALUES
-    // =====================================================
-    console.log("ProjectCoordinator:", obj1.ProjectCoordinator);
-    console.log("ProjectLead:", obj1.ProjectLead);
-    console.log("ProjectManager:", obj1.ProjectManager);
 
     // =====================================================
     // PANEL WITHOUT PANEL
@@ -1416,12 +1507,6 @@ function Save() {
     };
 
     // =====================================================
-    // DEBUG FINAL JSON
-    // =====================================================
-    console.log("FINAL POST DATA:");
-    console.log(JSON.stringify(postData, null, 2));
-
-    // =====================================================
     // AJAX
     // =====================================================
     $.ajax({
@@ -1439,8 +1524,6 @@ function Save() {
             }
         },
         error: function (xhr, status, error) {
-            console.error(xhr.responseText);
-            alert("Error while saving panel.\n" + xhr.responseText);
             alert("Error while saving panel.\n" + xhr.responseText);
         }
     });
@@ -1477,6 +1560,7 @@ function UniqueDVRDataAll() {
 }
 
 function UniqueDVRDataCheckDB() {
+
     for (var i = 0; i < dvrList.length; i++) {
         var ip = dvrList[i].dvrIP ?? dvrList[i].dvrip ?? "";;
         var port = dvrList[i].dvrPort ?? dvrList[i].dvrport ?? "";
@@ -1508,6 +1592,7 @@ $("#cancelBtn").click(function () {
 // Check DVR IP PORT Is Unique
 // ======================================================
 function CheckBranchCodeIsUniqueEdit() {
+
     $.ajax({
         url: "/Site/CheckBranchCodeIsUniqueEdit",
         type: "GET",
@@ -1529,6 +1614,7 @@ function CheckBranchCodeIsUniqueEdit() {
 // Check Panel IP Is Unique
 // ======================================================
 function CheckPanelIPIsUniqueEdit() {
+
     $.ajax({
         url: "/Site/CheckPanelIPIsUniqueEdit",
         type: "GET",
@@ -1546,6 +1632,7 @@ function CheckPanelIPIsUniqueEdit() {
 }
 
 function getloadforupdate() {
+
     $.ajax({
         url: "/Site/getloadforupdate",
         type: "GET",
@@ -1623,6 +1710,7 @@ function getloadforupdate() {
             applyLiveCameras(siteData.livecameras);
             var tbody = $('#dvrTableBody');
             tbody.empty();
+
             if (!dvrList || dvrList.length === 0) {
                 tbody.append(`
                     <tr>
@@ -1633,6 +1721,7 @@ function getloadforupdate() {
                 `);
                 return;
             }
+
             $.each(dvrList, function (index, dvr) {
                 var row = `
                     <tr data-index="${index}">                                 
@@ -1673,6 +1762,7 @@ function getloadforupdate() {
 function applyLiveCameras(LiveCameras) {
     // Convert "1,2,3,4" -> [1, 2, 3, 4]
     var liveCameraIds = [];
+
     if (typeof LiveCameras === "string") {
         liveCameraIds = LiveCameras.split(",").map(function (id) {
             return Number(id.trim());
@@ -1684,6 +1774,7 @@ function applyLiveCameras(LiveCameras) {
             return !isNaN(id);
         });
     }
+
     // Clear current selections
     selectedCameras.clear();
     cameraItems.forEach(function (item) {
@@ -1693,6 +1784,7 @@ function applyLiveCameras(LiveCameras) {
         var statusText = item.querySelector(".camera-status span:last-child");
         // Check whether this camera is in LiveCameras
         var isLive = liveCameraIds.includes(cameraId);
+
         // =================================================
         // LIVE CAMERA
         // =================================================
@@ -1741,6 +1833,7 @@ $('#dVRModel').change(function () {
     var selectedvalue = $(this).val();
     var $port = selectedvalue;
     $("#txtDVRPort").val($port);
+
     if (selectedText == 'Hikvision') {
         $("#txtDigitalChannel").val(2);
         $("#txtDigitalChannel").attr("disabled", false);
@@ -1753,14 +1846,18 @@ $('#dVRModel').change(function () {
 
 $('#dVRChannelschild').change(function () {
     var strSelectedCam = "";
+
     for (var i = 1; i <= $('#dVRChannelschild').val(); i++) {
         strSelectedCam = strSelectedCam + i + ",";
     }
+
     $("#txtLiveCamerachild").val(strSelectedCam.substring(0, strSelectedCam.length - 1));
 });
+
 $('#txtDigitalChannel').blur(function () {
     GetActiveChAndDigitalCh();
 });
+
 $('#txtDigitalChannel').change(function () {
     var val = $(this).val();
     $('#txtActiveChannel').val(val);

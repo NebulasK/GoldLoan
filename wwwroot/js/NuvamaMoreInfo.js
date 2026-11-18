@@ -2,31 +2,21 @@
 var clientName = sessionStorage.getItem("MoreInfoClientName");
 var status = sessionStorage.getItem("MoreInfoStatus");
 
-$(document).ready(function ()
-{
-    let statusText = status == "3"
-        ? "Total Sites"
-        : (status == "1" ? "Sites Online" : "Sites Offline");
+$(document).ready(function () {
+    let statusText = status == "3" ? "Total Sites" : (status == "1" ? "Sites Online" : "Sites Offline");
 
-    if (status === "3")
-    {
+    if (status === "3") {
         // Total Sites and Excel on SAME row
         $("#headerDS").hide();
         $("#headerStatus").html('<i class="bi bi-border-all me-2"></i>Total Sites');
-    }
-    else if (status === "1")
-    {
+    } else if (status === "1") {
         $("#headerDS").show().html('<i class="bi bi-camera-video-fill text-success me-2"></i>' + 'DVR Status - ' + clientName);
         $("#headerStatus").html('<i class="bi bi-building me-2"></i>Sites Online');
-
-    }
-    else
-    {
+    } else {
         $("#headerDS").show().html('<i class="bi bi-camera-video-off-fill text-danger me-2"></i>' + 'DVR Status - ' + clientName);
         $("#headerStatus").html('<i class="bi bi-building me-2"></i>Sites Offline');
     }
-
-    loadDVRData();
+        loadDVRData();
 });
 
 function loadDVRData() {
@@ -36,50 +26,40 @@ function loadDVRData() {
         url: '/NuvamaDashboard/GetNuvamaMoreInfoData?t=' + new Date().getTime(),
         type: 'GET',
         cache: false,
-
         data: {
             Status: status,
             ClientName: clientName
         },
-
         headers: {
             'Cache-Control': 'no-cache, no-store, must-revalidate',
             'Pragma': 'no-cache',
             'Expires': '0'
         },
-
         beforeSend: function () {
             $("#pageLoader").css("display", "flex");
-
             table.clear().draw();
             table.search('').draw();
         },
-
         success: function (response) {
-
             tableData = response; // Save for Excel export
 
             if (!response || response.length === 0) {
                 table.clear().draw();
                 return;
             }
-
             let rows = response.map(item => [
                 item.siteName,
                 item.atM1ID,
                 item.panel_ID,
                 item.lastUpdate
             ]);
-
             table.clear();
             table.rows.add(rows);
             table.draw(false);
         },
-
         error: function () {
             alert("Error loading data");
         },
-
         complete: function () {
             $("#pageLoader").hide();
         }
@@ -158,7 +138,6 @@ $("#excelBtn").click(function () {
         // Create Workbook
         // =====================================================
         const workbook = XLSX.utils.book_new();
-
         XLSX.utils.book_append_sheet(workbook, worksheet, "Nuvama Status Data");
 
         // =====================================================

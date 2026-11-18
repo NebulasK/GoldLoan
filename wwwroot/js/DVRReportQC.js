@@ -7,6 +7,7 @@ $(document).ready(function () {
 });
 
 function LoadPanelStatusClientSite() {
+
     $.ajax({
         url: '/DashboardQC/getStatusClient_siteQc_MultiDVR?t=' + new Date().getTime(),
         async: false,
@@ -37,6 +38,7 @@ function LoadPanelStatusClientSite() {
 
 function LoadDvrReport() {
     let table = $('#tblDVRData').DataTable();
+
     $.ajax({
         url: '/DVRReportQC/LoadDvrReportQc_MultiDVR?t=' + new Date().getTime(),
         type: 'GET',
@@ -58,6 +60,7 @@ function LoadDvrReport() {
         },
         success: function (response) {
             tableData = response; // Save for Excel export
+
             // ==========================================
             // NO DATA
             // ==========================================
@@ -65,6 +68,7 @@ function LoadDvrReport() {
                 table.clear().draw();
                 return;
             }
+
             // ==========================================
             // CREATE TABLE ROWS
             // ==========================================
@@ -105,22 +109,27 @@ function LoadDvrReport() {
 
 // Generate Excel
 $("#excelBtn").click(function () {
+
     if (!tableData || tableData.length === 0) {
         alert("No data available.");
         return;
     }
+
     const btn = $(this);
     // Save original HTML
     const originalHtml = btn.html();
+
     // ==========================================
     // Excel Formula Injection Protection
     // ==========================================
     function sanitizeExcelValue(value) {
+
         if (value === null || value === undefined) {
             return "";
         }
         const str = String(value);
         const trimmed = str.trimStart();
+
         if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
             return "'" + str;
         }
@@ -130,12 +139,14 @@ $("#excelBtn").click(function () {
     // Show loading state
     btn.prop("disabled", true);
     btn.html(`<span class="spinner-border spinner-border-sm me-1"></span>Downloading...`);
+
     setTimeout(() => {
         const excelData = tableData.map(item => {
             // ==========================================
             // DVR ICON
             // ==========================================
             let dvrIcon;
+
             if (item.dvrstatus === "DVR LOGIN SUCCESSFULL") {
                 dvrIcon = "🟢 Online";
             } else {
@@ -144,12 +155,14 @@ $("#excelBtn").click(function () {
             // ==========================================
             // PANEL ICON
             // ==========================================
-            let panelIcon;
+            let panelIcon
+
             if (item.panelstatus === "ACTIVE") {
                 panelIcon = "🟢 Online";
             } else {
                 panelIcon = "🔴 Offline";
             }
+
             // ==========================================
             // RETURN EXCEL DATA
             // ==========================================
@@ -171,16 +184,20 @@ $("#excelBtn").click(function () {
                 "Zone": sanitizeExcelValue(item.zone)
             };
         });
+
         const worksheet = XLSX.utils.json_to_sheet(excelData);
+
         // ==========================================
         // Force all worksheet cells to String
         // ==========================================
         Object.keys(worksheet).forEach(cell => {
+
             if (cell.startsWith("!")) {
                 return;
             }
             worksheet[cell].t = "s";
         });
+
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, "DVR Report QC");
         XLSX.writeFile(workbook, `DVRReportQC_${new Date().toISOString().split('T')[0]}.xlsx`);

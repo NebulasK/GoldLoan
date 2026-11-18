@@ -32,18 +32,14 @@ namespace ICMS.Controllers
         public JsonResult GetLogoutData()
         {
             var data = new List<object>();
-
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
             {
                 using (SqlCommand cmd = new SqlCommand("ADUserLogout", con))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.CommandTimeout = 300; // 5 minutes
-
                     con.Open();
-
                     SqlDataReader rdr = cmd.ExecuteReader();
-
                     while (rdr.Read())
                     {
                         data.Add(new
@@ -59,7 +55,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
 
@@ -67,17 +62,12 @@ namespace ICMS.Controllers
         public IActionResult DashADLogout(int code, string ipAddress, int port)
         {
             string message = "";
-
             Socket socket = null;
-
             try
             {
                 ipAddress = ipAddress.Trim();
-
                 IPAddress ip = IPAddress.Parse(ipAddress);
-
                 socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
-
                 socket.Connect(ip, port);
 
                 if (!socket.Connected)
@@ -91,37 +81,28 @@ namespace ICMS.Controllers
 
                 char lineFeed = (char)10;
                 char carriageReturn = (char)13;
-
                 string armCmd = "69360046" + Convert.ToChar(34) + "SIA-DCS" + Convert.ToChar(34) + "1953R235070L235070#123456[#123456|SUPADLOGOUT]_23:59:55,11-23-2024$$";
-
                 int bytesSent = socket.Send(Encoding.ASCII.GetBytes(lineFeed + armCmd + carriageReturn));
 
                 if (bytesSent > 0)
                 {
                     string conStr = _configuration.GetConnectionString("CAMSConnection");
-
                     using (SqlConnection con = new SqlConnection(conStr))
                     {
                         SqlCommand cmd = new SqlCommand(@"UPDATE User_LoginInfo_Trail SET Status = 1 WHERE SrNo=@SrNo AND Login_IP=@LoginIP", con);
-
                         cmd.Parameters.AddWithValue("@SrNo", code);
                         cmd.Parameters.AddWithValue("@LoginIP", ipAddress);
-
                         con.Open();
-
                         cmd.ExecuteNonQuery();
                     }
-
                     message = "Command Sent Successfully";
                 }
                 else
                 {
                     message = "Command Send Failed";
                 }
-
                 socket.Disconnect(true);
                 socket.Close();
-
                 return Ok(new
                 {
                     success = true,
@@ -149,6 +130,5 @@ namespace ICMS.Controllers
                 socket?.Dispose();
             }
         }
-
     }
 }

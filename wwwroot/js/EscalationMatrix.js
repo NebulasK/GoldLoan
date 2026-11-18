@@ -12,9 +12,11 @@ let MultiSingle = null;
 
 $(document).ready(function () {
     let savedClient = sessionStorage.getItem("selectedClient");
+
     if (savedClient) {
         $("#cmbClientMaster").val(savedClient);
     }
+
     LoadBranchAsClientwise($("#cmbClientMaster").val());
     LoadSiteComboAsClient($("#cmbClientMaster").val());
     LoadEscalationType();
@@ -22,9 +24,7 @@ $(document).ready(function () {
 });
 
 $("#cmbClientMaster").on("change", function () {
-
     sessionStorage.setItem("selectedClient", $(this).val());
-
     LoadBranchAsClientwise($(this).val());
     LoadSiteComboAsClient($(this).val());
 });
@@ -35,6 +35,7 @@ $("#showBtn").on("click", function () {
 
 $("#cmbBranch").change(function () {
     var selectedDvrIp = $(this).val();
+
     if (selectedDvrIp === "All") {
         $("#ddlSites").val("All").trigger('change.select2');
     } else {
@@ -44,13 +45,16 @@ $("#cmbBranch").change(function () {
 
 $("#ddlSites").change(function () {
     var selectedDvrIp = $(this).val();
+
     if (selectedDvrIp === "All") {
         $("#cmbBranch").val("All").trigger('change.select2');
     } else {
         $("#cmbBranch").val(selectedDvrIp).trigger('change.select2');
     }
 });
+
 function LoadBranchAsClientwise(cmb) {
+
     $.ajax({
         url: "/EscalationMatrix/LoadBranchAsClientwise",
         type: "GET",
@@ -60,6 +64,7 @@ function LoadBranchAsClientwise(cmb) {
         success: function (response) {
             var ddl = $("#cmbBranch");
             ddl.empty();
+
             $.each(response, function (i, item) {
                 ddl.append(
                     $("<option>", {
@@ -76,6 +81,7 @@ function LoadBranchAsClientwise(cmb) {
 }
 
 function LoadSiteComboAsClient(cmb) {
+
     $.ajax({
         url: "/EscalationMatrix/LoadSiteComboAsClient",
         type: "GET",
@@ -85,6 +91,7 @@ function LoadSiteComboAsClient(cmb) {
         success: function (response) {
             var ddl = $("#ddlSites");
             ddl.empty();
+
             $.each(response, function (i, item) {
                 ddl.append(
                     $("<option>", {
@@ -101,6 +108,7 @@ function LoadSiteComboAsClient(cmb) {
 }
 
 function LoadEscalationType() {
+
     $.ajax({
         url: "/EscalationMatrix/LoadEscalationType",
         type: "GET",
@@ -108,6 +116,7 @@ function LoadEscalationType() {
             var ddl = $("#ddlType");
             ddl.empty();
             $.each(response, function (i, item) {
+
                 ddl.append(
                     $("<option>", {
                         value: item.srno,
@@ -123,6 +132,7 @@ function LoadEscalationType() {
 }
 
 $("#newBtn").click(function () {
+
     const params = new URLSearchParams({
         client: $("#cmbClientMaster").val(),
         atm: $("#cmbBranch").val(),
@@ -131,11 +141,13 @@ $("#newBtn").click(function () {
         type: $("#ddlType").val(),
         typename: $("#ddlType").val()  // if this is an input
     });
+
     sessionStorage.removeItem("EditUserCode");
     window.location.href = "/EscalationMatrix/EscalationMatrixEditDelete?" + params.toString();
 });
 
 function Update(srNo) {
+
     const params = new URLSearchParams({
         client: $("#cmbClientMaster").val(),
         atm: $("#cmbBranch").val(),
@@ -144,6 +156,7 @@ function Update(srNo) {
         type: $("#ddlType").val(),
         typename: $("#ddlType").find(":selected").text()
     });
+
     sessionStorage.setItem("EditUserCode", srNo);
     window.location.href = "/EscalationMatrix/EscalationMatrixEditDelete?id=" + params.toString();
 }
@@ -170,17 +183,18 @@ function loadTable() {
         },
         beforeSend: function () {
             $("#pageLoader").css("display", "flex");
-
             table.clear().draw();
             table.search('').draw();
         },
         success: function (response) {
             tableData = response; // Save for Excel export
+
             //console.log(response);
             if (!response || response.length === 0) {
                 table.clear().draw();
                 return;
             }
+
             let rows = response.map(item => [
                 '<button class="btn btn-sm btn-primary" onclick="Update(' + item.escsrno + ')"><b>EDIT</b></button>' + " " + '<button class="btn btn-sm btn-primary" onclick="ConfirmDelete(' + item.escsrno + ')"><b>DELETE</b></button>',
                 item.escsrno,
@@ -194,6 +208,7 @@ function loadTable() {
                 item.duration,
                 item.interval
             ]);
+
             table.clear();
             table.rows.add(rows);
             table.draw(false);
@@ -208,23 +223,30 @@ function loadTable() {
 }
 
 $("#excelBtn").click(function () {
+
     if (!tableData || tableData.length === 0) {
         alert("No data available.");
         return;
     }
+
     const btn = $(this);
     // Save original HTML
     const originalHtml = btn.html();
+
     // Excel Formula Injection Protection
     function sanitizeExcelValue(value) {
+
         if (value === null || value === undefined) {
             return "";
         }
+
         const str = String(value);
         const trimmed = str.trimStart();
+
         if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
             return "'" + str;
         }
+
         return str;
     }
     // Show loading state
@@ -244,9 +266,12 @@ $("#excelBtn").click(function () {
             "Duration": sanitizeExcelValue(item.duration),
             "Repeat Interval": sanitizeExcelValue(item.interval)
         }));
+
         const worksheet = XLSX.utils.json_to_sheet(excelData);
+
         // Force all worksheet cells to string type
         Object.keys(worksheet).forEach(cell => {
+
             if (cell.startsWith("!")) {
                 return;
             }
@@ -264,7 +289,9 @@ $("#excelBtn").click(function () {
 });
 
 function ConfirmDelete(SrNo) {
+
     if (confirm("Are you sure to delete?")) {
+
         $.ajax({
             url: "/EscalationMatrix/DeleteEscalation",
             type: "GET",
@@ -272,12 +299,14 @@ function ConfirmDelete(SrNo) {
                 SrNo: SrNo
             },
             success: function (response) {
+
                 if (response === 1 || response === "1") {
                     alert("Data deleted successfully.");
                     loadTable();
                 } else {
                     alert("Record not found or could not be deleted.");
                 }
+
             },
             error: function (xhr, status, error) {
                 alert("Unable to delete data.");

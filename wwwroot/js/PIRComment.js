@@ -20,6 +20,7 @@ function Update(srNo) {
 // Load Table
 function loadTable() {
     let table = $('#ListPIRCommentTable').DataTable();
+
     $.ajax({
         url: '/PIRComment/GetListPIRComment?t=' + new Date().getTime(),
         type: 'GET',
@@ -36,6 +37,7 @@ function loadTable() {
         },
         success: function (response) {
             tableData = response; // Save for Excel export
+
             if (!response || response.length === 0) {
                 table.clear().draw();
                 return;
@@ -62,6 +64,7 @@ function loadTable() {
 
 // Generate Excel
 $("#excelBtn").click(function () {
+
     if (!tableData || tableData.length === 0) {
         alert("No data available.");
         return;
@@ -71,20 +74,25 @@ $("#excelBtn").click(function () {
     const originalHtml = btn.html();
     // Excel Formula Injection Protection
     function sanitizeExcelValue(value) {
+
         if (value === null || value === undefined) {
             return "";
         }
+
         const str = String(value);
         const trimmed = str.trimStart();
+
         if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
             return "'" + str;
         }
+
         return str;
     }
 
     // Show loading state
     btn.prop("disabled", true);
     btn.html(`<span class="spinner-border spinner-border-sm me-1"></span>Downloading...`);
+
     setTimeout(() => {
         const excelData = tableData.map(item => ({
             "SrNo": sanitizeExcelValue(item.srno),
@@ -92,9 +100,12 @@ $("#excelBtn").click(function () {
             "Type": sanitizeExcelValue(item.type),
             "IsActive": sanitizeExcelValue(item.strisactive)
         }));
+
         const worksheet = XLSX.utils.json_to_sheet(excelData);
+
         // Force all worksheet cells to string type
         Object.keys(worksheet).forEach(cell => {
+
             if (cell.startsWith("!")) {
                 return;
             }

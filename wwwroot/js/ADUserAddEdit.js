@@ -2,7 +2,9 @@
 let editUserCode;
 // Save Update button hide show
 $(document).ready(function () {
+
     editUserCode = sessionStorage.getItem("EditUserCode");
+
     if (editUserCode) {
         $("#saveBtn").html('<i class="bi bi-save"></i> Update');
         loadData(editUserCode);
@@ -23,6 +25,7 @@ $("#cancelBtn").click(function () {
 
 // Load code wise data
 function loadData(editUserCode) {
+
     $.ajax({
         url: "/ADUser/GetADUserData",
         type: "GET",
@@ -41,17 +44,20 @@ function loadData(editUserCode) {
 function ADUserAdd() {
     var ADUserName = $("#txtName").val();
     var ADUserNameLogin = $("#txtLogin").val();
+    editUserCode = sessionStorage.getItem("EditUserCode");
+
     if (ADUserName == "") {
         alert("Please Enter Name.");
         $("#txtName").focus();
         return;
     }
+
     if (ADUserNameLogin == "") {
         alert("Please Enter Login.");
         $("#txtLogin").focus();
         return;
     }
-    editUserCode = sessionStorage.getItem("EditUserCode");
+
     $.ajax({
         url: '/ADUser/AddEditADUser',
         type: 'POST',
@@ -76,7 +82,6 @@ function ADUserAdd() {
             }
         },
         error: function (xhr) {
-            console.log(xhr.responseJSON);
             alert(xhr.responseJSON.message);
         }
     });

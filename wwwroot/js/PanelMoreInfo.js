@@ -11,6 +11,7 @@ $(document).ready(function () {
 
 function loadPanelData() {
     let table = $('#panelStatusTable').DataTable();
+
     $.ajax({
         url: '/ClientSummary/GetPanelMoreInfoData?t=' + new Date().getTime(),
         type: 'GET',
@@ -53,6 +54,7 @@ function loadPanelData() {
 }
 
 $("#excelBtn").click(function () {
+
     if (!tableData || tableData.length === 0) {
         alert("No data available.");
         return;

@@ -15,6 +15,7 @@ namespace ICMS.Controllers
             _clientService = clientService;
             _configuration = configuration;
         }
+
         public IActionResult TicketView()
         {
             string userId = HttpContext.Session.GetString("UserId");
@@ -46,7 +47,6 @@ namespace ICMS.Controllers
                     cmd.Parameters.AddWithValue("@Status", status);
                     cmd.Parameters.AddWithValue("@MultiSingle", multisingle);
                     cmd.Parameters.AddWithValue("@ALARM_STATUS", alarmstatus);
-
                     con.Open();
 
                     SqlDataReader rdr = cmd.ExecuteReader();
@@ -70,7 +70,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
     }

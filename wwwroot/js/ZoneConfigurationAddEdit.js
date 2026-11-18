@@ -21,16 +21,9 @@ $(document).ready(function () {
     // Load both dropdowns first
     Promise.all([loadPanelModel(), loadPanelType()]).then(function () {
 
-        console.log("Dropdown options:", $("#panelTypeDropdown option").map(function () {
-            return {
-                value: $(this).val(),
-                text: $(this).text()
-            };
-        }).get());
-
-
         // Get saved client
         let savedClient = sessionStorage.getItem("selectedClient");
+
         if (savedClient) {
             $("#clientDropdown").val(savedClient);
         }
@@ -40,6 +33,7 @@ $(document).ready(function () {
         // } else {
         //     $("#saveBtn").html('<i class="bi bi-save"></i> Save');
         // }
+
         // ADD MODE
         if (!editUserCode) {
             $("#clientDropdown").prop("disabled", false);
@@ -111,6 +105,7 @@ $("#showBtn").click(function () {
 // LOAD PANEL MODEL
 // ======================================================
 function loadPanelModel() {
+
     return $.ajax({
         url: "/ZoneConfiguration/GetListPanelModelZoneConfiguration",
         type: "GET"
@@ -135,6 +130,7 @@ function loadPanelModel() {
 // LOAD PANEL TYPE
 // ======================================================
 function loadPanelType() {
+
     return $.ajax({
         url: "/ZoneConfiguration/GetListPanelTypeZoneConfiguration",
         type: "GET"
@@ -158,6 +154,7 @@ function loadPanelType() {
 // LOAD DATATABLE
 // ======================================================
 function LoadShowList(clientCode, panelModel, panelType) {
+
     let table = $("#ZoneConfigTable").DataTable();
     $.ajax({
         url: "/ZoneConfiguration/GetShowZoneConfiguration?t=" + new Date().getTime(),
@@ -246,6 +243,7 @@ function Update(srno) {
     let item = tableData.find(function (x) {
         return String(x.srno) === String(srno);
     });
+
     if (!item) {
         alert("Record not found.");
         return;
@@ -256,6 +254,7 @@ function Update(srno) {
         let rowData = table.row(index).data();
         return rowData && String(tableData[index]?.srno) === String(srno);
     });
+
     // Safer method: search all DataTable rows
     let rowIndex = -1;
     table.rows().every(function () {
@@ -267,44 +266,54 @@ function Update(srno) {
             }
         }
     });
+
     if (rowIndex === -1) {
         alert("Unable to find row.");
         return;
     }
+
     let rowNode = table.row(rowIndex).node();
     let cells = $(rowNode).find("td");
     // ==================================================
     // ALARM CODE
     // ==================================================
     $(cells[0]).html('<input type="text" ' + 'class="form-control form-control-sm editAlarmCode" ' + 'value="' + escapeHtml(item.alarmcode) + '">');
+
     // ==================================================
     // ALARM NAME
     // ==================================================
     $(cells[1]).html('<input type="text" ' + 'class="form-control form-control-sm editAlarmName" ' + 'value="' + escapeHtml(item.alarmname) + '">');
+
     // ==================================================
     // DESCRIPTION
     // ==================================================
     $(cells[2]).html('<input type="text" ' + 'class="form-control form-control-sm editAlarmDesc" ' + 'value="' + escapeHtml(item.alarmdesc) + '">');
+
     // ==================================================
     // CAMERA NUMBER
     // ==================================================
     $(cells[3]).html('<input type="text" ' + 'class="form-control form-control-sm editCameraNumber" ' + 'value="' + escapeHtml(item.cameranumber) + '">');
+
     // ==================================================
     // ALARM TYPE DROPDOWN
     // ==================================================
     $(cells[4]).html('<select class="form-select form-select-sm editAlarmType">' + '<option value="V" ' + (item.alarmtype == "V" ? "selected" : "") + '>Video Required</option>' + '<option value="N" ' + (item.alarmtype == "N" ? "selected" : "") + '>Notification</option>' + '</select>');
+
     // ==================================================
     // IS CRITICAL DROPDOWN
     // ==================================================
     $(cells[5]).html('<select class="form-select form-select-sm editIsCritical">' + '<option value="1" ' + (item.iscritical == 1 ? "selected" : "") + '>Yes</option>' + '<option value="0" ' + (item.iscritical == 0 ? "selected" : "") + '>No</option>' + '</select>');
+
     // ==================================================
     // IS MOTION DROPDOWN
     // ==================================================
     $(cells[6]).html('<select class="form-select form-select-sm editIsMotion">' + '<option value="1" ' + (item.ismotion == 1 ? "selected" : "") + '>Yes</option>' + '<option value="0" ' + (item.ismotion == 0 ? "selected" : "") + '>No</option>' + '</select>');
+
     // ==================================================
     // SEND MAIL DROPDOWN
     // ==================================================
     $(cells[7]).html('<select class="form-select form-select-sm editSendMail">' + '<option value="1" ' + (item.sendmail == 1 ? "selected" : "") + '>Yes</option>' + '<option value="0" ' + (item.sendmail == 0 ? "selected" : "") + '>No</option>' + '</select>');
+
     // ==================================================
     // ACTION BUTTON
     // ==================================================
@@ -319,15 +328,19 @@ function SaveRow(srno) {
     let rowIndex = -1;
     table.rows().every(function () {
         let data = this.data();
+
         if (data && String(data[0]) === String(tableData.find(x => String(x.srno) === String(srno))?.alarmcode)) {
             rowIndex = this.index();
         }
     });
+
     if (rowIndex === -1) {
         alert("Row not found.");
         return;
     }
+
     let rowNode = table.row(rowIndex).node();
+
     // ==================================================
     // GET VALUES
     // ==================================================
@@ -339,6 +352,7 @@ function SaveRow(srno) {
     let isCritical = $(rowNode).find(".editIsCritical").val();
     let isMotion = $(rowNode).find(".editIsMotion").val();
     let sendMail = $(rowNode).find(".editSendMail").val();
+
     // ==================================================
     // VALIDATION
     // ==================================================
@@ -346,16 +360,18 @@ function SaveRow(srno) {
         alert("Please enter Alarm Code.");
         return;
     }
+
     if (alarmName == "") {
         alert("Please enter Alarm Name.");
         return;
     }
+
     // ==================================================
     // AJAX UPDATE
     // ==================================================
 
-
     CheckAlarmCodeIsUniqueEdit(srno, $("#clientDropdown").val(), $("#panelModelDropdown option:selected").text(), $("#panelTypeDropdown").val(), alarmCode);
+
     if (AlarmCodeCheck == 1) {
         alert("Alarm Code already exsists.");
     } else {
@@ -413,13 +429,16 @@ $("#excelBtn").click(function () {
     }
     const btn = $(this);
     const originalHtml = btn.html();
+
     // Excel Formula Injection Protection
     function sanitizeExcelValue(value) {
+
         if (value === null || value === undefined) {
             return "";
         }
         const str = String(value);
         const trimmed = str.trimStart();
+
         if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
             return "'" + str;
         }
@@ -427,6 +446,7 @@ $("#excelBtn").click(function () {
     }
     btn.prop("disabled", true);
     btn.html(` <span class="spinner-border spinner-border-sm me-1"></span> Downloading...    `);
+
     setTimeout(function () {
         const excelData = tableData.map(function (item) {
             return {
@@ -440,6 +460,7 @@ $("#excelBtn").click(function () {
                 "Notify Email": sanitizeExcelValue(item.sendmail == 1 ? "Yes" : "No")
             };
         });
+
         const worksheet = XLSX.utils.json_to_sheet(excelData);
         // Force all worksheet cells to string type
         Object.keys(worksheet).forEach(function (cell) {
@@ -448,6 +469,7 @@ $("#excelBtn").click(function () {
             }
             worksheet[cell].t = "s";
         });
+
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, "Zone Configuration Data List");
         XLSX.writeFile(workbook, "ZoneConfigurationData_" + new Date().toISOString().split("T")[0] + ".xlsx");
@@ -470,27 +492,21 @@ function AddEditZoneConfiguration() {
         return;
 
     } else {
-
         CheckAlarmCodeIsUnique($("#clientDropdown").val(), $("#panelModelDropdown option:selected").text(), $("#panelModelDropdownType").val(), $("#txtCode").val());
 
         if (AlarmCodeCheck == 1) {
             alert("Alarm Code already exsists.");
             return;
         } else {
-
             // If no edit code, Header = 0
             // If edit code exists, Header = 1
             let Header = CheckHeaderUnique($("#clientDropdown").val(), $("#panelModelDropdown").val(), $("#panelTypeDropdown").val());
-            console.log("Header value:", Header);
             var editUserCode = sessionStorage.getItem("EditUserCode");
-
-
 
             $.ajax({
                 url: "/ZoneConfiguration/InsertAlarmMasterHeaderDetail",
                 type: "POST",
                 cache: false,
-
                 headers: {
                     "Cache-Control": "no-cache, no-store, must-revalidate",
                     "Pragma": "no-cache",
@@ -521,7 +537,6 @@ function AddEditZoneConfiguration() {
                         alert(res.message);
                     }
                 },
-
                 error: function (xhr, status, error) {
                     alert("Something went wrong.");
                     $("#txtAlarmCode").focus();
@@ -533,6 +548,7 @@ function AddEditZoneConfiguration() {
 
 function CheckAlarmCodeIsUnique(ClientSite, PanelModelText, PanelType, Alarm_code) {
     AlarmCodeCheck = 0;
+
     $.ajax({
         type: "POST",
         url: "/ZoneConfiguration/CheckAlarmCodeIsUnique",
@@ -564,6 +580,7 @@ function CheckAlarmCodeIsUnique(ClientSite, PanelModelText, PanelType, Alarm_cod
 
 function CheckAlarmCodeIsUniqueEdit(RecordNo, ClientSite, PanelModelText, PanelType, Alarm_Code) {
     AlarmCodeCheck = 0;
+
     $.ajax({
         type: "POST",
         url: "/ZoneConfiguration/CheckAlarmCodeIsUniqueEdit",
@@ -595,6 +612,7 @@ function CheckAlarmCodeIsUniqueEdit(RecordNo, ClientSite, PanelModelText, PanelT
 }
 function CheckHeaderUnique(ClientSite, PanelModel, PanelType) {
     var HeaderCheck = 0;
+
     $.ajax({
         type: "POST",
         url: "/ZoneConfiguration/CheckHeaderUnique",
@@ -610,7 +628,6 @@ function CheckHeaderUnique(ClientSite, PanelModel, PanelType) {
             if (data == 1) {
                 // Header already exists
                 HeaderCheck = 1;
-
             }
             else {
                 HeaderCheck = 0;

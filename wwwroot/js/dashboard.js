@@ -6,9 +6,11 @@ let alertTypeChart = null;
 
 $(document).ready(function () {
     let savedClient = sessionStorage.getItem("selectedClient");
+
     if (savedClient) {
         $("#clientDropdown").val(savedClient);
     }
+
     loadDashboard();
     loadPieCharts();
     loadLineChart();
@@ -30,6 +32,7 @@ $("#clientDropdown").change(function () {
 });
 
 function loadDashboard() {
+
     $.ajax({
         url: '/Dashboard/GetDashboardData',
         type: 'GET',
@@ -52,6 +55,7 @@ function loadDashboard() {
     });
 }
 function loadPieCharts() {
+
     $.ajax({
         url: '/Dashboard/GetPieCharts',
         type: 'GET',
@@ -69,6 +73,7 @@ function loadPieCharts() {
             if (panelChart !== null) panelChart.destroy();
             if (dvrChart !== null) dvrChart.destroy();
             if (alertChart !== null) alertChart.destroy();
+
             // PANEL CHART
             panelChart = new Chart(document.getElementById('panelChart'), {
                 type: 'doughnut',
@@ -92,6 +97,7 @@ function loadPieCharts() {
                     }
                 }
             });
+
             // DVR CHART
             dvrChart = new Chart(document.getElementById('dvrChart'), {
                 type: 'doughnut',
@@ -115,6 +121,7 @@ function loadPieCharts() {
                     }
                 }
             });
+
             // ALERT CHART
             alertChart = new Chart(document.getElementById('alertChart'), {
                 type: 'doughnut',
@@ -143,6 +150,7 @@ function loadPieCharts() {
 }
 
 function loadLineChart() {
+
     $.ajax({
         url: '/Dashboard/GetLineChartData',
         type: 'GET',
@@ -158,54 +166,44 @@ function loadLineChart() {
         success: function (res) {
             const labels = res.map(x => x.daynum);
             const values = res.map(x => x.ticketCount);
+
             if (clientChart) {
                 clientChart.destroy();
             }
-            clientChart = new Chart(
-                document.getElementById('clientTicketChart'),
-                {
-                    type: 'line',
-                    data: {
-                        labels: labels,
-                        datasets: [{
-                            label: 'Tickets',
-                            data: values,
-                            borderColor: '#3b82f6',
-                            backgroundColor: 'rgba(59,130,246,0.2)',
-                            fill: true,
-                            tension: 0.4
-                        }]
+
+            clientChart = new Chart(document.getElementById('clientTicketChart'), {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Tickets',
+                        data: values,
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59,130,246,0.2)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { ticks: { color: 'white' } },
+                        y: { ticks: { color: 'white' } }
                     },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        scales: {
-                            x: {
-                                ticks: {
-                                    color: 'white'
-                                }
-                            },
-                            y: {
-                                ticks: {
-                                    color: 'white'
-                                }
-                            }
-                        },
-                        plugins: {
-                            legend: {
-                                labels: {
-                                    color: 'white'
-                                }
-                            }
+                    plugins: {
+                        legend: {
+                            labels: { color: 'white' }
                         }
                     }
                 }
-            );
+            });
         }
     });
 }
 
 function loadAlertTypeChart() {
+
     $.ajax({
         url: '/Dashboard/GetDayWiseAlertChart',
         type: 'GET',
@@ -219,9 +217,11 @@ function loadAlertTypeChart() {
             clientCode: $("#clientDropdown").val()
         },
         success: function (res) {
+
             if (alertTypeChart !== null) {
                 alertTypeChart.destroy();
             }
+
             alertTypeChart = new Chart(document.getElementById('alertPieChart'), {
                 type: 'doughnut',
                 data: {
@@ -255,6 +255,7 @@ function loadAlertTypeChart() {
 }
 
 function loadDayWiseTable() {
+
     $.ajax({
         url: '/Dashboard/GetDayWiseTableData',
         type: 'GET',
@@ -264,7 +265,9 @@ function loadDayWiseTable() {
             "Pragma": "no-cache",
             "Expires": "0"
         },
-        data: { clientCode: $("#clientDropdown").val() },
+        data: {
+            clientCode: $("#clientDropdown").val()
+        },
         success: function (response) {
             let tbody = $("#branchTicketTableBody");
             tbody.empty();
@@ -297,7 +300,7 @@ function setDvrIp(dvrIp) {
 }
 
 function loadBranchOpenCloseTable() {
-    console.log($("#clientDropdown").val());
+
     $.ajax({
         url: '/Dashboard/GetBranchOpenCloseData',
         type: 'GET',
@@ -307,7 +310,9 @@ function loadBranchOpenCloseTable() {
             "Pragma": "no-cache",
             "Expires": "0"
         },
-        data: { clientCode: $("#clientDropdown").val() },
+        data: {
+            clientCode: $("#clientDropdown").val()
+        },
         success: function (response) {
             let tbody = $("#branchOpenCloseTableBody");
             tbody.empty();
@@ -336,6 +341,7 @@ function loadBranchOpenCloseTable() {
 }
 
 function loadTicketSummaryTable() {
+
     $.ajax({
         url: '/Dashboard/GetTicketSummaryData',
         type: 'GET',
@@ -345,7 +351,9 @@ function loadTicketSummaryTable() {
             "Pragma": "no-cache",
             "Expires": "0"
         },
-        data: { clientCode: $("#clientDropdown").val() },
+        data: {
+            clientCode: $("#clientDropdown").val()
+        },
         success: function (response) {
             let active = parseInt(response.activecount || 0);
             let closed = parseInt(response.closecount || 0);
@@ -370,8 +378,10 @@ function animateCount(selector, target) {
     let stepTime = 20;
     let steps = duration / stepTime;
     let increment = target / steps;
+
     let counter = setInterval(() => {
         start += increment;
+
         if (start >= target) {
             start = target;
             clearInterval(counter);

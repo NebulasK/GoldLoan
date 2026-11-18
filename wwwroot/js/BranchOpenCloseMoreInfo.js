@@ -8,6 +8,7 @@ $(document).ready(function () {
 
 function loadDVRData() {
     let table = $('#branchOpenCloseTable').DataTable();
+
     $.ajax({
         url: '/Dashboard/GetBranchOpenCloseMoreInfoData?t=' + new Date().getTime(),
         type: 'GET',
@@ -51,16 +52,19 @@ function loadDVRData() {
 }
 
 $("#excelBtn").click(function () {
+
     if (!tableData || tableData.length === 0) {
         alert("No data available.");
         return;
     }
+
     const btn = $(this);
     // Save original HTML
     const originalHtml = btn.html();
     // Show loading state
     btn.prop("disabled", true);
     btn.html(`<span class="spinner-border spinner-border-sm me-1"></span> Downloading... `);
+
     setTimeout(() => {
         // =====================================================
         // Excel / CSV Formula Injection Protection
@@ -72,6 +76,7 @@ $("#excelBtn").click(function () {
             const str = String(value);
             // Check after removing leading whitespace
             const trimmed = str.trimStart();
+
             // Prevent Excel from interpreting the value as a formula
             if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
                 return "'" + str;

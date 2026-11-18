@@ -34,7 +34,6 @@ namespace ICMS.Controllers
         public JsonResult LoadBranchComboAsClient(string Client_site)
         {
             var data = new List<object>();
-
             string query = @"select SrNo, SiteName,DVR_IP,DVR_Port,Panel_ID,Panel_IP,[ATM 1 ID] as Branch_Code,NoofCamera,ActiveCameras,IsNull([Contact Number],'') as ContactNumber  from Panels where (Branch_Code != null or Branch_Code !='' ) and UnderMaintainance not in('Dismantle') and CLIENT_SITE = @Client_site order by SiteName";
 
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
@@ -42,7 +41,6 @@ namespace ICMS.Controllers
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.Parameters.AddWithValue("@Client_site", Client_site);
-
                     con.Open();
 
                     using (SqlDataReader rdr = cmd.ExecuteReader())
@@ -58,7 +56,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
 
@@ -66,7 +63,6 @@ namespace ICMS.Controllers
         public JsonResult LoadAlarmClientWise(string Client_Site)
         {
             var data = new List<object>();
-
             string query = @"select distinct ALERT_TYPE  from ALARM_DETAIL where Client_Site= @Client_site Order by ALERT_TYPE";
 
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
@@ -74,7 +70,6 @@ namespace ICMS.Controllers
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.Parameters.AddWithValue("@Client_site", Client_Site);
-
                     con.Open();
 
                     using (SqlDataReader rdr = cmd.ExecuteReader())
@@ -97,7 +92,6 @@ namespace ICMS.Controllers
         public JsonResult LoadAlarmClientDVRIPWise(string Client_Site)
         {
             var data = new List<object>();
-
             string query = @"select distinct(ALERT_TYPE) from(select distinct(Alarm_Name) as ALERT_TYPE from AlarmMasterDetail where Client_Site = @Client_Site  union select distinct(Alarm_Name) as ALERT_TYPE from AlarmMasterDetailPanel where Client_Site= @Client_Site)tmp";
 
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
@@ -105,7 +99,6 @@ namespace ICMS.Controllers
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.Parameters.AddWithValue("@Client_site", Client_Site);
-
                     con.Open();
 
                     using (SqlDataReader rdr = cmd.ExecuteReader())
@@ -133,7 +126,6 @@ namespace ICMS.Controllers
                 using (SqlCommand cmd = new SqlCommand("LoadTicketView_Sitewise_Old", con))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-
                     cmd.Parameters.AddWithValue("@StartDate", StartDate);
                     cmd.Parameters.AddWithValue("@EndDate", EndDate);
                     cmd.Parameters.AddWithValue("@ALERT_TYPE", ALERT_TYPE);
@@ -374,7 +366,6 @@ namespace ICMS.Controllers
                     // ------------------------------------------------
                     // V / N
                     // ------------------------------------------------
-
                     if (model.AlarmType == "V" || model.AlarmType == "N")
                     {
                         sql = @"UPDATE ALARM_DETAIL SET REMARK = @Comments,ALARM_STATUS = @Status,STATUS_DATETIME = @CurrentTime WHERE TICKET_ID = @TicketID";
@@ -383,12 +374,10 @@ namespace ICMS.Controllers
                     // ------------------------------------------------
                     // S
                     // ------------------------------------------------
-
                     else if (model.AlarmType == "S")
                     {
                         sql = @"UPDATE ALARM_DETAIL_SERVICE SET REMARK = @Comments, ALARM_STATUS = @Status,STATUS_DATETIME = @CurrentTime WHERE ID = @TicketID";
                     }
-
                     else
                     {
                         return Json(new
@@ -444,7 +433,6 @@ namespace ICMS.Controllers
                 return false;
 
             string[] formats = { "yyyyMMddHH:mm:ss", "yyyyMMddHHmmss", "yyyyMMddHH:mm:ss", };
-
             return DateTime.TryParseExact(value, formats, CultureInfo.InvariantCulture, DateTimeStyles.None, out result);
         }
     }

@@ -3,9 +3,11 @@ let ClientName;
 
 $(document).ready(function () {
     let savedClient = sessionStorage.getItem("selectedClient");
+
     if (savedClient) {
         $("#clientDropdown").val(savedClient);
     }
+
     editUserCode = sessionStorage.getItem("EditUserCode");
     loadSiteName();
     loadAlarm();
@@ -38,6 +40,7 @@ function Update(srNo) {
 // ======================================================
 function loadSiteName() {
     let clientCode = $("#clientDropdown").val();
+
     $.ajax({
         url: "/AlertCreation/GetListSiteName",
         type: "GET",
@@ -88,6 +91,7 @@ function loadSiteName() {
 // ======================================================
 function loadAlarm() {
     let clientCode = $("#clientDropdown").val();
+
     $.ajax({
         url: "/AlertCreation/GetListAlarm",
         type: "GET",
@@ -105,10 +109,12 @@ function loadAlarm() {
                     text: "Select Alarm"
                 })
             );
+
             // Check null / empty response
             if (!response || response.length === 0) {
                 return;
             }
+
             // Bind site names
             $.each(response, function (i, item) {
                 ddl.append(
@@ -144,8 +150,8 @@ function padMs(value) {
 // Save And Update
 function InsertAlertCreation() {
     var NewDate = new Date();
-
     editUserCode = sessionStorage.getItem("EditUserCode");
+
     $.ajax({
         url: '/AlertCreation/InsertAlertCreation',
         type: 'POST',
@@ -171,6 +177,7 @@ function InsertAlertCreation() {
                 "1051" // hardcoded
         },
         success: function (res) {
+
             if (res.success) {
                 alert(res.message);
                 window.location.href = "/AlertCreation/AlertCreation?t=" + new Date().getTime();

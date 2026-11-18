@@ -37,7 +37,6 @@ namespace ICMS.Controllers
         public JsonResult GetListPIRSetting()
         {
             var data = new List<object>();
-
             string query = @"select * from Client_Master ORDER BY SrNo";
 
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
@@ -61,7 +60,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
 
@@ -71,9 +69,7 @@ namespace ICMS.Controllers
         {
             var data = new List<object>();
 
-            string query = @"SELECT *
-                     FROM Client_Master
-                     WHERE SrNo = @code";
+            string query = @"SELECT * FROM Client_Master WHERE SrNo = @code";
 
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
             {
@@ -98,7 +94,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
 
@@ -108,13 +103,9 @@ namespace ICMS.Controllers
         {
             try
             {
-                string query = @"UPDATE Client_Master
-                         SET MOTION_FROM_TIME = @Timer1,
-                             MOTION_TO_TIME = @Timer2
-                         WHERE SrNo = @Code";
+                string query = @"UPDATE Client_Master SET MOTION_FROM_TIME = @Timer1, MOTION_TO_TIME = @Timer2 WHERE SrNo = @Code";
 
-                using (SqlConnection con = new SqlConnection(
-                    _configuration.GetConnectionString("CAMSConnection")))
+                using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
                 {
                     con.Open();
 
@@ -123,7 +114,6 @@ namespace ICMS.Controllers
                         cmd.Parameters.AddWithValue("@Timer1", Timer1);
                         cmd.Parameters.AddWithValue("@Timer2", Timer2);
                         cmd.Parameters.AddWithValue("@Code", Code);
-
                         int rowsAffected = cmd.ExecuteNonQuery();
 
                         if (rowsAffected > 0)

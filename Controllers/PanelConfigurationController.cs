@@ -39,7 +39,6 @@ namespace ICMS.Controllers
         public JsonResult GetListPanelModelPanelConfiguration()
         {
             var data = new List<object>();
-
             string query = @"select * from MST_Panel where Client is null and IsNull(Is_Active,0)=1";
 
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
@@ -47,7 +46,6 @@ namespace ICMS.Controllers
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.CommandType = CommandType.Text;
-
                     con.Open();
 
                     using (SqlDataReader rdr = cmd.ExecuteReader())
@@ -63,7 +61,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
 
@@ -73,7 +70,6 @@ namespace ICMS.Controllers
         public JsonResult LoadBranchComboAsClient(string clientCode)
         {
             var data = new List<object>();
-
             string query = @"select SrNo, SiteName,DVR_IP,DVR_Port,Panel_ID,Panel_IP,[ATM 1 ID] as Branch_Code,NoofCamera,ActiveCameras,IsNull([Contact Number],'') as ContactNumber  from Panels where (Branch_Code != null or Branch_Code !='' ) and UnderMaintainance not in('Dismantle') and CLIENT_SITE=@clientCode order by SiteName";
 
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
@@ -81,7 +77,6 @@ namespace ICMS.Controllers
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.Parameters.AddWithValue("@clientCode", clientCode);
-
                     con.Open();
 
                     using (SqlDataReader rdr = cmd.ExecuteReader())
@@ -96,7 +91,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
 
@@ -105,7 +99,6 @@ namespace ICMS.Controllers
         public JsonResult LoadPanelIDComboAsClient(string clientCode)
         {
             var data = new List<object>();
-
             string query = @"select SrNo, SiteName,DVR_IP,Panel_ID,Panel_IP ,Branch_Code,ActiveCameras as  NoofCamera from Panels where   CLIENT_SITE=@clientCode order by SiteName";
 
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
@@ -113,7 +106,6 @@ namespace ICMS.Controllers
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.Parameters.AddWithValue("@clientCode", clientCode);
-
                     con.Open();
 
                     using (SqlDataReader rdr = cmd.ExecuteReader())
@@ -128,34 +120,23 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
-
 
         // Load Site Data
         [HttpGet]
         public async Task<IActionResult> GetPanelIDByBranchCode(string branchCode)
         {
-
-
             var data = new List<object>();
-
-            string query = @"
-        SELECT Branch_Code, Panel_ID, SiteName
-        FROM Panels
-        WHERE Branch_Code = @branchCode";
+            string query = @"SELECT Branch_Code, Panel_ID, SiteName FROM Panels WHERE Branch_Code = @branchCode";
 
             try
             {
-                using (SqlConnection con = new SqlConnection(
-                    _configuration.GetConnectionString("CAMSConnection")))
+                using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
                 {
                     using (SqlCommand cmd = new SqlCommand(query, con))
                     {
                         cmd.Parameters.AddWithValue("@branchCode", branchCode);
-
-
                         await con.OpenAsync();
 
                         using (SqlDataReader rdr = await cmd.ExecuteReaderAsync())
@@ -172,7 +153,6 @@ namespace ICMS.Controllers
                         }
                     }
                 }
-
                 return Ok(data);
             }
             catch (Exception ex)
@@ -187,12 +167,10 @@ namespace ICMS.Controllers
         }
 
         //show Data
-
         [HttpGet]
         public JsonResult GetShowPanelConfiguration(string clientCode, string panelModel, string panelType, string PanelID)
         {
             var data = new List<object>();
-
             string query = @"select *,(case when alarm_Type='V' then 'Video Required' else 'Notification' end) as strAlarmType,(case when Is_Critical=1 then 'Yes' else 'No' end) as strIsCritical  ,(case when Is_Motion=1 then 'Yes' else 'No' end) as strIsMotion,(case when Send_Mail=1 then 'Yes' else 'No' end) as strSendMail  from AlarmMasterDetailPanel where Client_Site  =@clientCode  and  PanelModel = @panelModel and  PanelType =  @panelType   and  PanelID = @PanelID";
 
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
@@ -203,7 +181,6 @@ namespace ICMS.Controllers
                     cmd.Parameters.AddWithValue("@PanelModel", panelModel);
                     cmd.Parameters.AddWithValue("@PanelType", panelType);
                     cmd.Parameters.AddWithValue("@PanelID", PanelID);
-
                     con.Open();
 
                     using (SqlDataReader rdr = cmd.ExecuteReader())
@@ -226,7 +203,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
 
@@ -235,7 +211,6 @@ namespace ICMS.Controllers
         public JsonResult GetListPanelTypePanelConfiguration()
         {
             var data = new List<object>();
-
             string query = @"select * from MST_PanelType";
 
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
@@ -243,7 +218,6 @@ namespace ICMS.Controllers
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.CommandType = CommandType.Text;
-
                     con.Open();
 
                     using (SqlDataReader rdr = cmd.ExecuteReader())
@@ -259,17 +233,14 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
-
 
         // Load all PanelConfiguration Data
         [HttpGet]
         public JsonResult GetListPanelConfiguration()
         {
             var data = new List<object>();
-
             string query = @"Select  *,(convert(nvarchar(10),EntryDate,103) + ' ' + convert(nvarchar(10),EntryDate,108)) as EntryDate1   from AlarmMasterHeaderPanel left outer join MST_Panel ON MST_Panel.Panel_Code = AlarmMasterHeaderPanel.PanelModel  left outer join MST_PanelType ON MST_PanelType.Code = AlarmMasterHeaderPanel.PanelType left outer join Panels ON Panels.Panel_ID = AlarmMasterHeaderPanel.PanelID ";
 
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
@@ -277,7 +248,6 @@ namespace ICMS.Controllers
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.CommandType = CommandType.Text;
-
                     con.Open();
 
                     using (SqlDataReader rdr = cmd.ExecuteReader())
@@ -325,10 +295,12 @@ namespace ICMS.Controllers
                     cmd.Parameters.AddWithValue("@PanelModelText", PanelModelText ?? "");
                     cmd.Parameters.AddWithValue("@PanelType", PanelType ?? "");
                     cmd.Parameters.AddWithValue("@PanelID", PanelID ?? "");
+
                     if (con.State != ConnectionState.Open)
                     {
                         con.Open();
                     }
+
                     int count = Convert.ToInt32(cmd.ExecuteScalar());
                     if (count > 0)
                     {
@@ -365,6 +337,7 @@ namespace ICMS.Controllers
             {
                 string connectionString = _configuration.GetConnectionString("CAMSConnection");
                 string query = @"select  Alarm_Code from AlarmMasterDetailPanel where SrNo <> @RecordNo and Alarm_Code=@Alarm_Code and Client_Site =@ClientSite and PanelModel = @PanelModelText and PanelType =@PanelType  and PanelID = @PanelID";
+
                 using (SqlConnection conn = new SqlConnection(connectionString))
                 using (SqlCommand cmd = new SqlCommand(query, conn))
                 {
@@ -375,6 +348,7 @@ namespace ICMS.Controllers
                     cmd.Parameters.AddWithValue("@PanelType", PanelType ?? "");
                     cmd.Parameters.AddWithValue("@PanelID", PanelID ?? "");
                     conn.Open();
+
                     int count = Convert.ToInt32(cmd.ExecuteScalar());
                     if (count > 0)
                     {
@@ -409,11 +383,11 @@ namespace ICMS.Controllers
         }
 
         [HttpPost]
-        public IActionResult CheckHeaderUniquePanel(            string ClientSite,            string PanelModel,            string PanelType,            string PanelID)
+        public IActionResult CheckHeaderUniquePanel(string ClientSite, string PanelModel, string PanelType, string PanelID)
         {
             try
             {
-                string connectionString =                    _configuration.GetConnectionString("CAMSConnection");
+                string connectionString = _configuration.GetConnectionString("CAMSConnection");
 
                 string query = @"SELECT CASE WHEN EXISTS (SELECT 1 FROM AlarmMasterHeaderPanel WHERE Client_Site = @ClientSite AND PanelModel = @PanelModel AND PanelType = @PanelType AND PanelID = @PanelID) THEN 1 ELSE 0 END;";
 
@@ -472,12 +446,14 @@ namespace ICMS.Controllers
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
                     con.Open();
+
                     // ==================================================
                     // INSERT / GET HEADER
                     // ==================================================
                     if (Header == 0)
                     {
                         string insertHeaderQuery = @"INSERT INTO AlarmMasterHeaderPanel (EntryDate, Client_Site, PanelModel, PanelType, PanelID) OUTPUT INSERTED.SrNoHeader VALUES (GETDATE(), @ClientSite, @PanelModel, @PanelType, @PanelID )";
+                   
                         using (SqlCommand cmd = new SqlCommand(insertHeaderQuery, con))
                         {
                             cmd.Parameters.AddWithValue("@ClientSite", ClientSite ?? "");
@@ -493,6 +469,7 @@ namespace ICMS.Controllers
                         // GET EXISTING HEADER
                         // ==================================================
                         string getHeaderQuery = @"SELECT SrNoHeader FROM AlarmMasterHeaderPanel WHERE Client_Site = @ClientSite AND PanelModel = @PanelModel AND PanelType = @PanelType AND PanelID = @PanelID";
+                      
                         using (SqlCommand cmd = new SqlCommand(getHeaderQuery, con))
                         {
                             cmd.Parameters.AddWithValue("@ClientSite", ClientSite ?? "");
@@ -500,6 +477,7 @@ namespace ICMS.Controllers
                             cmd.Parameters.AddWithValue("@PanelType", PanelType);
                             cmd.Parameters.AddWithValue("@PanelID", PanelID ?? "");
                             object result = cmd.ExecuteScalar();
+                        
                             if (result == null || result == DBNull.Value)
                             {
                                 return Ok(new
@@ -515,6 +493,7 @@ namespace ICMS.Controllers
                     // INSERT DETAIL
                     // ==================================================
                     string insertDetailQuery = @"INSERT INTO AlarmMasterDetailPanel (RefSrNoHeader, Client_Site, PanelModel, PanelType, Alarm_Code, Alarm_Name, Alarm_Desc, Camera_Number, Alarm_Type, PanelID, Is_Critical, Is_Motion, Send_Mail) VALUES (@RefSrNoHeader, @Client_Site, @PanelModel, @PanelType, @Alarm_Code, @Alarm_Name, @Alarm_Desc, @Camera_Number, @Alarm_Type, @PanelID, @IsCritical, @IsMotion, @SendMail)";
+                  
                     using (SqlCommand cmd = new SqlCommand(insertDetailQuery, con))
                     {
                         cmd.Parameters.AddWithValue("@RefSrNoHeader", modified);
@@ -532,6 +511,7 @@ namespace ICMS.Controllers
                         cmd.Parameters.AddWithValue("@IsCritical", IsCritical ?? "");
                         cmd.Parameters.AddWithValue("@IsMotion", IsMotion ?? "");
                         cmd.Parameters.AddWithValue("@SendMail", SendMail ?? "");
+                     
                         int recordsAffected = cmd.ExecuteNonQuery();
                         if (recordsAffected > 0)
                         {
@@ -568,6 +548,7 @@ namespace ICMS.Controllers
             {
                 string connectionString = _configuration.GetConnectionString("CAMSConnection");
                 string query = @"Update AlarmMasterDetailPanel set Alarm_Code=@Alarm_Code,Alarm_Name=@Alarm_Name,Alarm_Desc=@Alarm_Desc, Camera_Number=@Camera_Number,Alarm_Type=@Alarm_Type,Is_Critical=@IsCritical,Is_Motion=@IsMotion,Send_Mail=@SendMail  where SrNo = @RecordNo";
+              
                 using (SqlConnection con = new SqlConnection(connectionString))
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
@@ -581,6 +562,7 @@ namespace ICMS.Controllers
                     cmd.Parameters.AddWithValue("@IsMotion", IsMotion ?? "");
                     cmd.Parameters.AddWithValue("@SendMail", SendMail ?? "");
                     con.Open();
+                  
                     int recordsAffected = cmd.ExecuteNonQuery();
                     if (recordsAffected > 0)
                     {

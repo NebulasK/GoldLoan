@@ -19,9 +19,7 @@ public class MenuController : Controller
     public JsonResult GetMenu(string roleCode)
     {
         var data = new List<object>();
-
         string roleCodeText = _encryptionService.Decrypt(roleCode);
-
 
         //int roleCode = HttpContext.Session.GetInt32("RoleCode") ?? 0;
 
@@ -33,7 +31,6 @@ public class MenuController : Controller
                 cmd.Parameters.AddWithValue("@RoleCode", roleCodeText);
                 cmd.Parameters.AddWithValue("@PageCode", 1);
                 cmd.CommandTimeout = 300; // 5 minutes
-
                 con.Open();
 
                 SqlDataReader dr = cmd.ExecuteReader();
@@ -55,8 +52,6 @@ public class MenuController : Controller
                 }
             }
         }
-
         return Json(data);
     }
-
 }

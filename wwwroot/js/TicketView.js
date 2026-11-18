@@ -14,9 +14,11 @@ $(document).ready(function () {
     let today = new Date().toISOString().split('T')[0];
     let savedClient = sessionStorage.getItem("selectedClient");
     selectedTabValue = document.querySelector(".ticket-tab.active").value;
+
     if (savedClient) {
         $("#clientDropdown").val(savedClient);
     }
+
     $("#fromDate").val(today);
     $("#toDate").val(today);
 });
@@ -28,42 +30,53 @@ $("#clientDropdown").change(function () {
 $("#showBtn").click(function () {
     var fromDate = new Date($("#fromDate").val());
     var toDate = new Date($("#toDate").val());
+
     if (fromDate > toDate) {
         alert("From Date is bigger than To Date!");
         return false;
     }
+
     loadTable();
 });
 
 $("#excelBtn").click(function () {
+
     if (!tableData || tableData.length === 0) {
         alert("No data available.");
         return;
     }
+
     const btn = $(this);
     // Save original HTML
     const originalHtml = btn.html();
     // Show loading state
     btn.prop("disabled", true);
     btn.html(`<span class="spinner-border spinner-border-sm me-1"></span> Downloading...`);
+
     setTimeout(() => {
+
         // =====================================================
         // Excel / CSV Formula Injection Protection
         // =====================================================
         function sanitizeExcelValue(value) {
+
             if (value === null || value === undefined) {
                 return "";
             }
+
             const str = String(value);
             // Check after removing leading whitespace
             const trimmed = str.trimStart();
+
             // Prevent Excel from interpreting the value as a formula
             if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
                 // Prefix with apostrophe so Excel treats it as text
                 return "'" + str;
             }
+
             return str;
         }
+
         // =====================================================
         // Prepare Excel Data
         // =====================================================
@@ -79,29 +92,35 @@ $("#excelBtn").click(function () {
             "Remark": sanitizeExcelValue(item.remark),
             "Ticket ID": sanitizeExcelValue(item.tickeT_ID)
         }));
+
         // =====================================================
         // Create Worksheet
         // =====================================================
         const worksheet = XLSX.utils.json_to_sheet(excelData);
+
         // =====================================================
         // Force all worksheet cells to TEXT
         // =====================================================
         Object.keys(worksheet).forEach(cell => {
+
             // Skip SheetJS metadata
             if (cell.startsWith("!")) {
                 return;
             }
             worksheet[cell].t = "s";
         });
+
         // =====================================================
         // Create Workbook
         // =====================================================
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, "Ticket View Data");
+
         // =====================================================
         // Download Excel File
         // =====================================================
         XLSX.writeFile(workbook, `TicketViewData_${new Date().toISOString().split("T")[0]}.xlsx`);
+
         // =====================================================
         // Restore Button
         // =====================================================
@@ -111,6 +130,7 @@ $("#excelBtn").click(function () {
 });
 
 $("#updateBtn").click(function () {
+
     $.ajax({
         url: '/Dashboard/UpdateCameraFeedStatus',
         type: 'POST',
@@ -136,8 +156,10 @@ $("#updateBtn").click(function () {
 document.getElementById("portalStatus").addEventListener("change", function () {
     getPortalValue();
 });
+
 function getPortalValue() {
     let selectedPortalValue = document.getElementById("portalStatus").value;
+
     if (selectedPortalValue === "All") {
         selectedPortalValue = "'Test,Qc,Live,Dismantle,Service,Low Priority'";
         MultiSingle = "Multi";
@@ -145,12 +167,14 @@ function getPortalValue() {
         selectedPortalValue = `${selectedPortalValue}`;
         MultiSingle = "Single";
     }
+
     return selectedPortalValue;
 }
 
 //Portal Status Dropdown Change Event
 //Blue Glow Effect Tab Change
 document.querySelectorAll(".ticket-tab").forEach(tab => {
+
     tab.addEventListener("click", function () {
         document.querySelector(".ticket-tab.active").classList.remove("active");
         this.classList.add("active");
@@ -160,9 +184,11 @@ document.querySelectorAll(".ticket-tab").forEach(tab => {
 
 //Blue Glow Effect Tab Change
 function loadTable() {
+
     let table = $('#ticketViewTable').DataTable();
     var alarm_type = "";
     var alarmstatus = "";
+
     if (selectedTabValue == 'VA') {
         alarm_type = 'V';
         alarmstatus = 'ACTIVE';
@@ -202,10 +228,12 @@ function loadTable() {
         },
         success: function (response) {
             tableData = response; // Save for Excel export
+
             if (!response || response.length === 0) {
                 table.clear().draw();
                 return;
             }
+
             let rows = response.map(item => [
                 item.id,
                 item.location,
@@ -220,6 +248,7 @@ function loadTable() {
                 item.tickeT_ID,
                 `<a href="javascript:void(0)" class="camera-feed-link" data-url="${item.cameraFeedUrl}" data-id="${item.id}" data-ticket="${item.tickeT_ID}" data-time="${item.ticketDateTime}" data-location="${item.location}"> Camera Feed </a>`
             ]);
+
             table.clear();
             table.rows.add(rows);
             table.draw(false);
@@ -235,10 +264,12 @@ function loadTable() {
 
 // Camera Feed Button Click
 $(document).on("click", ".camera-feed-link", function () {
+
     let ticketId = $(this).data("ticket");
     $("#modalTicketId").text(ticketId);
     $("#modalTicketTime").text($(this).data("time"));
     $("#modalLocation").text($(this).data("location"));
+
     $.ajax({
         url: "/Dashboard/GetDvrImages",
         type: "GET",
@@ -270,6 +301,7 @@ $(document).on("click", ".camera-feed-link", function () {
             $("#modalComments").val(response.remark);
         }
     });
+
     $("#cameraFeedModal").modal("show");
 });
 
@@ -294,27 +326,34 @@ function resetImageViewer() {
     $("#imagePagination").html("");
     renderAutoPlayButton();
 }
+
 function renderImage(index) {
     currentImageIndex = index;
     $("#modalImage").attr("src", imageList[index]);
     renderPagination();
     renderAutoPlayButton();
 }
+
 function renderPagination() {
     let html = "";
     let start = pageGroupStart;
     let end = Math.min(start + pageSize, imageList.length);
+
     if (start > 0) {
         html += `<button class="btn btn-sm btn-outline-light me-1 pagination-nav-btn" onclick="prevPageGroup()"> <i class="bi bi-arrow-left-circle"></i> </button> `;
     }
+
     for (let i = start; i < end; i++) {
         html += `<button class="btn btn-sm ${i === currentImageIndex ? 'btn-primary' : 'btn-outline-light'} me-1" onclick="renderImage(${i})"> ${i + 1} </button> `;
     }
+
     if (end < imageList.length) {
         html += `<button class="btn btn-sm btn-outline-light pagination-nav-btn" onclick="nextPageGroup()"> <i class="bi bi-arrow-right-circle"></i> </button> `;
     }
+
     $("#imagePagination").html(html);
 }
+
 function nextPageGroup() {
     pageGroupStart += pageSize;
     // auto adjust image selection
@@ -324,6 +363,7 @@ function nextPageGroup() {
 
 function prevPageGroup() {
     pageGroupStart -= pageSize;
+
     if (pageGroupStart < 0)
         pageGroupStart = 0;
     currentImageIndex = pageGroupStart;
@@ -334,8 +374,10 @@ function prevPageGroup() {
 // Auto Play Button Code
 function renderAutoPlayButton() {
     let oldBtn = $("#autoPlayBtnWrapper button");
+
     if (oldBtn.length) {
         let tooltipInstance = bootstrap.Tooltip.getInstance(oldBtn[0]);
+
         if (tooltipInstance) {
             tooltipInstance.dispose();
         }
@@ -346,18 +388,22 @@ function renderAutoPlayButton() {
     let html = `<button class="btn btn-primary auto-play-pill" onclick="toggleAutoPlay()" data-bs-toggle="tooltip" data-bs-placement="top" title="${title}"> ${icon} </button> `;
     $("#autoPlayBtnWrapper").html(html);
     const btn = $("#autoPlayBtnWrapper button")[0];
+
     if (btn) {
         new bootstrap.Tooltip(btn);
     }
 }
 
 function toggleAutoPlay() {
+
     if (imageList.length === 0) return;
     isAutoPlay = !isAutoPlay;
     renderAutoPlayButton();
+
     if (isAutoPlay) {
         autoPlayInterval = setInterval(() => {
             currentImageIndex++;
+
             if (currentImageIndex >= imageList.length) {
                 currentImageIndex = 0; // loop back
             }

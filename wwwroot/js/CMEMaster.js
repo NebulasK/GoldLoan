@@ -10,13 +10,16 @@ let ipDetailsTable;
 $(document).ready(function () {
     BindClientDropdown();
     let savedClient = sessionStorage.getItem("selectedClient");
+
     if (savedClient) {
         $("#clientDropdown").val(savedClient);
     }
+
     IPAddressDetails();
     PIRIPAddressDetails();
     SupervisorIPAddressDetails();
     LoadReport();
+
     ipDetailsTable = $('#tblIPDetails').DataTable({
         paging: true,
         searching: true,
@@ -48,12 +51,14 @@ $("#clientDropdown").change(function () {
 // BIND CLIENT DROPDOWN
 // ============================================================
 function BindClientDropdown() {
+
     var ddl = $("#clientDropdown");
     ddl.empty();
     ddl.append($("<option>", {
         value: "All",
         text: "All"
     }));
+
     $.each(clientList, function (i, item) {
         ddl.append($("<option>", {
             value: item.clientCode,
@@ -66,8 +71,10 @@ function BindClientDropdown() {
 // STATUS CHANGE
 // ============================================================
 $("#statusDropdown").change(function () {
+
     var ddl = $("#clientDropdown");
     var status = $(this).val();
+
     if (status === "Supervisor") {
         ddl.empty();
         ddl.append($("<option>", {
@@ -84,6 +91,7 @@ $("#statusDropdown").change(function () {
             ddl.val(savedClient);
         }
     }
+
     // Reload data according to selected status
     LoadReport();
 });
@@ -109,9 +117,11 @@ function GetCurrentData() {
 // ============================================================
 function GetCurrentIPString() {
     let currentData = GetCurrentData();
+
     if (!currentData) {
         return "";
     }
+
     // If API response is array
     if (Array.isArray(currentData)) {
         if (currentData.length === 0) {
@@ -119,6 +129,7 @@ function GetCurrentIPString() {
         }
         return currentData[0].clientworkstationips || "";
     }
+
     // If API response is object
     return currentData.clientworkstationips || "";
 }
@@ -137,9 +148,11 @@ function GetCurrentIPString() {
 // ============================================================
 function GetSelectedIPs() {
     let ipString = GetCurrentIPString();
+
     if (!ipString) {
         return new Set();
     }
+
     return new Set(ipString.split("|").map(function (x) { return x.trim(); }).filter(function (x) { return x !== ""; }));
 }
 
@@ -149,9 +162,11 @@ function GetSelectedIPs() {
 function SetCurrentIPString(newIPString) {
     let status = GetStatus();
     let currentData = status == "AD" ? tableData1 : status == "PIR" ? tableData2 : tableData3;
+
     if (!currentData) {
         return;
     }
+
     // Array response
     if (Array.isArray(currentData)) {
         if (currentData.length > 0) {
@@ -172,6 +187,7 @@ function LoadReport() {
     let status = GetStatus();
     // Get selected IPs for current status
     let selectedIPs = GetSelectedIPs();
+
     $.ajax({
         url: '/CMEMaster/CMEIP',
         type: 'GET',
@@ -183,6 +199,7 @@ function LoadReport() {
         },
         success: function (response) {
             tableData = response;
+
             if (!response || response.length === 0) {
                 table.clear().draw();
                 return;
@@ -219,6 +236,7 @@ function LoadReport() {
 $(document).on("change", ".rowCheckbox", function () {
     let ip = $(this).attr("data-ip");
     let selectedIPs = GetSelectedIPs();
+
     // ====================================================
     // CHECK
     // ====================================================
@@ -238,6 +256,7 @@ $(document).on("change", ".rowCheckbox", function () {
     // 10.11.1.160|10.11.1.157
     // ====================================================
     let newIPString = Array.from(selectedIPs).join("|");
+
     // Save into current status data
     SetCurrentIPString(newIPString);
 });
@@ -249,6 +268,7 @@ $(document).on("change", ".rowCheckbox", function () {
 // ============================================================
 $("#CMEIPTable").on("draw.dt", function () {
     let selectedIPs = GetSelectedIPs();
+
     $(".rowCheckbox").each(function () {
         let ip = $(this).attr("data-ip");
         $(this).prop("checked", selectedIPs.has(ip));
@@ -259,26 +279,33 @@ $("#CMEIPTable").on("draw.dt", function () {
 // EXCEL - CME IP
 // ============================================================
 $("#excelBtn").click(function () {
+
     if (!tableData || tableData.length === 0) {
         alert("No data available.");
         return;
     }
     const btn = $(this);
     const originalHtml = btn.html();
+
     // Excel Formula Injection Protection
     function sanitizeExcelValue(value) {
+
         if (value === null || value === undefined) {
             return "";
         }
+
         const str = String(value);
         const trimmed = str.trimStart();
+
         if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
             return "'" + str;
         }
+
         return str;
     }
     btn.prop("disabled", true);
     btn.html(`<span class="spinner-border spinner-border-sm me-1"></span>Downloading...`);
+
     setTimeout(() => {
         const excelData = tableData.map(item => ({
             "PC Name": sanitizeExcelValue(item.pcname),
@@ -286,6 +313,7 @@ $("#excelBtn").click(function () {
             "Status": sanitizeExcelValue(item.clientname)
         }));
         const worksheet = XLSX.utils.json_to_sheet(excelData);
+
         // Force all worksheet cells to string type
         Object.keys(worksheet).forEach(cell => {
             if (cell.startsWith("!")) {
@@ -293,6 +321,7 @@ $("#excelBtn").click(function () {
             }
             worksheet[cell].t = "s";
         });
+
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, "CME IP Details");
         XLSX.writeFile(workbook, `CMEIPDetailsData_${new Date().toISOString().split('T')[0]}.xlsx`);
@@ -306,6 +335,7 @@ $("#excelBtn").click(function () {
 // AD IP DETAILS
 // ============================================================
 function IPAddressDetails() {
+
     $.ajax({
         url: '/CMEMaster/IPAddressDetails',
         type: 'GET',
@@ -315,17 +345,21 @@ function IPAddressDetails() {
         success: function (response) {
             tableData1 = response;
             ipDetailsTable.clear();
+
             if (!response || response.length === 0) {
                 ipDetailsTable.draw();
                 $("#lblADCount").text("0");
                 return;
             }
+
             let totalADCount = 0;
             let serialNo = 1;
             let rows = [];
+
             $.each(response, function (index, item) {
-                if (item.clientworkstationips &&
-                    item.clientworkstationips.trim() !== "") {
+
+                if (item.clientworkstationips && item.clientworkstationips.trim() !== "") {
+
                     let ips = item.clientworkstationips.split('|').map(function (ip) {
                         return ip.trim();
                     }).filter(function (ip) {
@@ -341,8 +375,10 @@ function IPAddressDetails() {
                     totalADCount += ips.length;
                 }
             });
+
             ipDetailsTable.rows.add(rows).draw();
             $("#lblADCount").text(totalADCount);
+
             if (GetStatus() === "AD") {
                 LoadReport();
             }
@@ -360,6 +396,7 @@ function IPAddressDetails() {
 // PIR IP DETAILS
 // ============================================================
 function PIRIPAddressDetails() {
+
     $.ajax({
         url: '/CMEMaster/PIRIPAddressDetails',
         type: 'GET',
@@ -369,15 +406,18 @@ function PIRIPAddressDetails() {
         success: function (response) {
             tableData2 = response;
             ipDetailsTable.clear();
+
             if (!response || response.length === 0) {
                 ipDetailsTable.draw();
                 $("#lblPIRCount").text("0");
                 return;
             }
+
             let totalPIRCount = 0;
             let serialNo = 1;
             let rows = [];
             $.each(response, function (index, item) {
+
                 if (item.clientworkstationips &&
                     item.clientworkstationips.trim() !== "") {
                     let ips = item.clientworkstationips.split('|').map(function (ip) {
@@ -397,6 +437,7 @@ function PIRIPAddressDetails() {
             });
             ipDetailsTable.rows.add(rows).draw();
             $("#lblPIRCount").text(totalPIRCount);
+
             if (GetStatus() === "PIR") {
                 LoadReport();
             }
@@ -414,6 +455,7 @@ function PIRIPAddressDetails() {
 // SUPERVISOR IP DETAILS
 // ============================================================
 function SupervisorIPAddressDetails() {
+
     $.ajax({
         url: '/CMEMaster/SupervisorIPAddressDetails',
         type: 'GET',
@@ -424,27 +466,33 @@ function SupervisorIPAddressDetails() {
             tableData3 = response;
             // Clear old DataTable data
             ipDetailsTable.clear();
+
             // No data
             if (!response || response.length === 0) {
                 ipDetailsTable.draw();
                 $("#lblSupervisorCount").text("0");
                 return;
             }
+
             let totalSupervisorCount = 0;
             let serialNo = 1;
             let rows = [];
             $.each(response, function (index, item) {
+
                 if (item.clientworkstationips &&
                     item.clientworkstationips.trim() !== "") {
+
                     let ips = item.clientworkstationips.split('|').map(function (ip) {
                         return ip.trim();
                     }).filter(function (ip) {
                         return ip !== "";
                     });
+
                     $.each(ips, function (i, ip) {
                         rows.push([serialNo, ip]);
                         serialNo++;
                     });
+
                     totalSupervisorCount += ips.length;
                 }
             });
@@ -452,6 +500,7 @@ function SupervisorIPAddressDetails() {
             ipDetailsTable.rows.add(rows).draw();
             // Bind count
             $("#lblSupervisorCount").text(totalSupervisorCount);
+
             if (GetStatus() === "Supervisor") {
                 LoadReport();
             }
@@ -469,8 +518,10 @@ function SupervisorIPAddressDetails() {
 // SAVE / UPDATE CME MASTER
 // ============================================================
 function updateCMEMaster() {
+    
     var statusDropdown = $("#statusDropdown").val();
     var clientDropdown = $("#clientDropdown").val();
+
     // ========================================================
     // GET AD IPs
     // ========================================================
@@ -478,6 +529,7 @@ function updateCMEMaster() {
     if (tableData1 && tableData1.length > 0) {
         ADIPs = tableData1[0].clientworkstationips || "";
     }
+
     // ========================================================
     // GET PIR IPs
     // ========================================================
@@ -485,6 +537,7 @@ function updateCMEMaster() {
     if (tableData2 && tableData2.length > 0) {
         PIRIPs = tableData2[0].clientworkstationips || "";
     }
+
     // ========================================================
     // GET SUPERVISOR IPs
     // ========================================================
@@ -492,7 +545,10 @@ function updateCMEMaster() {
     if (tableData3 && tableData3.length > 0) {
         SupervisorIPs = tableData3[0].clientworkstationips || "";
     }
+
     editUserCode = sessionStorage.getItem("EditUserCode");
+    let email = sessionStorage.getItem('GlobalEMail');
+
     $.ajax({
         url: '/CMEMaster/UpdateCMEMaster',
         type: 'POST',
@@ -510,9 +566,11 @@ function updateCMEMaster() {
             clientId: clientDropdown,
             ADIPs: ADIPs,
             PIRIPs: PIRIPs,
-            SupervisorIPs: SupervisorIPs
+            SupervisorIPs: SupervisorIPs,
+            UserName: email
         },
         success: function (res) {
+
             if (res.success) {
                 alert(res.message);
                 window.location.href = "/CMEMaster/CMEMaster?t=" + new Date().getTime();
@@ -528,26 +586,34 @@ function updateCMEMaster() {
 }
 
 function CMEMasterAdd() {
+
     let selectedIPs = [];
+
     $("#CMEIPTable tbody .rowCheckbox:checked").each(function () {
         selectedIPs.push($(this).data("ip"));
     });
+
     // Convert IPs to | separated string
     let ipString = selectedIPs.join("|");
+    let email = sessionStorage.getItem('GlobalEMail');
+
     $.ajax({
         url: '/CMEMaster/UpdateCMEMaster',
         type: 'POST',
         data: {
             ClientId: $("#clientDropdown").val(),
             Status: $("#statusDropdown").val(),
-            IPAddress: ipString
+            IPAddress: ipString,
+            UserName: email
         },
         success: function (response) {
+
             if (response.success) {
                 alert(response.message);
             } else {
                 alert(response.message);
             }
+
             LoadReport();
         },
         error: function () {
@@ -565,6 +631,7 @@ $(document).on("click", ".moreInfo", function () {
     $("#tblIPDetails tbody").empty();
     // Clear search
     $("#txtSearchIP").val("");
+
     // Load data according to card
     if (type === "AD") {
         IPAddressDetails();
@@ -573,6 +640,7 @@ $(document).on("click", ".moreInfo", function () {
     } else if (type === "Supervisor") {
         SupervisorIPAddressDetails();
     }
+
     // Open modal
     let modal = new bootstrap.Modal(document.getElementById("ipDetailsModal"));
     modal.show();

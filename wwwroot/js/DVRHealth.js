@@ -2,10 +2,12 @@
 
 $(document).ready(function () {
     let savedClient = sessionStorage.getItem("selectedClient");
+
     if (savedClient) {
         $("#clientDropdown").val(savedClient);
         loadSiteOnOfflineTable();
     }
+
     var currentMonth = new Date().getMonth() + 1;
     $("#monthDropdown").val(currentMonth);
     loadDVRHealthDashboard();
@@ -27,6 +29,7 @@ $("#monthDropdown, #yearDropdown, #clientDropdown").change(function () {
     loadSiteOnOfflineTable();
 });
 function loadDVRHealthDashboard() {
+
     $.ajax({
         url: '/DVRHealth/GetDVRHealthCountData',
         type: 'GET',
@@ -55,6 +58,7 @@ function loadSiteNetwork() {
     var month = $("#monthDropdown").val();
     var year = $("#yearDropdown").val();
     var client = $("#clientDropdown").val();
+
     $.ajax({
         url: '/DVRHealth/GetSiteNetworkStatus',
         type: 'GET',
@@ -92,6 +96,7 @@ function loadSiteNetwork() {
 }
 
 function loadSiteNetworkPieChart() {
+
     $.ajax({
         url: '/DVRHealth/GetSiteNetworkChart',
         type: 'GET',
@@ -135,6 +140,7 @@ function loadSiteNetworkPieChart() {
 }
 
 function loadSiteOnOfflineTable() {
+
     $.ajax({
         url: '/DVRHealth/GetSiteOnOfflineTable',
         type: 'GET',
@@ -160,10 +166,13 @@ function loadSiteOnOfflineTable() {
                         <td style="font-weight:700;color:#fff;white-space:nowrap;">
                             ${item.PanelStatus}
                         </td>`;
+
                 $.each(cols, function (j, col) {
                     let value = item[col];
+
                     if (value == null)
                         value = "-";
+
                     // =========================
                     // ONLINE ROW
                     // =========================

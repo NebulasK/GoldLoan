@@ -53,7 +53,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
 
@@ -87,7 +86,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
 
@@ -119,7 +117,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
 
@@ -163,7 +160,6 @@ namespace ICMS.Controllers
                     }
                 }
             }
-
             return Json(data);
         }
     }

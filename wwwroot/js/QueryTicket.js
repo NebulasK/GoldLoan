@@ -24,9 +24,11 @@ $(document).ready(function () {
     let oneHourBefore = new Date(now);
     oneHourBefore.setHours(oneHourBefore.getHours() - 1);
     let savedClient = sessionStorage.getItem("selectedClient");
+
     if (savedClient) {
         $("#clientDropdown").val(savedClient);
     }
+
     $("#fromDate").val(formatDateTimeLocal(oneHourBefore));
     $("#toDate").val(formatDateTimeLocal(now));
     LoadATMList();
@@ -43,6 +45,7 @@ $("#clientDropdown").change(function () {
 
 $("#ATMDropDown").change(function () {
     var selectedDvrIp = $(this).val();
+
     if (selectedDvrIp === "All") {
         $("#siteDropDown").val("All").trigger('change.select2');
     } else {
@@ -52,6 +55,7 @@ $("#ATMDropDown").change(function () {
 
 $("#siteDropDown").change(function () {
     var selectedDvrIp = $(this).val();
+
     if (selectedDvrIp === "All") {
         $("#ATMDropDown").val("All").trigger('change.select2');
     } else {
@@ -62,16 +66,16 @@ $("#siteDropDown").change(function () {
 $("#showBtn").click(function () {
     var fromDate = new Date($("#fromDate").val());
     var toDate = new Date($("#toDate").val());
+
     if (fromDate > toDate) {
         alert("From Date Time is bigger than To Date Time!");
         return false;
-    }
-    
-
+    }  
     loadTable();
 });
 
 $("#excelBtn").click(function () {
+
     if (!tableData || tableData.length === 0) {
         alert("No data available.");
         return;
@@ -82,11 +86,13 @@ $("#excelBtn").click(function () {
     // Show loading state
     btn.prop("disabled", true);
     btn.html(`<span class="spinner-border spinner-border-sm me-1"></span> Downloading...`);
+
     setTimeout(() => {
         // =====================================================
         // Excel / CSV Formula Injection Protection
         // =====================================================
         function sanitizeExcelValue(value) {
+
             if (value === null || value === undefined) {
                 return "";
             }
@@ -94,6 +100,7 @@ $("#excelBtn").click(function () {
             // Check after removing leading whitespace
             const trimmed = str.trimStart();
             // Prevent Excel from interpreting the value as a formula
+
             if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
                 // Prefix with apostrophe so Excel treats it as text
                 return "'" + str;
@@ -151,6 +158,7 @@ $("#excelBtn").click(function () {
 });
 
 $("#updateBtn").click(function () {
+
     $.ajax({
         url: '/Dashboard/UpdateCameraFeedStatus',
         type: 'POST',
@@ -174,6 +182,7 @@ $("#updateBtn").click(function () {
 
 function LoadATMList() {
     var clientSite = $("#clientDropdown").val();
+
     $.ajax({
         url: '/QueryTicket/GetATMList',
         type: 'GET',
@@ -201,6 +210,7 @@ function LoadATMList() {
 
 function LoadSiteList() {
     var clientSite = $("#clientDropdown").val();
+
     $.ajax({
         url: '/QueryTicket/GetSiteNameList',
         type: 'GET',
@@ -227,6 +237,7 @@ function LoadSiteList() {
 }
 function LoadAlarmList() {
     var clientSite = $("#clientDropdown").val();
+
     $.ajax({
         url: '/QueryTicket/GetAlarmList',
         type: 'GET',
@@ -274,6 +285,7 @@ function loadTable() {
     let table = $('#QueryDataTable').DataTable();
     let fromDate = $("#fromDate").val();
     let toDate = $("#toDate").val();
+
     if (fromDate || toDate) {
         fromDate = fromDate.replace("T", " ") + ":00";
         toDate = toDate.replace("T", " ") + ":00";
@@ -344,6 +356,7 @@ $(document).on("click", ".camera-feed-link", function () {
     $("#modalTicketId").text(ticketId);
     $("#modalTicketTime").text($(this).data("time"));
     $("#modalLocation").text($(this).data("location"));
+
     $.ajax({
         url: "/Dashboard/GetDvrImages",
         type: "GET",
@@ -402,22 +415,27 @@ function resetImageViewer() {
     $("#imagePagination").html("");
     renderAutoPlayButton();
 }
+
 function renderImage(index) {
     currentImageIndex = index;
     $("#modalImage").attr("src", imageList[index]);
     renderPagination();
     renderAutoPlayButton();
 }
+
 function renderPagination() {
     let html = "";
     let start = pageGroupStart;
     let end = Math.min(start + pageSize, imageList.length);
+
     if (start > 0) {
         html += `<button class="btn btn-sm btn-outline-light me-1 pagination-nav-btn" onclick="prevPageGroup()"> <i class="bi bi-arrow-left-circle"></i> </button> `;
     }
+
     for (let i = start; i < end; i++) {
         html += `<button class="btn btn-sm ${i === currentImageIndex ? 'btn-primary' : 'btn-outline-light'} me-1" onclick="renderImage(${i})"> ${i + 1} </button> `;
     }
+
     if (end < imageList.length) {
         html += `<button class="btn btn-sm btn-outline-light pagination-nav-btn" onclick="nextPageGroup()"> <i class="bi bi-arrow-right-circle"></i> </button> `;
     }
@@ -433,6 +451,7 @@ function nextPageGroup() {
 
 function prevPageGroup() {
     pageGroupStart -= pageSize;
+
     if (pageGroupStart < 0)
         pageGroupStart = 0;
     currentImageIndex = pageGroupStart;
@@ -443,8 +462,10 @@ function prevPageGroup() {
 // Auto Play Button Code
 function renderAutoPlayButton() {
     let oldBtn = $("#autoPlayBtnWrapper button");
+
     if (oldBtn.length) {
         let tooltipInstance = bootstrap.Tooltip.getInstance(oldBtn[0]);
+
         if (tooltipInstance) {
             tooltipInstance.dispose();
         }
@@ -454,19 +475,23 @@ function renderAutoPlayButton() {
     let html = `<button class="btn btn-primary auto-play-pill" onclick="toggleAutoPlay()" data-bs-toggle="tooltip" data-bs-placement="top" title="${title}"> ${icon} </button> `;
     $("#autoPlayBtnWrapper").html(html);
     const btn = $("#autoPlayBtnWrapper button")[0];
+
     if (btn) {
         new bootstrap.Tooltip(btn);
     }
 }
 
 function toggleAutoPlay() {
+
     if (imageList.length === 0)
         return;
     isAutoPlay = !isAutoPlay;
     renderAutoPlayButton();
+
     if (isAutoPlay) {
         autoPlayInterval = setInterval(() => {
             currentImageIndex++;
+
             if (currentImageIndex >= imageList.length) {
                 currentImageIndex = 0; // loop back
             }

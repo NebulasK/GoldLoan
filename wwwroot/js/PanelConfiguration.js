@@ -29,6 +29,7 @@ function Update(srNo, client, PanelModelCode, PanelTypeCode, PanelID, SiteName, 
 // Load Table
 function loadTable() {
     let table = $('#ListPanelConfigurationTable').DataTable();
+
     $.ajax({
         url: '/PanelConfiguration/GetListPanelConfiguration?t=' + new Date().getTime(),
         type: 'GET',
@@ -39,11 +40,11 @@ function loadTable() {
             'Expires': '0'
         }, beforeSend: function () {
             $("#pageLoader").css("display", "flex");
-
             table.clear().draw();
             table.search('').draw();
         }, success: function (response) {
             tableData = response; // Save for Excel export
+
             if (!response || response.length === 0) {
                 table.clear().draw();
                 return;
@@ -73,20 +74,24 @@ function loadTable() {
 
 // Generate Excel
 $("#excelBtn").click(function () {
+
     if (!tableData || tableData.length === 0) {
         alert("No data available.");
         return;
     }
+
     const btn = $(this);
     // Save original HTML
     const originalHtml = btn.html();
     // Excel Formula Injection Protection
     function sanitizeExcelValue(value) {
+
         if (value === null || value === undefined) {
             return "";
         }
         const str = String(value);
         const trimmed = str.trimStart();
+
         if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
             return "'" + str;
         }
@@ -95,6 +100,7 @@ $("#excelBtn").click(function () {
     // Show loading state
     btn.prop("disabled", true);
     btn.html(`<span class="spinner-border spinner-border-sm me-1"></span>Downloading...`);
+
     setTimeout(() => {
         const excelData = tableData.map(item => ({
             "Entry Date": sanitizeExcelValue(item.entrydatE1),
@@ -105,14 +111,17 @@ $("#excelBtn").click(function () {
             "Branch Code": sanitizeExcelValue(item.branchcode),
             "Site Name": sanitizeExcelValue(item.sitename)
         }));
+
         const worksheet = XLSX.utils.json_to_sheet(excelData);
         // Force all worksheet cells to string type
+
         Object.keys(worksheet).forEach(cell => {
             if (cell.startsWith("!")) {
                 return;
             }
             worksheet[cell].t = "s";
         });
+
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, "Panel Configuration List");
         XLSX.writeFile(workbook, `PanelConfiguration_${new Date().toISOString().split('T')[0]}.xlsx`);

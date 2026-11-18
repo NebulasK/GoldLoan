@@ -25,6 +25,7 @@ $("#clientDropdown").change(function () {
 
 function loadSiteName() {
     let clientCode = $("#clientDropdown").val();
+
     $.ajax({
         url: "/AlertCreation/GetListSiteName",
         type: "GET",
@@ -48,6 +49,7 @@ function loadSiteName() {
                     text: "All"
                 })
             );
+
             // Check null / empty response
             if (!response || response.length === 0) {
                 return;
@@ -78,6 +80,7 @@ function loadSiteName() {
 
 function loadAtm() {
     let clientCode = $("#clientDropdown").val();
+
     $.ajax({
         url: "/PiramalDataChart/LoadBranchComboAsClient",
         type: "GET",
@@ -101,6 +104,7 @@ function loadAtm() {
                     text: "All"
                 })
             );
+
             // Check null / empty response
             if (!response || response.length === 0) {
                 return;
@@ -131,6 +135,7 @@ function loadAtm() {
 }
 function LoadAlarmClientDVRIPWise(dvrIp) {
     let clientCode = $("#clientDropdown").val();
+
     if (dvrIp == "0") {
         $.ajax({
             url: "/PiramalDataChart/LoadAlarmClientWise",
@@ -183,6 +188,7 @@ function LoadAlarmClientDVRIPWise(dvrIp) {
         });
     }
     else {
+
         $.ajax({
             url: "/PiramalDataChart/LoadAlarmClientDVRIPWise",
             type: "GET",
@@ -251,11 +257,13 @@ function LoadReport(param, param2, param3, dvrIp) {
     var Client_site = $('#clientDropdown').val();
     var DVR_IP = $("#ddlSites").val();
     var ALERT_TYPE = "";
+
     if ($("#ddlAlarm").val() == "0") {
         ALERT_TYPE = $("#ddlAlarm").val();
     } else {
         ALERT_TYPE = $("#ddlAlarm option:selected").text();
     }
+
     //============================================================
     // VALIDATION
     //============================================================
@@ -263,26 +271,32 @@ function LoadReport(param, param2, param3, dvrIp) {
         alert("Select Site");
         return false;
     }
+
     if ($("#ddlAlarm").val() == "-1") {
         alert("Select Alarm");
         return false;
     }
+
     if ($("#txtDate").val() == "") {
         alert("Please Enter Date");
         return false;
     }
+
     if ($("#trnTime").val() == "") {
         alert("Please Enter Time");
         return false;
     }
+
     if ($("#txtDateTo").val() == "") {
         alert("Please Enter To Date");
         return false;
     }
+
     if ($("#trnTimeTo").val() == "") {
         alert("Please Enter ToDate Time");
         return false;
     }
+
     //============================================================
     // DATE VALIDATION
     //============================================================
@@ -290,31 +304,37 @@ function LoadReport(param, param2, param3, dvrIp) {
     var toDateText = $('#txtDateTo').val();
     var fromParts = fromDateText.split('/');
     var toParts = toDateText.split('/');
+
     if (fromParts.length !== 1) {
         alert("Invalid From Date. Please Check");
         $('#txtDate').focus();
         return false;
     }
+
     if (toParts.length !== 1) {
         alert("Invalid To Date. Please Check");
         $('#txtDateTo').focus();
         return false;
     }
+
     if ($('#txtDate').val() > $('#txtDateTo').val()) {
         alert("From Date should be less than To Date");
         $('#txtDate').focus();
         return false;
     }
+
     //============================================================
     // CONVERT DD/MM/YYYY TO YYYY-MM-DD
     //============================================================
     var strReportFromDate = $('#txtDate').val();
     var strReportToDate = $('#txtDateTo').val();
+
     //============================================================
     // TIME FORMAT VALIDATION
     //============================================================
     var time = $('#trnTime').val();
     var timeCheck = /^(?:[01]\d|2[0-3]):(?:[0-5]\d):(?:[0-5]\d)$/.test(time);
+
     if (!timeCheck) {
         alert("Please check From Time");
         $('#trnTime').focus();
@@ -323,16 +343,19 @@ function LoadReport(param, param2, param3, dvrIp) {
 
     var time1 = $('#trnTimeTo').val();
     var timeCheck1 = /^(?:[01]\d|2[0-3]):(?:[0-5]\d):(?:[0-5]\d)$/.test(time1);
+
     if (!timeCheck1) {
         alert("Please check To Time");
         $('#trnTimeTo').focus();
         return false;
     }
+
     //============================================================
     // START / END DATE TIME
     //============================================================
     var StartDate = strReportFromDate + " " + time;
     var EndDate = strReportToDate + " " + time1;
+
     //============================================================
     // CHECK DATE + TIME DIFFERENCE
     //============================================================
@@ -353,26 +376,22 @@ function LoadReport(param, param2, param3, dvrIp) {
     //============================================================
     // ALARM FILTER
     //============================================================
-
     var alarmTypeFilter = $('#ddlAlarm').val();
 
     //============================================================
     // CHART COUNT OBJECTS
     //============================================================
-
     var alertCount = {};
     var siteAlertCountExcludingOffice = {};
 
     //============================================================
     // DATATABLE
     //============================================================
-
     var table = $('#tblTickets').DataTable();
 
     //============================================================
     // AJAX
     //============================================================
-
     $.ajax({
         url: '/PiramalDataChart/LoadTicketView_Sitewise?t=' + new Date().getTime(),
         type: 'GET',
@@ -404,7 +423,6 @@ function LoadReport(param, param2, param3, dvrIp) {
             //----------------------------------------------------
             // CHECK RESPONSE
             //----------------------------------------------------
-
             if (!Array.isArray(response)) {
                 alert("Invalid data received from server.");
                 return;
@@ -413,14 +431,12 @@ function LoadReport(param, param2, param3, dvrIp) {
             //----------------------------------------------------
             // SAVE RESPONSE
             //----------------------------------------------------
-
             tableData = response.slice();
             masterTicketData = response.slice();
 
             //----------------------------------------------------
             // NO DATA
             //----------------------------------------------------
-
             if (response.length === 0) {
                 table.clear().draw();
                 renderAlertPieChart([], [], []);
@@ -450,6 +466,7 @@ function LoadReport(param, param2, param3, dvrIp) {
 
                 var STATUS_DATETIME = item.statusdatetime || item.STATUS_DATETIME || "";
                 var STATUS_DATETIME1 = "";
+
                 if (STATUS_DATETIME !== null && STATUS_DATETIME !== "") {
                     STATUS_DATETIME1 = STATUS_DATETIME;
                 }
@@ -457,13 +474,11 @@ function LoadReport(param, param2, param3, dvrIp) {
                 //------------------------------------------------
                 // ID
                 //------------------------------------------------
-
                 var id = item.id || item.ID || "";
 
                 //------------------------------------------------
                 // LOCATION
                 //------------------------------------------------
-
                 var site = item.location || item.LOCATION || "Unknown";
                 var name = site;
                 name = name.replace(/\s/g, "$");
@@ -471,19 +486,16 @@ function LoadReport(param, param2, param3, dvrIp) {
                 //------------------------------------------------
                 // DVR IP
                 //------------------------------------------------
-
                 var ip = item.dvrip || item.DVR_IP || "";
 
                 //------------------------------------------------
                 // TICKET ID
                 //------------------------------------------------
-
                 var ticketid = item.ticketid || item.TICKET_ID || item.id || item.ID || "";
 
                 //------------------------------------------------
                 // TICKET TIME
                 //------------------------------------------------
-
                 var tickettime = "";
                 var tm = "";
                 var startValue = item.start || item.START || STARTDATETIME;
@@ -496,13 +508,11 @@ function LoadReport(param, param2, param3, dvrIp) {
                 //------------------------------------------------
                 // ALERT TYPE
                 //------------------------------------------------
-
                 var alarmType = item.alerttype || item.ALERT_TYPE || item.alarmtype || "";
 
                 //================================================
                 // CHART GROUPING
                 //================================================
-
                 if (alarmTypeFilter == "0") {
                     if (alarmType !== "") {
                         alertCount[alarmType] = (alertCount[alarmType] || 0) + 1;
@@ -516,8 +526,8 @@ function LoadReport(param, param2, param3, dvrIp) {
                 //================================================
                 // EXCLUDE OFFICE OPEN / OFFICE CLOSE
                 //================================================
-
                 var alarmTypeUpper = String(alarmType).trim().toUpperCase();
+
                 if (alarmTypeUpper !== "OFFICE OPEN" && alarmTypeUpper !== "OFFICE CLOSE") {
                     siteAlertCountExcludingOffice[site] = (siteAlertCountExcludingOffice[site] || 0) + 1;
                 }
@@ -525,13 +535,11 @@ function LoadReport(param, param2, param3, dvrIp) {
                 //================================================
                 // CAMERA FEED LINK
                 //================================================
-
                 var cameraFeed = '<a href="javascript:void(0);" class="view-dvr-info" data-ip="' + encodeURIComponent(ip) + '" data-ticketid="' + encodeURIComponent(ticketid) + '" data-tickettime="' + encodeURIComponent(tm) + '" data-alarmtype="V" data-location="' + encodeURIComponent(site) + '" style="text-decoration:underline;color:#0d6efd;cursor:pointer;"> Camera Feed </a>';
 
                 //================================================
                 // DATATABLE ROW
                 //================================================
-
                 return [
                     item.id,
                     item.location,
@@ -551,7 +559,6 @@ function LoadReport(param, param2, param3, dvrIp) {
             //====================================================
             // CHART DATA
             //====================================================
-
             var labels = Object.keys(alertCount);
             var dataCount = Object.values(alertCount);
             var colors = generateColors(labels.length);
@@ -559,19 +566,16 @@ function LoadReport(param, param2, param3, dvrIp) {
             //====================================================
             // PIE CHART
             //====================================================
-
             renderAlertPieChart(labels, dataCount, colors);
 
             //====================================================
             // BAR CHART
             //====================================================
-
             renderAlertBarChart(labels, dataCount, colors);
 
             //====================================================
             // SITE ALERT BAR CHART
             //====================================================
-
             var siteLabels = Object.keys(siteAlertCountExcludingOffice);
             var siteData = Object.values(siteAlertCountExcludingOffice);
             var siteColors = generateColors(siteLabels.length);
@@ -580,7 +584,6 @@ function LoadReport(param, param2, param3, dvrIp) {
             //====================================================
             // LOAD DATA INTO DATATABLE
             //====================================================
-
             table.clear();
             table.rows.add(rows);
             table.draw(false);
@@ -588,7 +591,6 @@ function LoadReport(param, param2, param3, dvrIp) {
             //====================================================
             // PAGINATION
             //====================================================
-
             if (response.length > 10) {
                 table.page.len(10);
             } else {
@@ -600,7 +602,6 @@ function LoadReport(param, param2, param3, dvrIp) {
         //========================================================
         // ERROR
         //========================================================
-
         error: function (xhr, status, error) {
             alert("Unable to load report data.");
         },
@@ -608,7 +609,6 @@ function LoadReport(param, param2, param3, dvrIp) {
         //========================================================
         // COMPLETE
         //========================================================
-
         complete: function () {
             $("#pageLoader").hide();
             $('.loader').hide();
@@ -623,9 +623,11 @@ $("#excelBtn").click(function () {
         alert("No data available.");
         return;
     }
+
     const btn = $(this);
     // Save original HTML
     const originalHtml = btn.html();
+
     // Excel Formula Injection Protection
     function sanitizeExcelValue(value) {
         if (value === null || value === undefined) {
@@ -633,6 +635,7 @@ $("#excelBtn").click(function () {
         }
         const str = String(value);
         const trimmed = str.trimStart();
+
         if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
             return "'" + str;
         }
@@ -655,7 +658,9 @@ $("#excelBtn").click(function () {
             "TicketID": sanitizeExcelValue(item.ticketid),
             "Closed By": sanitizeExcelValue(item.closedbyuser)
         }));
+
         const worksheet = XLSX.utils.json_to_sheet(excelData);
+
         // Force all worksheet cells to string type
         Object.keys(worksheet).forEach(cell => {
             if (cell.startsWith('!')) {
@@ -663,6 +668,7 @@ $("#excelBtn").click(function () {
             }
             worksheet[cell].t = 's';
         });
+
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, "Ticket View Details");
         XLSX.writeFile(workbook, `Ticket_View_Details_${new Date().toISOString().split('T')[0]}.xlsx`);
@@ -673,18 +679,22 @@ $("#excelBtn").click(function () {
 });
 
 function renderAlertPieChart(labels, data, colors) {
+
     if (typeof window.Chart === "undefined") {
         return;
     }
     const canvas = document.getElementById("alertChart");
+
     if (!canvas) {
         return;
     }
+
     // Destroy old chart
     if (alertChart) {
         alertChart.destroy();
         alertChart = null;
     }
+
     alertChart = new window.Chart(canvas, {
         type: "doughnut",
         data: {
@@ -714,9 +724,9 @@ function renderAlertPieChart(labels, data, colors) {
 // ============================================================
 // GET CANVAS SAFELY
 // ============================================================
-
 function getCanvas(id) {
     var canvas = document.getElementById(id);
+
     if (!canvas) {
         return null;
     }
@@ -734,8 +744,10 @@ function generateColors(count) {
     const saturation = 80;
     // Set lightness to 60% for bright, vibrant colors (adjusted to prevent dullness)
     const lightness = 60;
+
     for (let part = 0; part < 3; part++) {
         const currentPartSize = part < remainder ? partSize + 1 : partSize; // Account for remainder
+
         for (let i = 0; i < currentPartSize; i++) {
             // Generate bright colors for Yellow, Green, and Blue with adjusted lightness
             colors.push(`hsl(${hues[part]}, ${saturation}%, ${lightness}%)`);
@@ -747,10 +759,12 @@ function generateColors(count) {
 //Horizontal Bar Chart
 function renderAlertBarChart(labels, dataCount, colors) {
     const ctx1 = $('#alertChart1')[0].getContext('2d');
+
     // Destroy existing chart instance if it exists
     if (chartInstance) {
         chartInstance.destroy();
     }
+
     // Create horizontal bar chart
     chartInstance = new Chart(ctx1, {
         type: 'bar', // Keep this as 'bar'
@@ -839,10 +853,12 @@ function setActiveButton(activeBtn, inactiveBtn) {
 
 function renderSiteAlertBarChart(labels, data, colors) {
     const ctx2 = $('#siteAlertChart')[0].getContext('2d');
+
     // Destroy previous instance if exists
     if (siteAlertChartInstance) {
         siteAlertChartInstance.destroy();
     }
+
     siteAlertChartInstance = new Chart(ctx2, {
         type: 'bar',
         data: {
@@ -858,6 +874,7 @@ function renderSiteAlertBarChart(labels, data, colors) {
         options: {
             responsive: true,
             onClick: function (evt, elements) {
+
                 if (elements.length > 0) {
                     var index = elements[0].index;
                     var siteName = this.data.labels[index];
@@ -911,7 +928,6 @@ $(document).on("click", ".view-dvr-info", function () {
     // --------------------------------------------------------
     // Set modal information
     // --------------------------------------------------------
-
     $("#modalTicketId").text(ticketId);
     $("#modalTicketTime").text(formatted);
     $("#modalLocation").text(location);
@@ -921,7 +937,6 @@ $(document).on("click", ".view-dvr-info", function () {
     // --------------------------------------------------------
     // Save values for Update
     // --------------------------------------------------------
-
     $("#cameraFeedModal").data("ticketid", ticketId);
     $("#cameraFeedModal").data("alarmtype", alarmType);
     $("#cameraFeedModal").data("ip", ip);
@@ -930,7 +945,6 @@ $(document).on("click", ".view-dvr-info", function () {
     // --------------------------------------------------------
     // Reset modal
     // --------------------------------------------------------
-
     $("#cameraFeedLoader").show();
     $("#cameraImageContainer").hide();
     $("#noCameraImage").hide();
@@ -941,7 +955,6 @@ $(document).on("click", ".view-dvr-info", function () {
     // --------------------------------------------------------
     // Open Bootstrap modal
     // --------------------------------------------------------
-
     var modalElement = document.getElementById("cameraFeedModal");
     var modal = bootstrap.Modal.getOrCreateInstance(modalElement);
     modal.show();
@@ -949,7 +962,6 @@ $(document).on("click", ".view-dvr-info", function () {
     // --------------------------------------------------------
     // Load camera data
     // --------------------------------------------------------
-
     loadCameraFeed(ip, ticketId, ticketTime, alarmType);
 });
 
@@ -958,6 +970,7 @@ $(document).on("click", ".view-dvr-info", function () {
 // ============================================================
 
 function loadCameraFeed(ip, ticketId, ticketTime, alarmType) {
+
     $.ajax({
         url: "/PiramalDataChart/GetVideoVerification",
         type: "GET",
@@ -978,19 +991,20 @@ function loadCameraFeed(ip, ticketId, ticketTime, alarmType) {
             // Load comments
             // ------------------------------------------------
             $("#modalComments").val(response.comments || "");
+
             // ------------------------------------------------
             // Load status
             // ------------------------------------------------
             if (response.status) {
                 $("#modalStatus").val(response.status);
             }
+
             // ------------------------------------------------
             // Load images
             // ------------------------------------------------
             renderCameraImages(response.images);
         },
         error: function (xhr) {
-
             $("#cameraFeedLoader").hide();
             $("#noCameraImage").show();
             alert("Unable to load camera feed.");
@@ -1004,13 +1018,16 @@ function loadCameraFeed(ip, ticketId, ticketTime, alarmType) {
 function renderCameraImages(images) {
     var gallery = $("#cameraImageGallery");
     gallery.empty();
+
     if (!images || images.length === 0) {
         $("#cameraImageContainer").hide();
         $("#noCameraImage").show();
         return;
     }
+
     $("#noCameraImage").hide();
     $("#cameraImageContainer").show();
+
     $.each(images, function (index, item) {
         var html = `<div class="col-md-4">
                 <div class="camera-image-card">
@@ -1077,16 +1094,18 @@ $(document).on("click", "#btnModalUpdate", function () {
             function (response) {
                 if (response.success) {
                     alert("Comments Updated Successfully !!!");
+
                     // ------------------------------------
                     // Update DataTable row remark/status
                     // ------------------------------------
                     updateTicketRow(ticketId, comments, status);
+
                     // ------------------------------------
                     // Close modal
                     // ------------------------------------
-
                     var modalElement = document.getElementById("cameraFeedModal");
                     var modalInstance = bootstrap.Modal.getInstance(modalElement);
+
                     if (modalInstance) {
                         modalInstance.hide();
                     }
@@ -1097,7 +1116,6 @@ $(document).on("click", "#btnModalUpdate", function () {
             },
         error:
             function (xhr) {
-                console.error(xhr);
                 alert("Unable to update ticket.");
             },
         complete:
@@ -1111,14 +1129,15 @@ $(document).on("click", "#btnModalUpdate", function () {
 // ============================================================
 // UPDATE DATATABLE ROW
 // ============================================================
-
 function updateTicketRow(ticketId, comments, status) {
     var dataTable = $('#tblTickets').DataTable();
+
     dataTable.rows().every(function () {
         var rowData = this.data();
 
         // TicketID is column index 9
         var rowTicketId = String(rowData[9] || "");
+
         if (rowTicketId === String(ticketId)) {
             // Remark = column 8
             rowData[8] = comments;

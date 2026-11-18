@@ -9,7 +9,6 @@ let OTPObj = "";
    FORGOT PASSWORD - REQUEST OTP
    ========================================================= */
 function ForgotPasswordOTP() {
-    debugger
     // First check whether email exists
     CheckMailExist();
 }
@@ -18,8 +17,8 @@ function ForgotPasswordOTP() {
    CHECK EMAIL EXISTS
    ========================================================= */
 function CheckMailExist() {
-    debugger;
     var email = $("#EMail").val();
+
     if (!email || email.trim() === "") {
         $("#EMail").focus();
         alert("Please enter your email address.");
@@ -39,7 +38,7 @@ function CheckMailExist() {
             EMail: email
         },
         success: function (res) {
-            console.log("CheckMailExist Response:", res);
+
             if (res && res.length !== 0) {
                 CheckMail = 0;
                 // IMPORTANT:
@@ -49,9 +48,7 @@ function CheckMailExist() {
                     OTPMail = item.otpemail || "";
                     OTPReq = item.otprequest || "";
                 });
-                console.log("OTPPhoneNo:", OTPPhoneNo);
-                console.log("OTPMail:", OTPMail);
-                console.log("OTPReq:", OTPReq);
+
                 // Now generate OTP
                 generateRandomDigits();
             } else {
@@ -61,7 +58,6 @@ function CheckMailExist() {
             }
         },
         error: function (xhr, status, error) {
-            console.log("CheckMailExist Error:", xhr.responseText);
             alert("Something went wrong while checking email.");
             $("#EMail").focus();
         }
@@ -73,7 +69,7 @@ function CheckMailExist() {
    GENERATE OTP
    ========================================================= */
 function generateRandomDigits() {
-    debugger;
+
     if (CheckMail === 1) {
         $("#EMail").focus();
         return false;
@@ -94,7 +90,6 @@ function generateRandomDigits() {
 
     // Generate 4 digit OTP
     OTPObj = Math.floor(1000 + Math.random() * 9000);
-    console.log("Generated OTP:", OTPObj);
     // Store OTP in session storage
     sessionStorage.setItem("otp", OTPObj);
     // Send OTP
@@ -106,8 +101,6 @@ function generateRandomDigits() {
    SEND OTP
    ========================================================= */
 function OTPUpdate(OTP) {
-    debugger;
-    console.log("OTPUpdate called with OTP:", OTP);
 
     /* -----------------------------------------------------
        Validate OTP Email
@@ -143,14 +136,16 @@ function OTPUpdate(OTP) {
     var domain = emailParts[1];
     var domainParts = domain.split(".");
     var maskedUser = "";
+    var maskedDomain = "";
+
     if (user.length > 0) {
         maskedUser = user[0] + "*".repeat(Math.max(0, user.length - 1));
     }
 
-    var maskedDomain = "";
     if (domainParts.length >= 2) {
         var domainName = domainParts.slice(0, -1).join(".");
         var tld = domainParts[domainParts.length - 1];
+
         if (domainName.length > 0) {
             maskedDomain = domainName[0] + "*".repeat(Math.max(0, domainName.length - 1)) + "." + tld;
         }
@@ -173,6 +168,7 @@ function OTPUpdate(OTP) {
 
     var numberString = String(OTPPhoneNo);
     var formattedNumber = "";
+
     if (numberString.length >= 4) {
         formattedNumber = "+91 XXXXXX" + numberString.slice(-4);
     } else {
@@ -205,7 +201,6 @@ function OTPUpdate(OTP) {
     obj.strMobNo = OTPPhoneNo;
     obj.HiddenstrMobNo = formattedNumber;
     obj.strMail = OTPMail;
-    console.log("OTP Request Data:", obj);
 
     /* -----------------------------------------------------
        SEND OTP TO SERVER
@@ -229,7 +224,6 @@ function OTPUpdate(OTP) {
             strMail: OTPMail
         },
         success: function (res) {
-            console.log("OTPRequest Response:", res);
             var data1 = res;
             /*
              * If your controller returns:
@@ -245,8 +239,6 @@ function OTPUpdate(OTP) {
             }
 
             // OTP successfully requested
-            console.log("OTP sent successfully.");
-
             /*
              * If you have an OTP popup/modal,
              * open it here.
@@ -256,8 +248,6 @@ function OTPUpdate(OTP) {
              * $("#otpModal").modal("show");
              */
         }, error: function (xhr, status, error) {
-            console.log("OTPRequest Error:", error);
-            console.log("OTPRequest Response:", xhr.responseText);
 
             var message = "Something went wrong while requesting OTP.";
 
@@ -269,7 +259,6 @@ function OTPUpdate(OTP) {
                     message = err.message;
                 }
             } catch (e) {
-                console.log("Unable to parse error response.", e);
             }
             alert(message);
         }

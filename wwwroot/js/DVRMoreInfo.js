@@ -11,6 +11,7 @@ $(document).ready(function () {
 
 function loadDVRData() {
     let table = $('#dvrStatusTable').DataTable();
+
     $.ajax({
         url: '/Dashboard/GetDVRMoreInfoData?t=' + new Date().getTime(),
         type: 'GET',
@@ -56,32 +57,39 @@ function loadDVRData() {
 }
 
 $("#excelBtn").click(function () {
+
     if (!tableData || tableData.length === 0) {
         alert("No data available.");
         return;
     }
+
     const btn = $(this);
     // Save original HTML
     const originalHtml = btn.html();
     // Show loading state
     btn.prop("disabled", true);
     btn.html(`<span class="spinner-border spinner-border-sm me-1"></span>Downloading...`);
+
     setTimeout(() => {
         // =====================================================
         // Excel / CSV Formula Injection Protection
         // =====================================================
         function sanitizeExcelValue(value) {
+
             if (value === null || value === undefined) {
                 return "";
             }
+
             let str = String(value);
             // Remove leading whitespace only for checking
             const trimmed = str.trimStart();
+
             // Excel formula injection characters
             if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
                 // Force Excel to treat the value as text
                 return "'" + str;
             }
+
             return str;
         }
 
@@ -105,6 +113,7 @@ $("#excelBtn").click(function () {
         // Force all worksheet cells to TEXT
         // =====================================================
         Object.keys(worksheet).forEach(cell => {
+
             // Skip SheetJS metadata
             if (cell.startsWith("!")) {
                 return;

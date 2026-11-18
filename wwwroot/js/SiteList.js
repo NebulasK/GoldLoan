@@ -12,9 +12,11 @@ let MultiSingle = null;
 
 $(document).ready(function () {
     let savedClient = sessionStorage.getItem("selectedClient");
+
     if (savedClient) {
         $("#clientDropdown").val(savedClient);
     }
+
     loadTable();
 });
 
@@ -36,6 +38,7 @@ document.getElementById("portalStatus").addEventListener("change", function () {
 
 function getPortalValue() {
     let selectedPortalValue = document.getElementById("portalStatus").value;
+
     if (selectedPortalValue === "All") {
         selectedPortalValue = "'Test,Qc,Live,Dismantle,Service,Low Priority'";
         MultiSingle = "Multi";
@@ -43,6 +46,7 @@ function getPortalValue() {
         selectedPortalValue = `${selectedPortalValue}`;
         MultiSingle = "Single";
     }
+
     return selectedPortalValue;
 }
 function Update(srNo) {
@@ -52,7 +56,9 @@ function Update(srNo) {
 
 function loadTable() {
     getPortalValue();
+
     let table = $('#ListSiteTable').DataTable();
+
     $.ajax({
         url: '/Site/GetListSiteData?t=' + new Date().getTime(),
         type: 'GET',
@@ -135,30 +141,39 @@ function loadTable() {
         }
     });
 }
+
 // Generate Excel
 $("#excelBtn").click(function () {
+
     if (!tableData || tableData.length === 0) {
         alert("No data available.");
         return;
     }
+
     const btn = $(this);
     // Save original HTML
     const originalHtml = btn.html();
+
     // Excel Formula Injection Protection
     function sanitizeExcelValue(value) {
+
         if (value === null || value === undefined) {
             return "";
         }
+
         const str = String(value);
         const trimmed = str.trimStart();
+
         if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
             return "'" + str;
         }
         return str;
     }
+
     // Show loading state
     btn.prop("disabled", true);
     btn.html(`<span class="spinner-border spinner-border-sm me-1"></span>Downloading...    `);
+
     setTimeout(() => {
         const excelData = tableData.map(item => ({
             "SrNo": sanitizeExcelValue(item.srNo),
@@ -202,14 +217,18 @@ $("#excelBtn").click(function () {
             "Longitude": sanitizeExcelValue(item.longitude),
             "Phase": sanitizeExcelValue(item.phase)
         }));
+
         const worksheet = XLSX.utils.json_to_sheet(excelData);
+
         // Force all worksheet cells to string type
         Object.keys(worksheet).forEach(cell => {
+
             if (cell.startsWith('!')) {
                 return;
             }
             worksheet[cell].t = 's';
         });
+
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, "List Site Data");
         XLSX.writeFile(workbook, `ListSiteData_${new Date().toISOString().split('T')[0]}.xlsx`);

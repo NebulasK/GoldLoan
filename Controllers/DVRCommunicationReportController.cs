@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Mvc;
 using System.Data;
 using System.Data.SqlClient;
 
-
 namespace ICMS.Controllers
 {
 	public class DVRCommunicationReportController : Controller
@@ -17,6 +16,7 @@ namespace ICMS.Controllers
 			_clientService = clientService;
 			_configuration = configuration;
 		}
+
 		public IActionResult DVRCommunicationReport()
 		{
             string userId = HttpContext.Session.GetString("UserId");
@@ -28,18 +28,14 @@ namespace ICMS.Controllers
 		public JsonResult GetATMList(string clientSite)
 		{
 			var data = new List<object>();
-
 			string query = @"SELECT SrNo,[ATM 1 ID] AS Branch_Code FROM Panels WHERE (Branch_Code !=null or Branch_Code!='') and CLIENT_SITE = @ClientSite";
-
 			using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
 			{
 				using (SqlCommand cmd = new SqlCommand(query, con))
 				{
 					cmd.CommandType = CommandType.Text;
 					cmd.Parameters.AddWithValue("@ClientSite", clientSite);
-
 					con.Open();
-
 					using (SqlDataReader rdr = cmd.ExecuteReader())
 					{
 						while (rdr.Read())
@@ -53,7 +49,6 @@ namespace ICMS.Controllers
 					}
 				}
 			}
-
 			return Json(data);
 		}
 
@@ -61,7 +56,6 @@ namespace ICMS.Controllers
 		public JsonResult GetSiteNameList(string clientSite)
 		{
 			var data = new List<object>();
-
 			string query = @"select * from Panels where  CLIENT_SITE = @ClientSite";
 
 			using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
@@ -70,7 +64,6 @@ namespace ICMS.Controllers
 				{
 					cmd.CommandType = CommandType.Text;
 					cmd.Parameters.AddWithValue("@ClientSite", clientSite);
-
 					con.Open();
 
 					using (SqlDataReader rdr = cmd.ExecuteReader())
@@ -86,7 +79,6 @@ namespace ICMS.Controllers
 					}
 				}
 			}
-
 			return Json(data);
 		}
 
@@ -94,7 +86,6 @@ namespace ICMS.Controllers
 		public JsonResult GetDVRList(int SrNo)
 		{
 			var data = new List<object>();
-
 			string query = @"select *,PD.DVR_IP+'_'+ convert(nvarchar(20),PD.DVR_Port)+'_' + convert(nvarchar(20),PanelSrNo) as dvrip_port_PanelSrNo,PD.DVR_IP +'_'+ convert(nvarchar(20),PD.DVR_Port)+'_'+convert(nvarchar(20),PD.NoOfCamera) as dvrip_port_Cam from PanelDVRDetails PD left outer join panels  p on p.srno= PD.PanelSrNo where PanelSrNo  = @SrNo ";
 
 			using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
@@ -103,7 +94,6 @@ namespace ICMS.Controllers
 				{
 					cmd.CommandType = CommandType.Text;
 					cmd.Parameters.AddWithValue("@SrNo", SrNo);
-
 					con.Open();
 
 					using (SqlDataReader rdr = cmd.ExecuteReader())
@@ -119,7 +109,6 @@ namespace ICMS.Controllers
 					}
 				}
 			}
-
 			return Json(data);
 		}
 
@@ -127,7 +116,6 @@ namespace ICMS.Controllers
 		public JsonResult GetDVRCommunicationData(string fromDate, string toDate, string panelsrno, string dvrip, string dvrport)
 		{
 			var data = new List<object>();
-
 			using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("HealthConnection")))
 			{
 				using (SqlCommand cmd = new SqlCommand("LoadDvrLogsExport_IPPort", con))
@@ -158,9 +146,7 @@ namespace ICMS.Controllers
 					}
 				}
 			}
-
 			return Json(data);
 		}
-
 	}
 }
