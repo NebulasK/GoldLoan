@@ -115,7 +115,7 @@ namespace ICMS.Controllers
                         userId = Convert.ToInt32(dr["Code"]);
                         roleCode = Convert.ToInt32(dr["Role_Code"]);
                         storedPassword = dr["NewPassword"]?.ToString() ?? "";
-                        GlobalEMail = dr["EMail"]?.ToString() ?? ""; 
+                        GlobalEMail = dr["EMail"]?.ToString() ?? "";
 
                         // =================================================
                         // ONLY READ ATTEMPT VALUES WHEN ENABLED
@@ -332,7 +332,7 @@ namespace ICMS.Controllers
         {
             var data = new List<object>();
             string query = @"SELECT EMail, ContactNo, PageName, OTPEmail, OTP_Request FROM MST_USER WHERE EMail = @EMail";
-            
+
             using (SqlConnection con = new SqlConnection(_configuration.GetConnectionString("CAMSConnection")))
             {
                 using (SqlCommand cmd = new SqlCommand(query, con))
@@ -385,7 +385,7 @@ namespace ICMS.Controllers
                 string url = "http://digimoit.com/api/SmsApi/SendSingleApi" + "?UserID=VProtectIndia" + "&Password=Del%40123456" + "&SenderID=SAMRSP" + "&Phno=" + Uri.EscapeDataString(strMobNo) + "&Msg=" + Uri.EscapeDataString(message) + "&EntityID=1701158053211859290" + "&TemplateID=1707171576362019640";
                 using HttpResponseMessage response = await _httpClient.GetAsync(url);
                 string responseText = await response.Content.ReadAsStringAsync();
-                
+
                 if (!response.IsSuccessStatusCode)
                 {
                     return Json(new
@@ -516,6 +516,54 @@ namespace ICMS.Controllers
                     message = ex.Message
                 });
             }
+        }
+
+        [HttpPost("Encrypt")]
+        public IActionResult EncryptPassword([FromBody] PasswordRequest request)
+        {
+            if (string.IsNullOrWhiteSpace(request.Password))
+                return BadRequest("Password is required.");
+
+            string encrypted =
+                _encryptionService.Encrypt(request.Password);
+
+            return Ok(new
+            {
+                success = true,
+                encryptedPassword = encrypted
+            });
+        }
+
+        [HttpPost("Decrypt")]
+        public IActionResult DecryptPassword([FromBody] PasswordRequest request)
+        {
+            if (string.IsNullOrWhiteSpace(request.Password))
+                return BadRequest("Password is required.");
+
+            try
+            {
+                string decrypted =
+                    _encryptionService.Decrypt(request.Password);
+
+                return Ok(new
+                {
+                    success = true,
+                    decryptedPassword = decrypted
+                });
+            }
+            catch
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Invalid encrypted password."
+                });
+            }
+        }
+
+        public class PasswordRequest
+        {
+            public string Password { get; set; }
         }
     }
 }

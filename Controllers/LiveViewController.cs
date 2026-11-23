@@ -18,7 +18,6 @@ namespace ICMS.Controllers
             _clientService = clientService;
             _configuration = configuration;
             _environment = environment;
-            _environment = environment;
         }
 
         public IActionResult LiveView()

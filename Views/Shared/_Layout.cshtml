@@ -1,7 +1,5 @@
-﻿
-@{
+﻿@{
     Layout = null;
-    ViewData["Title"] = "Forgot Password";
 }
 
 <!DOCTYPE html>
@@ -28,172 +26,186 @@
     <link href="~/css/SearchDropDown.css" rel="stylesheet" />
 
     <style>
-        /* =====================================================
-           BODY
-        ===================================================== */
-        body {
-            margin: 0;
-            background: #0b1220;
-            color: white;
-            overflow-x: hidden;
-        }
+            /* =====================================================
+                                   BODY
+                                ===================================================== */
+            body {
+                margin: 0;
+                background: #0b1220;
+                color: white;
+                overflow-x: hidden;
+            }
 
-        /* =====================================================
-           SIDEBAR
-        ===================================================== */
-        .sidebar {
-            width: 250px;
-            height: 100vh;
-            position: fixed;
-            left: 0;
-            top: 0;
-            background: #111827;
-            padding-top: 20px;
-            z-index: 1000;
-        }
-
-        .sidebar a {
-            display: block;
-            padding: 12px 20px;
-            color: #cbd5e1;
-            text-decoration: none;
-        }
-
-        .sidebar a:hover {
-            background: #1f2937;
-            color: white;
-        }
-
-        /* =====================================================
-           MENU CONTAINER / SCROLL
-        ===================================================== */
-        #menuContainer {
-            max-height: calc(100vh - 60px);
-            overflow-y: auto;
-            overflow-x: hidden;
-            padding-right: 5px;
-        }
-
-        #menuContainer::-webkit-scrollbar {
-            width: 5px;
-        }
-
-        #menuContainer::-webkit-scrollbar-track {
-            background: transparent;
-        }
-
-        #menuContainer::-webkit-scrollbar-thumb {
-            background: #374151;
-            border-radius: 10px;
-        }
-
-        #menuContainer::-webkit-scrollbar-thumb:hover {
-            background: #3b82f6;
-        }
-
-        /* =====================================================
-           MENU GROUPS
-        ===================================================== */
-        #menuContainer .menu-group {
-            color: #ffffff;
-        }
-
-        #menuContainer .menu-group:hover {
-            color: #22a7ff;
-        }
-
-        #menuContainer .active-menu {
-            color: #22a7ff !important;
-            font-weight: 600;
-        }
-
-        #menuContainer .menu-item:hover {
-            color: #22a7ff !important;
-        }
-
-        #menuContainer > a {
-            color: #ffffff;
-        }
-
-        #menuContainer > a:hover {
-            color: #22a7ff !important;
-        }
-
-        #menuContainer .menu-group.active-menu {
-            color: #22a7ff !important;
-        }
-
-        #menuContainer .menu-group.active-menu i,
-        #menuContainer .menu-group.active-menu .menu-arrow {
-            color: #22a7ff !important;
-        }
-
-        /* =====================================================
-           MAIN CONTENT
-        ===================================================== */
-        .main {
-            margin-left: 250px;
-            padding: 20px;
-            min-height: 100vh;
-        }
-
-        /* =====================================================
-           TOP BAR
-        ===================================================== */
-        .topbar {
-            background: #111827;
-            padding: 15px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-        }
-
-        .topbar h5 {
-            margin: 0;
-        }
-
-        #btnLogout {
-            text-decoration: none;
-            cursor: pointer;
-        }
-
-        /* =====================================================
-           RESPONSIVE SIDEBAR
-        ===================================================== */
-        @@media (max-width: 768px) {
+            /* =====================================================
+                                   SIDEBAR
+                                ===================================================== */
             .sidebar {
-                width: 200px;
+                /* width: 250px; */
+                width: 300px;
+                height: 100vh;
+                position: fixed;
+                left: 0;
+                top: 0;
+                /* background: #11181B; */
+                background: #111827;
+                z-index: 1000;
+                border-right: 1px solid #4b5563;
+                box-sizing: border-box;
             }
 
+                .sidebar a {
+                    display: block;
+                    padding: 12px 20px;
+                    color: #cbd5e1;
+                    text-decoration: none;
+                }
+
+                    .sidebar a:hover {
+                        background: #1f2937;
+                        color: white;
+                    }
+
+            /* =====================================================
+                                   MENU CONTAINER / SCROLL
+                                ===================================================== */
+
+            #menuContainer {
+                max-height: calc(100vh - 60px);
+                overflow-y: auto;
+                overflow-x: hidden;
+                /* Align Dashboard menu with topbar heading */
+                padding: 20px 5px 0 0;
+                box-sizing: border-box;
+            }
+
+            /* #menuContainer {
+                max-height: calc(100vh - 60px);
+                overflow-y: auto;
+                overflow-x: hidden;
+                padding-right: 5px;
+            } */
+
+                #menuContainer::-webkit-scrollbar {
+                    width: 5px;
+                }
+
+                #menuContainer::-webkit-scrollbar-track {
+                    background: transparent;
+                }
+
+                #menuContainer::-webkit-scrollbar-thumb {
+                    background: #374151;
+                    border-radius: 10px;
+                }
+
+                    #menuContainer::-webkit-scrollbar-thumb:hover {
+                        background: #3b82f6;
+                    }
+
+                /* =====================================================
+                                   MENU GROUPS
+                                ===================================================== */
+                #menuContainer .menu-group {
+                    color: #ffffff;
+                }
+
+                    #menuContainer .menu-group:hover {
+                        color: #22a7ff;
+                    }
+
+                #menuContainer .active-menu {
+                    color: #22a7ff !important;
+                    font-weight: 600;
+                }
+
+                #menuContainer .menu-item:hover {
+                    color: #22a7ff !important;
+                }
+
+                #menuContainer > a {
+                    color: #ffffff;
+                }
+
+                    #menuContainer > a:hover {
+                        color: #22a7ff !important;
+                    }
+
+                #menuContainer .menu-group.active-menu {
+                    color: #22a7ff !important;
+                }
+
+                    #menuContainer .menu-group.active-menu i,
+                    #menuContainer .menu-group.active-menu .menu-arrow {
+                        color: #22a7ff !important;
+                    }
+
+            /* =====================================================
+                                   MAIN CONTENT
+                                ===================================================== */
             .main {
-                margin-left: 200px;
-                padding: 12px;
+                /* margin-left: 250px; */
+                margin-left: 300px;
+                padding: 20px;
+                min-height: 100vh;
             }
 
+            /* =====================================================
+                                   TOP BAR
+                                ===================================================== */
             .topbar {
-                flex-wrap: wrap;
-            }
-        }
-
-        @@media (max-width: 480px) {
-            .sidebar {
-                width: 160px;
-            }
-
-            .sidebar a {
-                padding: 10px;
+                background: #111827;
+                padding: 15px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 15px;
             }
 
-            .main {
-                margin-left: 160px;
-                padding: 8px;
+                .topbar h5 {
+                    margin: 0;
+                }
+
+            #btnLogout {
+                text-decoration: none;
+                cursor: pointer;
             }
 
-            .topbar h5 {
-                font-size: 15px;
+            /* =====================================================
+                                   RESPONSIVE SIDEBAR
+                                ===================================================== */
+            @@media (max-width: 768px) {
+                .sidebar {
+                    width: 200px;
+                }
+
+                .main {
+                    margin-left: 200px;
+                    padding: 12px;
+                }
+
+                .topbar {
+                    flex-wrap: wrap;
+                }
             }
-        }
+
+            @@media (max-width: 480px) {
+                .sidebar {
+                    width: 160px;
+                }
+
+                    .sidebar a {
+                        padding: 10px;
+                    }
+
+                .main {
+                    margin-left: 160px;
+                    padding: 8px;
+                }
+
+                .topbar h5 {
+                    font-size: 15px;
+                }
+            }
     </style>
 </head>
 
@@ -250,52 +262,52 @@
          LOGIN VALIDATION / LOGOUT / SELECT2
     ===================================================== -->
     <script>
-        (function () {
-            "use strict";
+            (function () {
+                "use strict";
 
-            const currentPath = window.location.pathname.toLowerCase();
+                const currentPath = window.location.pathname.toLowerCase();
 
-            // Pages accessible without dashboard login
-            const isPublicPage =
-                currentPath === "/account/login" ||
-                currentPath === "/account/forgotpassword";
+                // Pages accessible without dashboard login
+                const isPublicPage =
+                    currentPath === "/account/login" ||
+                    currentPath === "/account/forgotpassword";
 
-            // Validate dashboard login only on protected layout pages
-            if (!isPublicPage) {
-                const userId = sessionStorage.getItem("GlobalLogin");
-                const roleCode = sessionStorage.getItem("RoleCode");
-                const authToken = sessionStorage.getItem("AuthToken");
+                // Validate dashboard login only on protected layout pages
+                if (!isPublicPage) {
+                    const userId = sessionStorage.getItem("GlobalLogin");
+                    const roleCode = sessionStorage.getItem("RoleCode");
+                    const authToken = sessionStorage.getItem("AuthToken");
 
-                if (!userId || !roleCode || !authToken) {
-                    window.location.replace("/Account/Login");
-                    return;
-                }
-            }
-
-            // Logout
-            const logoutButton = document.getElementById("btnLogout");
-
-            if (logoutButton) {
-                logoutButton.addEventListener("click", function () {
-                    sessionStorage.clear();
-                    localStorage.clear();
-
-                    window.location.replace("/Account/Login");
-                });
-            }
-
-            // Select2
-            if (window.jQuery) {
-                $(document).ready(function () {
-                    if ($.fn.select2) {
-                        $(".select2-dark").select2({
-                            placeholder: "Select",
-                            width: "100%"
-                        });
+                    if (!userId || !roleCode || !authToken) {
+                        window.location.replace("/Account/Login");
+                        return;
                     }
-                });
-            }
-        })();
+                }
+
+                // Logout
+                const logoutButton = document.getElementById("btnLogout");
+
+                if (logoutButton) {
+                    logoutButton.addEventListener("click", function () {
+                        sessionStorage.clear();
+                        localStorage.clear();
+
+                        window.location.replace("/Account/Login");
+                    });
+                }
+
+                // Select2
+                if (window.jQuery) {
+                    $(document).ready(function () {
+                        if ($.fn.select2) {
+                            $(".select2-dark").select2({
+                                placeholder: "Select",
+                                width: "100%"
+                            });
+                        }
+                    });
+                }
+            })();
     </script>
 
     @RenderSection("Scripts", required: false)

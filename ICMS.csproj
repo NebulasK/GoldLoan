@@ -26,6 +26,7 @@
     <PackageReference Include="QuestPDF" Version="2026.8.0" />
     <PackageReference Include="Spire.PDF" Version="11.11.1" />
     <PackageReference Include="System.Data.SqlClient" Version="4.9.1" />
+    <PackageReference Include="Yarp.ReverseProxy" Version="2.3.0" />
   </ItemGroup>
 
 </Project>

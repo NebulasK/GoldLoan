@@ -10,8 +10,9 @@ using System.Threading.RateLimiting;
 using Microsoft.Extensions.Hosting;
 
 var builder = WebApplication.CreateBuilder(args);
+
 // Set application port
-builder.WebHost.UseUrls("http://123.252.204.150:4258");
+//builder.WebHost.UseUrls("http://0.0.0.0:4258");
 
 builder.Host.UseWindowsService();
 
@@ -33,9 +34,14 @@ builder.Services.AddControllersWithViews(options =>
 
 // ============================================================
 // HTTP CLIENT
-// Required for calling external APIs from controllers
 // ============================================================
 builder.Services.AddHttpClient();
+
+// ============================================================
+// YARP REVERSE PROXY - CAMERA STREAMING
+// ============================================================
+builder.Services.AddReverseProxy()
+    .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
 
 // ============================================================
 // SESSION
@@ -60,13 +66,24 @@ builder.Services.AddSaml2();
 builder.Services.AddSingleton(sp =>
 {
     var config = new Saml2Configuration();
+
     config.Issuer = builder.Configuration["Saml2:Issuer"];
-    config.SingleSignOnDestination = new Uri(builder.Configuration["Saml2:SingleSignOnDestination"] ?? throw new InvalidOperationException("Saml2:SingleSignOnDestination is not configured."));
-    config.SingleLogoutDestination = new Uri(builder.Configuration["Saml2:SingleLogoutDestination"] ?? throw new InvalidOperationException("Saml2:SingleLogoutDestination is not configured."));
+
+    config.SingleSignOnDestination = new Uri(
+        builder.Configuration["Saml2:SingleSignOnDestination"]
+        ?? throw new InvalidOperationException(
+            "Saml2:SingleSignOnDestination is not configured."));
+
+    config.SingleLogoutDestination = new Uri(
+        builder.Configuration["Saml2:SingleLogoutDestination"]
+        ?? throw new InvalidOperationException(
+            "Saml2:SingleLogoutDestination is not configured."));
+
     return config;
 });
 
-builder.Services.Configure<Saml2Configuration>(builder.Configuration.GetSection("Saml2"));
+builder.Services.Configure<Saml2Configuration>(
+    builder.Configuration.GetSection("Saml2"));
 
 // ============================================================
 // APPLICATION SERVICES
@@ -87,16 +104,21 @@ builder.Services.AddSingleton<EncryptionService>();
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
     options.AddPolicy("LoginRateLimit", httpContext =>
     {
-        string ipAddress = httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
-        return RateLimitPartition.GetFixedWindowLimiter(ipAddress, _ => new FixedWindowRateLimiterOptions
-        {
-            PermitLimit = 10,
-            Window = TimeSpan.FromMinutes(1),
-            QueueLimit = 0,
-            AutoReplenishment = true
-        });
+        string ipAddress =
+            httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+
+        return RateLimitPartition.GetFixedWindowLimiter(
+            ipAddress,
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            });
     });
 });
 
@@ -126,24 +148,70 @@ app.Use(async (context, next) =>
 {
     context.Response.Headers.Remove("Server");
     context.Response.Headers.Remove("X-Powered-By");
+
     context.Response.Headers["X-Content-Type-Options"] = "nosniff";
     context.Response.Headers["X-Frame-Options"] = "SAMEORIGIN";
-    context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
-    context.Response.Headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
+    context.Response.Headers["Referrer-Policy"] =
+        "strict-origin-when-cross-origin";
+
+    context.Response.Headers["Permissions-Policy"] =
+        "camera=(), microphone=(), geolocation=()";
+
     string connectSrc;
 
     if (app.Environment.IsDevelopment())
     {
-        connectSrc = "connect-src 'self' " + "https://cdn.jsdelivr.net " + "http://localhost:* " + "https://localhost:* " + "ws://localhost:* " + "wss://localhost:*; ";
+        connectSrc =
+            "connect-src 'self' " +
+            "https://cdn.jsdelivr.net " +
+            "http://localhost:* " +
+            "https://localhost:* " +
+            "ws://localhost:* " +
+            "wss://localhost:*; ";
     }
     else
     {
         connectSrc = "connect-src 'self'; ";
     }
-    context.Response.Headers["Content-Security-Policy"] = "default-src 'self'; " + "script-src 'self' " + "'unsafe-inline' " + "'unsafe-eval' " + "https://code.jquery.com " + "https://cdn.jsdelivr.net " + "https://cdn.datatables.net; " + "style-src 'self' " + "'unsafe-inline' " + "https://cdn.jsdelivr.net " + "https://cdn.datatables.net; " + "img-src 'self' data: blob:; " + "font-src 'self' data: " + "https://cdn.jsdelivr.net " + "https://cdn.datatables.net; " + connectSrc + "frame-ancestors 'self';";
+
+    context.Response.Headers["Content-Security-Policy"] =
+        "default-src 'self'; " +
+
+        "script-src 'self' " +
+        "'unsafe-inline' " +
+        "'unsafe-eval' " +
+        "https://code.jquery.com " +
+        "https://cdn.jsdelivr.net " +
+        "https://cdn.datatables.net; " +
+
+        "style-src 'self' " +
+        "'unsafe-inline' " +
+        "https://cdn.jsdelivr.net " +
+        "https://cdn.datatables.net; " +
+
+        "img-src 'self' data: blob:; " +
+
+        "font-src 'self' data: " +
+        "https://cdn.jsdelivr.net " +
+        "https://cdn.datatables.net; " +
+
+        // Allow external camera iframe
+        "frame-src 'self' http://123.252.204.150:4257; " +
+
+        // Allow same-origin media and blob streams
+        "media-src 'self' blob:; " +
+
+        connectSrc +
+
+        "frame-ancestors 'self';";
 
     await next();
 });
+
+// ============================================================
+// WEBSOCKETS
+// ============================================================
+app.UseWebSockets();
 
 // ============================================================
 // STATIC FILES
@@ -171,9 +239,16 @@ app.UseRateLimiter();
 app.UseAuthorization();
 
 // ============================================================
+// CAMERA STREAM REVERSE PROXY
+// ============================================================
+app.MapReverseProxy();
+
+// ============================================================
 // DEFAULT MVC ROUTE
 // ============================================================
-app.MapControllerRoute(name: "default", pattern: "{controller=Account}/{action=Login}/{id?}");
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Account}/{action=Login}/{id?}");
 
 // ============================================================
 // RUN

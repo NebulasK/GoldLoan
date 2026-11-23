@@ -86,7 +86,7 @@ namespace ICMS.Controllers
                 {
                     con.Open();
 
-                    using (SqlCommand cmd = new SqlCommand(@"INSERT INTO MST_ROLES (RoleName, MenuString, Status) VALUES (@RoleName, @MenuString, @Status )", con))
+                    using (SqlCommand cmd = new SqlCommand(@"INSERT INTO MST_ROLES (RoleName, MenuStringNew, Status) VALUES (@RoleName, @MenuString, @Status )", con))
                     {
                         cmd.Parameters.AddWithValue("@RoleName", roleName);
                         cmd.Parameters.AddWithValue("@MenuString", menuString);
@@ -135,7 +135,7 @@ namespace ICMS.Controllers
                             {
                                 CODE = rdr["Code"].ToString(),
                                 ROLENAME = rdr["RoleName"].ToString(),
-                                MENUSTRING = rdr["MenuString"].ToString(),
+                                MENUSTRING = rdr["MenuStringNew"].ToString(),
                                 STATUS = rdr["Status"].ToString()
                             });
                         }
@@ -156,7 +156,7 @@ namespace ICMS.Controllers
                 {
                     con.Open();
 
-                    using (SqlCommand cmd = new SqlCommand(@"UPDATE MST_ROLES SET RoleName = @RoleName, MenuString = @MenuString WHERE Code = @Code", con))
+                    using (SqlCommand cmd = new SqlCommand(@"UPDATE MST_ROLES SET RoleName = @RoleName, MenuStringNew = @MenuString WHERE Code = @Code", con))
                     {
                         cmd.Parameters.AddWithValue("@RoleName", roleName);
                         cmd.Parameters.AddWithValue("@MenuString", menuString);
