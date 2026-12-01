@@ -219,7 +219,7 @@ function loadTableOff() {
             table.search('').draw();
         },
         success: function (response) {
-            tableDataOff = response ||
+            tableDataOff = response || 0
 
             // No data
             if (!response || response.length === 0) {

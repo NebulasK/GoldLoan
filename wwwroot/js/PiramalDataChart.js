@@ -21,6 +21,8 @@ $(document).ready(function () {
 
 $("#clientDropdown").change(function () {
     sessionStorage.setItem("selectedClient", $(this).val());
+    loadSiteName();
+    loadAtm();
 });
 
 function loadSiteName() {
